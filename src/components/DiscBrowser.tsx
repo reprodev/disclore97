@@ -4,7 +4,7 @@ import { playSpinUp } from '../audio/audio';
 import type { Theme } from '../library/theme';
 import { editionOf } from '../model/editions';
 import type { DiscManifest } from '../model/manifest';
-import type { ContinueTarget, MasterySummary } from '../model/mastery';
+import type { ContinueTarget, DiscProgress, MasterySummary } from '../model/mastery';
 import { hasTimeline } from '../model/timeline';
 import type { QuickJumpMode, View } from '../model/nav';
 import { useT } from '../i18n/LocaleContext';
@@ -108,6 +108,8 @@ export interface DiscBrowserProps {
   archiveKey?: boolean;
   /** Cross-disc progress for the Study Mastery strip on Home. */
   mastery?: MasterySummary;
+  /** Each disc's progress, for the badges on the Home shelf cards. */
+  discProgress?: ReadonlyMap<string, DiscProgress>;
   /** Where Continue Studying goes, and its handler. */
   continueTo?: ContinueTarget;
   onContinue?: () => void;
@@ -196,6 +198,7 @@ export function DiscBrowser({
   refreshing = false,
   archiveKey = false,
   mastery,
+  discProgress,
   continueTo,
   onContinue,
 }: DiscBrowserProps) {
@@ -406,6 +409,7 @@ export function DiscBrowser({
         onToggleDemoDiscs={onToggleDemoDiscs}
         archiveKey={archiveKey}
         mastery={mastery}
+        discProgress={discProgress}
         continueTo={continueTo}
         onContinue={onContinue}
       />

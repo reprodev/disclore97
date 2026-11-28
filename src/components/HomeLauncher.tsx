@@ -5,7 +5,7 @@ import { editionOf } from '../model/editions';
 import { pickRandomSection } from '../model/discSearch';
 import { ARCHIVE_KEY_STAMP } from '../model/easterEggs';
 import type { DiscManifest } from '../model/manifest';
-import type { ContinueTarget, MasterySummary } from '../model/mastery';
+import type { ContinueTarget, DiscProgress, MasterySummary } from '../model/mastery';
 import type { QuickJumpMode } from '../model/nav';
 import type { MessageKey } from '../i18n';
 import { useT } from '../i18n/LocaleContext';
@@ -62,6 +62,8 @@ export interface HomeLauncherProps {
   archiveKey?: boolean;
   /** Cross-disc progress for the Study Mastery strip. Omit to hide the strip. */
   mastery?: MasterySummary;
+  /** Each disc's progress, for the badges on the shelf cards. Omit to hide the badges. */
+  discProgress?: ReadonlyMap<string, DiscProgress>;
   /** Where Continue Studying goes (for its tooltip). */
   continueTo?: ContinueTarget;
   /** Jumps back to the last disc and article. Omit to dim the button. */
@@ -144,6 +146,7 @@ export function HomeLauncher({
   onToggleDemoDiscs,
   archiveKey = false,
   mastery,
+  discProgress,
   continueTo,
   onContinue,
 }: HomeLauncherProps) {
@@ -242,6 +245,7 @@ export function HomeLauncher({
               onToggleDemoDiscs={onToggleDemoDiscs}
               onBurnNew={onBurnNew}
               onMountImage={onMountImage}
+              progress={discProgress}
             />
             {onOpenSection ? (
               <DidYouKnow

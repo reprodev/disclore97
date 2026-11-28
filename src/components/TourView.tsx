@@ -3,7 +3,8 @@ import { isMuted, playSlideClick, subscribeMuted } from '../audio/audio';
 import { isSpeechAvailable, speak, stopSpeaking } from '../audio/speech';
 import type { DiscManifest } from '../model/manifest';
 import { buildTour } from '../model/tour';
-import { useLocale } from '../i18n/LocaleContext';
+import { shellTextAttrs } from '../i18n';
+import { useLocale, useT } from '../i18n/LocaleContext';
 import { discTextAttrs } from '../model/languages';
 import { BevelButton } from './BevelButton';
 import { Plate } from './Plate';
@@ -30,7 +31,11 @@ export interface TourViewProps {
  * ends at the last stop, and stops on Pause, Mute, Previous, Next, a new article, or when the tour closes.
  */
 export function TourView({ disc, stop, onStop, onOpenSection }: TourViewProps) {
-  const discLang = discTextAttrs(disc.language, useLocale());
+  const locale = useLocale();
+  const tr = useT();
+  const discLang = discTextAttrs(disc.language, locale);
+  // Buttons and labels are shell text: inside a disc block in another language they state the shell's own.
+  const shellLang = shellTextAttrs(locale, discLang);
   const stops = useMemo(() => buildTour(disc), [disc]);
   const total = stops.length;
   const at = Math.min(Math.max(stop, 0), Math.max(total - 1, 0));
@@ -101,9 +106,9 @@ export function TourView({ disc, stop, onStop, onOpenSection }: TourViewProps) {
 
   if (!current) {
     return (
-      <section className="tour" aria-label="Take a Tour" {...discLang}>
-        <h1 className="tour__title">Take a Tour</h1>
-        <p className="tour__empty">This disc has no articles to tour.</p>
+      <section className="tour" aria-label={tr('start_tour')} {...discLang}>
+        <h1 className="tour__title" {...shellLang}>{tr('start_tour')}</h1>
+        <p className="tour__empty" {...shellLang}>{tr('tour_empty')}</p>
       </section>
     );
   }
@@ -134,24 +139,26 @@ export function TourView({ disc, stop, onStop, onOpenSection }: TourViewProps) {
   };
 
   const pictureFailed = current.media !== undefined && broken.has(current.media.url);
-  const caption = current.media && !pictureFailed ? current.media.caption : `Plate: ${current.title}`;
+  const caption = current.media && !pictureFailed ? current.media.caption : tr('tour_plate', { title: current.title });
 
   return (
-    <section className="tour" aria-label="Take a Tour" {...discLang}>
-      <p className="tour__kicker">Take a Tour &bull; {disc.title}</p>
+    <section className="tour" aria-label={tr('start_tour')} {...discLang}>
+      <p className="tour__kicker" {...shellLang}>
+        {tr('start_tour')} &bull; {disc.title}
+      </p>
       <div
         className="tour__progress"
         role="progressbar"
-        aria-label="Tour progress"
+        aria-label={tr('tour_progress')}
         aria-valuemin={1}
         aria-valuemax={total}
         aria-valuenow={at + 1}
-        aria-valuetext={`Stop ${at + 1} of ${total}`}
+        aria-valuetext={tr('tour_stop', { n: at + 1, total })}
       >
         <span className="tour__progress-fill" style={{ width: `${((at + 1) / total) * 100}%` }} />
       </div>
-      <p className="tour__stop">
-        Stop {at + 1} of {total}
+      <p className="tour__stop" {...shellLang}>
+        {tr('tour_stop', { n: at + 1, total })}
       </p>
       <h1 className="tour__title">{current.title}</h1>
       <div className="tour__card">
@@ -175,35 +182,37 @@ export function TourView({ disc, stop, onStop, onOpenSection }: TourViewProps) {
           {current.media && !pictureFailed ? <figcaption className="tour__caption">{caption}</figcaption> : null}
         </figure>
         <div className="tour__notes">
-          <h2 className="tour__heading">Spotlight</h2>
+          <h2 className="tour__heading" {...shellLang}>
+            {tr('tour_spotlight')}
+          </h2>
           <p className="tour__fact">{current.spotlightFact}</p>
           {current.timelineNote ? (
-            <p className="tour__badge" aria-label={`Dated event: ${current.timelineNote}`}>
+            <p className="tour__badge" aria-label={tr('tour_dated', { event: current.timelineNote })}>
               {current.timelineNote}
             </p>
           ) : null}
         </div>
       </div>
-      <div className="tour__buttons" role="group" aria-label="Tour controls">
+      <div className="tour__buttons" role="group" aria-label={tr('tour_controls')} {...shellLang}>
         <BevelButton className="article-tools__toggle" aria-pressed={playing} onClick={toggleShow}>
-          {playing ? 'Pause Show' : 'Play Show'}
+          {playing ? tr('tour_pause') : tr('tour_play')}
         </BevelButton>
         <BevelButton quiet disabled={at === 0} onClick={() => go(-1)}>
-          Previous
+          {tr('tour_prev')}
         </BevelButton>
         <BevelButton quiet disabled={at >= total - 1} onClick={() => go(1)}>
-          Next
+          {tr('tour_next')}
         </BevelButton>
         <BevelButton
           className="article-tools__toggle"
           aria-pressed={speaking}
           disabled={playing || !speechReady || (muted && !speaking)}
-          title={!speechReady ? 'Narration is not available in this browser' : muted ? 'Sound is muted' : 'Read this stop aloud'}
+          title={!speechReady ? tr('tour_noSpeech') : muted ? tr('tour_muted') : tr('tour_readTitle')}
           onClick={toggleSpeech}
         >
-          {speaking ? 'Stop Reading' : 'Read Stop Aloud'}
+          {speaking ? tr('tour_stopReading') : tr('tour_read')}
         </BevelButton>
-        <BevelButton onClick={() => onOpenSection(current.section_id)}>Open Full Article</BevelButton>
+        <BevelButton onClick={() => onOpenSection(current.section_id)}>{tr('tour_open')}</BevelButton>
       </div>
     </section>
   );

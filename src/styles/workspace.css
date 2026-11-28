@@ -315,8 +315,11 @@
   flex: 3 1 0;
 }
 
+/* At least 150px, and wider when a translated "Reading" or "Ready" needs it, up to half the bar. */
 .status-bar__panel--cd {
-  flex: 0 0 150px;
+  flex: 0 0 auto;
+  min-width: 150px;
+  max-width: 50%;
   display: flex;
   gap: 2px;
 }

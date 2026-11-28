@@ -125,6 +125,8 @@ describe('Start menu', () => {
       'Mounted Discs\u25BA',
       'Burn New CD-R Disc...',
       'Mount Disc Image (.json)...',
+      'Export Study Progress (.json)...',
+      'Import Study Progress (.json)...',
       'Dictionary...',
       'Take a Tour',
       'Study Flashcards',

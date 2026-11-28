@@ -13,6 +13,10 @@ import '../styles/taskbar.css';
 export interface StartMenuActions {
   onBurnNew?: () => void;
   onMountImage?: () => void;
+  /** Saves every disclore97.* progress key to a .json file. */
+  onExportProgress?: () => void;
+  /** Restores progress from a .json file chosen by the user. */
+  onImportProgress?: () => void;
   onOpenDictionary?: () => void;
   onTour?: () => void;
   onFlashcards?: () => void;
@@ -53,6 +57,8 @@ export function StartMenu({
   onClose,
   onBurnNew,
   onMountImage,
+  onExportProgress,
+  onImportProgress,
   onOpenDictionary,
   onTour,
   onFlashcards,
@@ -199,6 +205,8 @@ export function StartMenu({
         <div className="startmenu__sep" role="separator" />
         {item(tr('start_burn'), 'cd', onBurnNew)}
         {item(tr('start_mount'), 'cd', onMountImage)}
+        {item(tr('start_exportProgress'), 'notepad', onExportProgress)}
+        {item(tr('start_importProgress'), 'notepad', onImportProgress)}
         {item(tr('start_dictionary'), 'book', onOpenDictionary)}
         {item(tr('start_tour'), 'castle', onTour)}
         {item(tr('start_flashcards'), 'key', onFlashcards)}

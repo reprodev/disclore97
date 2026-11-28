@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { playChime } from '../audio/audio';
 import { editionOf } from '../model/editions';
+import { LOCALE_INFO } from '../i18n';
+import { useLocale, useT } from '../i18n/LocaleContext';
 import type { Theme } from '../model/editions';
 import { BevelButton } from './BevelButton';
 import { HeroArt, InitBar } from './SplashArt';
@@ -39,6 +41,10 @@ export interface BootSplashProps {
  * only simplifies the CSS animation. It never dismisses the splash.
  */
 export function BootSplash({ onDone, delayMs = BOOT_DURATION_MS, edition = 'classic' }: BootSplashProps) {
+  const locale = useLocale();
+  const tr = useT();
+  // Only the subtitle is translated, so only it carries the shell's lang and dir (English adds nothing).
+  const subtitleLang = locale === 'en' ? {} : { lang: locale, dir: LOCALE_INFO[locale].dir };
   const finished = useRef(false);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
@@ -83,7 +89,9 @@ export function BootSplash({ onDone, delayMs = BOOT_DURATION_MS, edition = 'clas
             <h1 className="boot-title">
               DiscLore <span className="boot-title__year">'97</span>
             </h1>
-            <p className="boot-subtitle">{editionOf(edition).bootSubtitle}</p>
+            <p className="boot-subtitle" {...subtitleLang}>
+              {tr(`home_eyebrow_${editionOf(edition).id}`)}
+            </p>
             <p className="boot-seal">KeepMaze Engine &bull; Procedural Audio</p>
           </div>
 

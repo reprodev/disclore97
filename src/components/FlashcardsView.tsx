@@ -3,7 +3,8 @@ import { playSlideClick } from '../audio/audio';
 import { buildFlashcards, flipCard, gotIt, initDeck, isComplete, needReview, restartDeck } from '../model/flashcards';
 import type { DeckState } from '../model/flashcards';
 import type { DiscManifest } from '../model/manifest';
-import { useLocale } from '../i18n/LocaleContext';
+import { shellTextAttrs } from '../i18n';
+import { useLocale, useT } from '../i18n/LocaleContext';
 import { discTextAttrs } from '../model/languages';
 import { BevelButton } from './BevelButton';
 import '../styles/flashcards.css';
@@ -25,7 +26,11 @@ const TYPING = /^(?:button|input|textarea|select|a)$/i;
  * a few cards later). When every card is mastered, Restart Deck starts again.
  */
 export function FlashcardsView({ disc, deck, onDeck, onOpenSection }: FlashcardsViewProps) {
-  const discLang = discTextAttrs(disc.language, useLocale());
+  const locale = useLocale();
+  const tr = useT();
+  const discLang = discTextAttrs(disc.language, locale);
+  // Buttons and labels are shell text: inside a disc block in another language they state the shell's own.
+  const shellLang = shellTextAttrs(locale, discLang);
   const cards = useMemo(() => buildFlashcards(disc), [disc]);
   const state = deck ?? initDeck(cards);
   const total = cards.length;
@@ -57,54 +62,60 @@ export function FlashcardsView({ disc, deck, onDeck, onOpenSection }: Flashcards
 
   if (total === 0) {
     return (
-      <section className="flashcards" aria-label="Study Flashcards" {...discLang}>
-        <h1 className="flashcards__title">Study Flashcards</h1>
-        <p className="flashcards__empty">This disc has nothing to study yet.</p>
+      <section className="flashcards" aria-label={tr('start_flashcards')} {...discLang}>
+        <h1 className="flashcards__title" {...shellLang}>{tr('start_flashcards')}</h1>
+        <p className="flashcards__empty" {...shellLang}>{tr('fc_empty')}</p>
       </section>
     );
   }
 
   return (
-    <section className="flashcards" aria-label="Study Flashcards" {...discLang}>
-      <p className="flashcards__kicker">Study Flashcards &bull; {disc.title}</p>
-      <p className="flashcards__status" aria-live="polite">
-        Card {position} of {total} &bull; Mastered: {state.mastered.length} / {total}
+    <section className="flashcards" aria-label={tr('start_flashcards')} {...discLang}>
+      <p className="flashcards__kicker" {...shellLang}>
+        {tr('start_flashcards')} &bull; {disc.title}
+      </p>
+      <p className="flashcards__status" aria-live="polite" {...shellLang}>
+        {tr('fc_status', { n: position, total, mastered: state.mastered.length })}
       </p>
 
       {complete ? (
-        <div className="flashcards__card flashcards__card--done" role="group" aria-label="Deck complete">
-          <h1 className="flashcards__title">Deck complete!</h1>
-          <p className="flashcards__text">
-            You mastered all {total} cards on {disc.title}.
-          </p>
+        <div className="flashcards__card flashcards__card--done" role="group" aria-label={tr('fc_doneLabel')} {...shellLang}>
+          <h1 className="flashcards__title">{tr('fc_doneTitle')}</h1>
+          <p className="flashcards__text">{tr('fc_doneText', { total, title: disc.title })}</p>
         </div>
       ) : current ? (
-        <div className="flashcards__card" role="group" aria-label={state.flipped ? 'Card answer' : 'Card question'} data-side={state.flipped ? 'back' : 'front'}>
-          <p className="flashcards__side">{state.flipped ? 'Answer' : current.kind === 'trivia' ? 'Question' : 'Recall'}</p>
+        <div className="flashcards__card" role="group" aria-label={state.flipped ? tr('fc_answerLabel') : tr('fc_questionLabel')} data-side={state.flipped ? 'back' : 'front'}>
+          <p className="flashcards__side" {...shellLang}>
+            {state.flipped ? tr('fc_answer') : current.kind === 'trivia' ? tr('fc_question') : tr('fc_recall')}
+          </p>
           <p className="flashcards__text">{state.flipped ? current.back : current.front}</p>
-          <p className="flashcards__hint">From: {current.hint}</p>
+          <p className="flashcards__hint">{tr('fc_from', { hint: current.hint })}</p>
         </div>
       ) : null}
 
-      <div className="flashcards__buttons" role="group" aria-label="Flashcard controls">
+      <div className="flashcards__buttons" role="group" aria-label={tr('fc_controls')} {...shellLang}>
         {complete ? (
-          <BevelButton onClick={() => update(restartDeck(cards))}>Restart Deck</BevelButton>
+          <BevelButton onClick={() => update(restartDeck(cards))}>{tr('fc_restart')}</BevelButton>
         ) : (
           <>
             <BevelButton quiet onClick={flip}>
-              Flip Card
+              {tr('fc_flip')}
             </BevelButton>
             <BevelButton disabled={!state.flipped} onClick={() => update(needReview(state))}>
-              Need Review
+              {tr('fc_review')}
             </BevelButton>
             <BevelButton disabled={!state.flipped} onClick={() => update(gotIt(state))}>
-              Got It
+              {tr('fc_gotIt')}
             </BevelButton>
-            {current ? <BevelButton onClick={() => onOpenSection(current.section_id)}>Open Source Article</BevelButton> : null}
+            {current ? <BevelButton onClick={() => onOpenSection(current.section_id)}>{tr('fc_open')}</BevelButton> : null}
           </>
         )}
       </div>
-      {!complete ? <p className="flashcards__tip">Press Space to flip the card.</p> : null}
+      {!complete ? (
+        <p className="flashcards__tip" {...shellLang}>
+          {tr('fc_tip')}
+        </p>
+      ) : null}
     </section>
   );
 }

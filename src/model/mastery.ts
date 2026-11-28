@@ -43,6 +43,28 @@ export function masterySummary(discs: readonly DiscManifest[], input: MasteryInp
   return out;
 }
 
+/** One disc's progress, for the badge on its shelf card. */
+export interface DiscProgress {
+  /** Articles of this disc that have been read. */
+  read: number;
+  /** Articles on the disc. */
+  total: number;
+  /** Whether its KeepMaze has been won at least once. */
+  cleared: boolean;
+}
+
+/** Each mounted disc's progress, by disc id. Ids that no longer exist on a disc are ignored. */
+export function discProgress(discs: readonly DiscManifest[], input: Pick<MasteryInput, 'read' | 'wins'>): Map<string, DiscProgress> {
+  const out = new Map<string, DiscProgress>();
+  for (const disc of discs) {
+    const sections = new Set(disc.sections.map((s) => s.section_id));
+    const read = new Set((input.read.get(disc.disc_id) ?? []).filter((id) => sections.has(id)));
+    const wins = input.wins.get(disc.disc_id) ?? 0;
+    out.set(disc.disc_id, { read: read.size, total: sections.size, cleared: Number.isInteger(wins) && wins > 0 });
+  }
+  return out;
+}
+
 /** Where the reader left off. */
 export interface LastVisit {
   discId: string;

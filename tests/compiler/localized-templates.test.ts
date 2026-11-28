@@ -24,6 +24,15 @@ const source = (kind: SourceKind = 'topic'): ExtractedSource => ({
   metadata: { kind, source: kind === 'github' ? 'https://github.com/octo/leuchtturm' : 'Topic: Leuchtturm' },
 });
 
+/**
+ * Drops a `label` field: filler section titles are translated, so diagram labels are wording too.
+ * The translated titles themselves are checked in localized-sections.test.ts.
+ */
+function withoutLabel<T extends object>(o: T): Omit<T, 'label'> {
+  const { label: _label, ...rest } = o as T & { label?: unknown };
+  return rest;
+}
+
 /** Everything about a disc except its wording: ids, links, answer positions, and pin geometry. */
 function structure(m: DiscManifest) {
   return {
@@ -31,8 +40,8 @@ function structure(m: DiscManifest) {
     sections: m.sections.map((s) => s.section_id),
     trivia: m.trivia.map((q) => [q.question_id, q.section_id, q.correct_index, q.options.length]),
     rooms: m.dungeons[0]!.rooms.map((r) => [r.room_id, r.exits.map((e) => e.to)]),
-    shapes: m.diagrams[0]!.shapes,
-    hotspots: m.diagrams[0]!.hotspots,
+    shapes: m.diagrams[0]!.shapes.map(withoutLabel),
+    hotspots: m.diagrams[0]!.hotspots.map(withoutLabel),
   };
 }
 

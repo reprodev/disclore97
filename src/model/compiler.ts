@@ -145,7 +145,7 @@ export function compileDisc(source: ExtractedSource, options: CompileOptions = {
   const seed = fnv1a32(canonical(src));
   const ids = createIdAllocator();
 
-  const planned = planSections(src, undefined, ids);
+  const planned = planSections(src, undefined, ids, language);
   const diagram = buildDiagram(planned.sections, planned.title, stream(seed, 'diagram'), src.metadata.kind, language);
   const trivia = buildTrivia(planned.sections, seed, stream(seed, 'trivia'), ids, language);
   const dungeon = buildDungeon(planned.sections, planned.title, stream(seed, 'dungeon'), ids, language);

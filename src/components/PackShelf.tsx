@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react';
 import { playClick } from '../audio/audio';
 import { discOrigin, originClassName } from '../library/discOrigin';
 import type { DiscManifest } from '../model/manifest';
+import type { DiscProgress } from '../model/mastery';
 import { useT } from '../i18n/LocaleContext';
 import { BevelButton } from './BevelButton';
 import { discMeta } from './ExpansionPackList';
@@ -34,6 +35,8 @@ export interface PackShelfProps {
   onBurnNew?: () => void;
   /** Opens the file picker for a .json disc image, offered when the shelf is empty. */
   onMountImage?: () => void;
+  /** Each disc's progress. A card with an entry shows an articles-read badge, and a stamp once its KeepMaze is won. */
+  progress?: ReadonlyMap<string, DiscProgress>;
 }
 
 /** How many demo discs ship with the app, for the checkbox label. */
@@ -66,6 +69,7 @@ export function PackShelf({
   onToggleDemoDiscs,
   onBurnNew,
   onMountImage,
+  progress,
 }: PackShelfProps) {
   const tr = useT();
   const [filter, setFilter] = useState<PackFilter>('all');
@@ -197,6 +201,7 @@ export function PackShelf({
               const burned = isBurned(disc);
               const origin = discOrigin(disc, !burned);
               const meta = discMeta(disc, tr);
+              const done = progress?.get(disc.disc_id);
               return (
                 <li key={disc.disc_id} className="pack-tile" data-origin={origin}>
                   <BevelButton className="pack-tile__open" onClick={() => onPick(disc.disc_id)}>
@@ -212,8 +217,18 @@ export function PackShelf({
                     </span>
                   </BevelButton>
                   <div className="pack-tile__foot">
-                    <span className={`pack-badge ${originClassName(origin)}`} data-origin={origin}>
-                      {origin}
+                    <span className="pack-tile__tags">
+                      <span className={`pack-badge ${originClassName(origin)}`} data-origin={origin}>
+                        {origin}
+                      </span>
+                      {done ? (
+                        <span className="pack-progress" title={tr('badge_label')}>
+                          <span className="pack-progress__read" data-complete={done.total > 0 && done.read >= done.total ? 'true' : 'false'}>
+                            {tr('badge_read', { n: done.read, total: done.total })}
+                          </span>
+                          {done.cleared ? <span className="pack-progress__stamp">{tr('badge_cleared')}</span> : null}
+                        </span>
+                      ) : null}
                     </span>
                     {burned ? (
                       <span className="pack-tile__actions">

@@ -510,3 +510,361 @@ const tr: CompileTemplates = {
 };
 
 export const COMPILE_TEMPLATES: Readonly<Record<WikiLanguage, CompileTemplates>> = { en, fr, de, es, it, pt, nl, pl, ja, ko, zh, ar, sv, tr };
+
+/**
+ * The generated article wording in `sections.ts`: the filler section titles, the source-kind labels,
+ * the Quick Facts, the attribution and introduction paragraphs, the reading-order timeline, and the
+ * tagline. English is the original wording, character for character.
+ */
+export interface SectionTemplates {
+  /** Eight filler section titles, used in order when a source has fewer than five headings. */
+  pool: readonly string[];
+  /** How each source kind is named inside a sentence. */
+  kindLabels: Readonly<Record<SourceKind, string>>;
+  /** Shown in the attribution when the source has no label. */
+  unknownSource: string;
+  untitledDisc: string;
+  /** Joins the programming languages in the Languages fact. */
+  listSeparator: string;
+  languages: (list: string) => string;
+  author: (name: string) => string;
+  /** The fallback Quick Fact of a section with no text. */
+  articleOf: (i: number, n: number, discTitle: string) => string;
+  /** The paragraph of a section with no text of its own. */
+  intro: (sectionTitle: string, discTitle: string, kindLabel: string) => string;
+  /** The last paragraph of the first section. */
+  attribution: (kindLabel: string, label: string) => string;
+  part: (i: number, n: number) => string;
+  inDisc: (sectionTitle: string, discTitle: string) => string;
+  before: string;
+  after: string;
+  previous: (title: string) => string;
+  next: (title: string) => string;
+  tagline: (kindLabel: string, label: string) => string;
+  taglineFallback: string;
+}
+
+const enSections: SectionTemplates = {
+  pool: ['Overview', 'Key Ideas', 'Background', 'How It Works', 'In Practice', 'Terms to Know', 'Going Further', 'Summary'],
+  kindLabels: { github: 'GitHub repository', webpage: 'Web page', markdown: 'Markdown text', topic: 'Topic' },
+  unknownSource: 'unknown source',
+  untitledDisc: 'Untitled Disc',
+  listSeparator: ', ',
+  languages: (l) => `Languages: ${l}`,
+  author: (a) => `By: ${a}`,
+  articleOf: (i, n, d) => `Article ${i} of ${n} in "${d}".`,
+  intro: (s, d, k) =>
+    `This article introduces "${s}" as part of "${d}". It was generated from ${k} content, so treat it as a starting point and check the source for details.`,
+  attribution: (k, l) => `Source (${k}): ${l}`,
+  part: (i, n) => `Part ${i} of ${n}`,
+  inDisc: (s, d) => `${s} in ${d}`,
+  before: 'Before',
+  after: 'After',
+  previous: (t) => `Previous article: ${t}`,
+  next: (t) => `Next article: ${t}`,
+  tagline: (k, l) => `A ${k} Expansion Pack compiled from ${l}.`,
+  taglineFallback: 'A compiled Expansion Pack.',
+};
+
+const frSections: SectionTemplates = {
+  pool: ['Vue d’ensemble', 'Idées clés', 'Contexte', 'Fonctionnement', 'En pratique', 'Vocabulaire', 'Pour aller plus loin', 'Résumé'],
+  kindLabels: { github: 'dépôt GitHub', webpage: 'page Web', markdown: 'texte Markdown', topic: 'sujet' },
+  unknownSource: 'source inconnue',
+  untitledDisc: 'Disque sans titre',
+  listSeparator: ', ',
+  languages: (l) => `Langages : ${l}`,
+  author: (a) => `Par : ${a}`,
+  articleOf: (i, n, d) => `Article ${i} sur ${n} de « ${d} ».`,
+  intro: (s, d, k) =>
+    `Cet article présente « ${s} » dans « ${d} ». Il a été généré à partir d’une source de type ${k}, alors prenez-le comme point de départ et consultez la source pour les détails.`,
+  attribution: (k, l) => `Source (${k}) : ${l}`,
+  part: (i, n) => `Partie ${i} sur ${n}`,
+  inDisc: (s, d) => `${s} dans ${d}`,
+  before: 'Avant',
+  after: 'Après',
+  previous: (t) => `Article précédent : ${t}`,
+  next: (t) => `Article suivant : ${t}`,
+  tagline: (k, l) => `Un pack d’extension (${k}) compilé à partir de ${l}.`,
+  taglineFallback: 'Un pack d’extension compilé.',
+};
+
+const deSections: SectionTemplates = {
+  pool: ['Überblick', 'Kerngedanken', 'Hintergrund', 'Funktionsweise', 'In der Praxis', 'Wichtige Begriffe', 'Weiterführendes', 'Zusammenfassung'],
+  kindLabels: { github: 'GitHub-Repository', webpage: 'Webseite', markdown: 'Markdown-Text', topic: 'Thema' },
+  unknownSource: 'unbekannte Quelle',
+  untitledDisc: 'Unbenannte Disc',
+  listSeparator: ', ',
+  languages: (l) => `Sprachen: ${l}`,
+  author: (a) => `Von: ${a}`,
+  articleOf: (i, n, d) => `Artikel ${i} von ${n} in „${d}“.`,
+  intro: (s, d, k) =>
+    `Dieser Artikel stellt „${s}“ als Teil von „${d}“ vor. Er wurde aus Inhalten der Quelle ${k} erzeugt, also nimm ihn als Ausgangspunkt und prüfe die Quelle für Einzelheiten.`,
+  attribution: (k, l) => `Quelle (${k}): ${l}`,
+  part: (i, n) => `Teil ${i} von ${n}`,
+  inDisc: (s, d) => `${s} in ${d}`,
+  before: 'Davor',
+  after: 'Danach',
+  previous: (t) => `Vorheriger Artikel: ${t}`,
+  next: (t) => `Nächster Artikel: ${t}`,
+  tagline: (k, l) => `Ein Erweiterungspaket (${k}), erstellt aus ${l}.`,
+  taglineFallback: 'Ein erstelltes Erweiterungspaket.',
+};
+
+const esSections: SectionTemplates = {
+  pool: ['Panorama', 'Ideas clave', 'Antecedentes', 'Cómo funciona', 'En la práctica', 'Términos clave', 'Para saber más', 'Resumen'],
+  kindLabels: { github: 'repositorio de GitHub', webpage: 'página web', markdown: 'texto Markdown', topic: 'tema' },
+  unknownSource: 'fuente desconocida',
+  untitledDisc: 'Disco sin título',
+  listSeparator: ', ',
+  languages: (l) => `Lenguajes: ${l}`,
+  author: (a) => `Por: ${a}`,
+  articleOf: (i, n, d) => `Artículo ${i} de ${n} en «${d}».`,
+  intro: (s, d, k) =>
+    `Este artículo presenta «${s}» como parte de «${d}». Se generó a partir de contenido de tipo ${k}, así que tómalo como punto de partida y consulta la fuente para los detalles.`,
+  attribution: (k, l) => `Fuente (${k}): ${l}`,
+  part: (i, n) => `Parte ${i} de ${n}`,
+  inDisc: (s, d) => `${s} en ${d}`,
+  before: 'Antes',
+  after: 'Después',
+  previous: (t) => `Artículo anterior: ${t}`,
+  next: (t) => `Artículo siguiente: ${t}`,
+  tagline: (k, l) => `Un paquete de expansión (${k}) compilado a partir de ${l}.`,
+  taglineFallback: 'Un paquete de expansión compilado.',
+};
+
+const itSections: SectionTemplates = {
+  pool: ['Panoramica', 'Idee chiave', 'Contesto', 'Come funziona', 'In pratica', 'Termini da sapere', 'Per approfondire', 'Riepilogo'],
+  kindLabels: { github: 'repository GitHub', webpage: 'pagina web', markdown: 'testo Markdown', topic: 'argomento' },
+  unknownSource: 'fonte sconosciuta',
+  untitledDisc: 'Disco senza titolo',
+  listSeparator: ', ',
+  languages: (l) => `Linguaggi: ${l}`,
+  author: (a) => `Di: ${a}`,
+  articleOf: (i, n, d) => `Voce ${i} di ${n} in «${d}».`,
+  intro: (s, d, k) =>
+    `Questa voce presenta «${s}» come parte di «${d}». È stata generata da contenuti di tipo ${k}, quindi considerala un punto di partenza e controlla la fonte per i dettagli.`,
+  attribution: (k, l) => `Fonte (${k}): ${l}`,
+  part: (i, n) => `Parte ${i} di ${n}`,
+  inDisc: (s, d) => `${s} in ${d}`,
+  before: 'Prima',
+  after: 'Dopo',
+  previous: (t) => `Voce precedente: ${t}`,
+  next: (t) => `Voce successiva: ${t}`,
+  tagline: (k, l) => `Un pacchetto di espansione (${k}) compilato da ${l}.`,
+  taglineFallback: 'Un pacchetto di espansione compilato.',
+};
+
+const ptSections: SectionTemplates = {
+  pool: ['Visão geral', 'Ideias-chave', 'Contexto', 'Como funciona', 'Na prática', 'Termos importantes', 'Para saber mais', 'Resumo'],
+  kindLabels: { github: 'repositório do GitHub', webpage: 'página da Web', markdown: 'texto Markdown', topic: 'tema' },
+  unknownSource: 'fonte desconhecida',
+  untitledDisc: 'Disco sem título',
+  listSeparator: ', ',
+  languages: (l) => `Linguagens: ${l}`,
+  author: (a) => `Por: ${a}`,
+  articleOf: (i, n, d) => `Artigo ${i} de ${n} em «${d}».`,
+  intro: (s, d, k) =>
+    `Este artigo apresenta «${s}» como parte de «${d}». Ele foi gerado a partir de conteúdo do tipo ${k}, então use-o como ponto de partida e consulte a fonte para os detalhes.`,
+  attribution: (k, l) => `Fonte (${k}): ${l}`,
+  part: (i, n) => `Parte ${i} de ${n}`,
+  inDisc: (s, d) => `${s} em ${d}`,
+  before: 'Antes',
+  after: 'Depois',
+  previous: (t) => `Artigo anterior: ${t}`,
+  next: (t) => `Próximo artigo: ${t}`,
+  tagline: (k, l) => `Um pacote de expansão (${k}) compilado a partir de ${l}.`,
+  taglineFallback: 'Um pacote de expansão compilado.',
+};
+
+const nlSections: SectionTemplates = {
+  pool: ['Overzicht', 'Kernideeën', 'Achtergrond', 'Zo werkt het', 'In de praktijk', 'Begrippen', 'Verder lezen', 'Samenvatting'],
+  kindLabels: { github: 'GitHub-repository', webpage: 'webpagina', markdown: 'Markdown-tekst', topic: 'onderwerp' },
+  unknownSource: 'onbekende bron',
+  untitledDisc: 'Naamloze schijf',
+  listSeparator: ', ',
+  languages: (l) => `Talen: ${l}`,
+  author: (a) => `Door: ${a}`,
+  articleOf: (i, n, d) => `Artikel ${i} van ${n} in ‘${d}’.`,
+  intro: (s, d, k) =>
+    `Dit artikel introduceert ‘${s}’ als onderdeel van ‘${d}’. Het is gemaakt uit inhoud van het type ${k}, dus zie het als een beginpunt en raadpleeg de bron voor details.`,
+  attribution: (k, l) => `Bron (${k}): ${l}`,
+  part: (i, n) => `Deel ${i} van ${n}`,
+  inDisc: (s, d) => `${s} in ${d}`,
+  before: 'Ervoor',
+  after: 'Erna',
+  previous: (t) => `Vorig artikel: ${t}`,
+  next: (t) => `Volgend artikel: ${t}`,
+  tagline: (k, l) => `Een uitbreidingspakket (${k}) samengesteld uit ${l}.`,
+  taglineFallback: 'Een samengesteld uitbreidingspakket.',
+};
+
+const plSections: SectionTemplates = {
+  pool: ['Przegląd', 'Główne idee', 'Tło', 'Jak to działa', 'W praktyce', 'Ważne pojęcia', 'Więcej informacji', 'Podsumowanie'],
+  kindLabels: { github: 'repozytorium GitHub', webpage: 'strona WWW', markdown: 'tekst Markdown', topic: 'temat' },
+  unknownSource: 'nieznane źródło',
+  untitledDisc: 'Płyta bez tytułu',
+  listSeparator: ', ',
+  languages: (l) => `Języki: ${l}`,
+  author: (a) => `Autor: ${a}`,
+  articleOf: (i, n, d) => `Artykuł ${i} z ${n} w „${d}”.`,
+  intro: (s, d, k) =>
+    `Ten artykuł przedstawia „${s}” jako część „${d}”. Powstał z treści typu ${k}, więc traktuj go jako punkt wyjścia i sprawdź szczegóły w źródle.`,
+  attribution: (k, l) => `Źródło (${k}): ${l}`,
+  part: (i, n) => `Część ${i} z ${n}`,
+  inDisc: (s, d) => `${s} w: ${d}`,
+  before: 'Wcześniej',
+  after: 'Później',
+  previous: (t) => `Poprzedni artykuł: ${t}`,
+  next: (t) => `Następny artykuł: ${t}`,
+  tagline: (k, l) => `Pakiet rozszerzeń (${k}) skompilowany z: ${l}.`,
+  taglineFallback: 'Skompilowany pakiet rozszerzeń.',
+};
+
+const jaSections: SectionTemplates = {
+  pool: ['概要', '主な考え方', '背景', 'しくみ', '実践', '用語', 'さらに詳しく', 'まとめ'],
+  kindLabels: { github: 'GitHub リポジトリ', webpage: 'Web ページ', markdown: 'Markdown テキスト', topic: 'トピック' },
+  unknownSource: '不明なソース',
+  untitledDisc: '無題のディスク',
+  listSeparator: '、',
+  languages: (l) => `言語：${l}`,
+  author: (a) => `作者：${a}`,
+  articleOf: (i, n, d) => `「${d}」の記事 ${i}/${n}。`,
+  intro: (s, d, k) =>
+    `この記事は「${d}」の一部として「${s}」を紹介します。${k}の内容から自動生成されたものなので、出発点として使い、詳しくはソースを確認してください。`,
+  attribution: (k, l) => `ソース（${k}）：${l}`,
+  part: (i, n) => `第${i}部（全${n}部）`,
+  inDisc: (s, d) => `${d}の${s}`,
+  before: '前',
+  after: '次',
+  previous: (t) => `前の記事：${t}`,
+  next: (t) => `次の記事：${t}`,
+  tagline: (k, l) => `${l}から作成した${k}の拡張パック。`,
+  taglineFallback: '作成済みの拡張パック。',
+};
+
+const koSections: SectionTemplates = {
+  pool: ['개요', '핵심 개념', '배경', '작동 방식', '실제 활용', '알아 둘 용어', '더 알아보기', '요약'],
+  kindLabels: { github: 'GitHub 저장소', webpage: '웹 페이지', markdown: 'Markdown 텍스트', topic: '주제' },
+  unknownSource: '알 수 없는 출처',
+  untitledDisc: '제목 없는 디스크',
+  listSeparator: ', ',
+  languages: (l) => `언어: ${l}`,
+  author: (a) => `작성자: ${a}`,
+  articleOf: (i, n, d) => `‘${d}’의 문서 ${i}/${n}.`,
+  intro: (s, d, k) =>
+    `이 문서는 ‘${d}’의 일부로 ‘${s}’을(를) 소개합니다. ${k} 내용에서 생성되었으므로 출발점으로 삼고 자세한 내용은 출처를 확인하세요.`,
+  attribution: (k, l) => `출처(${k}): ${l}`,
+  part: (i, n) => `${n}부 중 ${i}부`,
+  inDisc: (s, d) => `${d}: ${s}`,
+  before: '이전',
+  after: '다음',
+  previous: (t) => `이전 문서: ${t}`,
+  next: (t) => `다음 문서: ${t}`,
+  tagline: (k, l) => `${l}에서 만든 ${k} 확장 팩.`,
+  taglineFallback: '컴파일된 확장 팩.',
+};
+
+const zhSections: SectionTemplates = {
+  pool: ['概述', '核心概念', '背景', '工作原理', '实际应用', '术语', '延伸阅读', '小结'],
+  kindLabels: { github: 'GitHub 仓库', webpage: '网页', markdown: 'Markdown 文本', topic: '主题' },
+  unknownSource: '未知来源',
+  untitledDisc: '无标题光盘',
+  listSeparator: '、',
+  languages: (l) => `语言：${l}`,
+  author: (a) => `作者：${a}`,
+  articleOf: (i, n, d) => `“${d}”的第 ${i} 篇，共 ${n} 篇。`,
+  intro: (s, d, k) =>
+    `本条目介绍“${d}”中的“${s}”。它由${k}内容自动生成，请把它当作起点，并查看来源了解详情。`,
+  attribution: (k, l) => `来源（${k}）：${l}`,
+  part: (i, n) => `第 ${i} 部分，共 ${n} 部分`,
+  inDisc: (s, d) => `${d}中的${s}`,
+  before: '之前',
+  after: '之后',
+  previous: (t) => `上一条目：${t}`,
+  next: (t) => `下一条目：${t}`,
+  tagline: (k, l) => `由${l}编译的${k}扩展包。`,
+  taglineFallback: '一个编译好的扩展包。',
+};
+
+const arSections: SectionTemplates = {
+  pool: ['نظرة عامة', 'أفكار رئيسية', 'خلفية', 'آلية العمل', 'في التطبيق', 'مصطلحات مهمة', 'للاستزادة', 'ملخص'],
+  kindLabels: { github: 'مستودع GitHub', webpage: 'صفحة ويب', markdown: 'نص Markdown', topic: 'موضوع' },
+  unknownSource: 'مصدر غير معروف',
+  untitledDisc: 'قرص بلا عنوان',
+  listSeparator: '، ',
+  languages: (l) => `اللغات: ${l}`,
+  author: (a) => `بقلم: ${a}`,
+  articleOf: (i, n, d) => `المقالة ${i} من ${n} في «${d}».`,
+  intro: (s, d, k) =>
+    `تقدم هذه المقالة «${s}» بوصفها جزءًا من «${d}». أُنشئت من محتوى ${k}، فاعتبرها نقطة بداية وراجع المصدر للتفاصيل.`,
+  attribution: (k, l) => `المصدر (${k}): ${l}`,
+  part: (i, n) => `الجزء ${i} من ${n}`,
+  inDisc: (s, d) => `${s} في ${d}`,
+  before: 'قبل',
+  after: 'بعد',
+  previous: (t) => `المقالة السابقة: ${t}`,
+  next: (t) => `المقالة التالية: ${t}`,
+  tagline: (k, l) => `حزمة توسعة (${k}) مجمّعة من ${l}.`,
+  taglineFallback: 'حزمة توسعة مجمّعة.',
+};
+
+const svSections: SectionTemplates = {
+  pool: ['Översikt', 'Huvudtankar', 'Bakgrund', 'Så fungerar det', 'I praktiken', 'Viktiga begrepp', 'Läs vidare', 'Sammanfattning'],
+  kindLabels: { github: 'GitHub-förråd', webpage: 'webbsida', markdown: 'Markdown-text', topic: 'ämne' },
+  unknownSource: 'okänd källa',
+  untitledDisc: 'Namnlös skiva',
+  listSeparator: ', ',
+  languages: (l) => `Språk: ${l}`,
+  author: (a) => `Av: ${a}`,
+  articleOf: (i, n, d) => `Artikel ${i} av ${n} i ”${d}”.`,
+  intro: (s, d, k) =>
+    `Den här artikeln presenterar ”${s}” som en del av ”${d}”. Den skapades från innehåll av typen ${k}, så se den som en startpunkt och kontrollera källan för detaljer.`,
+  attribution: (k, l) => `Källa (${k}): ${l}`,
+  part: (i, n) => `Del ${i} av ${n}`,
+  inDisc: (s, d) => `${s} i ${d}`,
+  before: 'Före',
+  after: 'Efter',
+  previous: (t) => `Föregående artikel: ${t}`,
+  next: (t) => `Nästa artikel: ${t}`,
+  tagline: (k, l) => `Ett expansionspaket (${k}) sammanställt från ${l}.`,
+  taglineFallback: 'Ett sammanställt expansionspaket.',
+};
+
+const trSections: SectionTemplates = {
+  pool: ['Genel bakış', 'Temel fikirler', 'Arka plan', 'Nasıl çalışır', 'Uygulamada', 'Bilinmesi gereken terimler', 'Daha fazlası', 'Özet'],
+  kindLabels: { github: 'GitHub deposu', webpage: 'web sayfası', markdown: 'Markdown metni', topic: 'konu' },
+  unknownSource: 'bilinmeyen kaynak',
+  untitledDisc: 'Adsız Disk',
+  listSeparator: ', ',
+  languages: (l) => `Diller: ${l}`,
+  author: (a) => `Yazar: ${a}`,
+  articleOf: (i, n, d) => `“${d}” içinde ${n} maddeden ${i}. madde.`,
+  intro: (s, d, k) =>
+    `Bu madde “${d}” kapsamında “${s}” konusunu tanıtır. ${k} içeriğinden üretildi, bu yüzden bir başlangıç noktası olarak görün ve ayrıntılar için kaynağa bakın.`,
+  attribution: (k, l) => `Kaynak (${k}): ${l}`,
+  part: (i, n) => `Bölüm ${i}/${n}`,
+  inDisc: (s, d) => `${d}: ${s}`,
+  before: 'Önce',
+  after: 'Sonra',
+  previous: (t) => `Önceki madde: ${t}`,
+  next: (t) => `Sonraki madde: ${t}`,
+  tagline: (k, l) => `${l} kaynağından derlenen bir genişleme paketi (${k}).`,
+  taglineFallback: 'Derlenmiş bir genişleme paketi.',
+};
+
+export const SECTION_TEMPLATES: Readonly<Record<WikiLanguage, SectionTemplates>> = {
+  en: enSections,
+  fr: frSections,
+  de: deSections,
+  es: esSections,
+  it: itSections,
+  pt: ptSections,
+  nl: nlSections,
+  pl: plSections,
+  ja: jaSections,
+  ko: koSections,
+  zh: zhSections,
+  ar: arSections,
+  sv: svSections,
+  tr: trSections,
+};

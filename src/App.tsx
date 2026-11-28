@@ -15,7 +15,7 @@ import { DesktopContextMenu } from './components/DesktopContextMenu';
 import { DesktopWallpaper } from './components/DesktopWallpaper';
 import { DisplayPropertiesDialog } from './components/DisplayPropertiesDialog';
 import { LanguageDialog } from './components/LanguageDialog';
-import { LOCALE_INFO } from './i18n';
+import { LOCALE_INFO, t } from './i18n';
 import type { Locale } from './i18n';
 import { LocaleContext } from './i18n/LocaleContext';
 import { loadBest } from './library/best';
@@ -23,9 +23,21 @@ import { loadDailyBook } from './library/dailyChallenge';
 import { loadLocale, saveLocale } from './library/locale';
 import { dateKey } from './model/daily';
 import { toWikiLanguage } from './model/languages';
-import { addMastered, loadLastVisit, loadMastered, loadVictories, saveLastVisit } from './library/progress';
+import {
+  addMastered,
+  exportStudyProgress,
+  loadLastVisit,
+  loadMastered,
+  loadVictories,
+  MAX_PROGRESS_BYTES,
+  parseStudyProgress,
+  PROGRESS_FILE_NAME,
+  restoreStudyProgress,
+  saveLastVisit,
+  serializeStudyProgress,
+} from './library/progress';
 import { loadWallpaper, saveWallpaper } from './library/wallpaper';
-import { continueTarget, masterySummary } from './model/mastery';
+import { continueTarget, discProgress, masterySummary } from './model/mastery';
 import type { WallpaperId } from './model/wallpapers';
 import { KONAMI_SEQUENCE, konamiStep, STARFIELD_CLICK_GAP_MS, STARFIELD_CLICKS } from './model/easterEggs';
 import { refreshDisc } from './adapters/burn';
@@ -215,6 +227,9 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
   /** A notice about a disc image that could not be mounted or saved, shown as a Win95 message box. */
   const [imageNotice, setImageNotice] = useState<{ title: string; message: string; details: string[]; footnote?: string } | null>(null);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
+  const progressInputRef = useRef<HTMLInputElement | null>(null);
+  /** Bumped when a Study Progress backup is restored, so everything read from storage is read again. */
+  const [progressRev, setProgressRev] = useState(0);
 
   const { discs, failures, removable } = useMemo(() => {
     const ok: DiscManifest[] = [];
@@ -241,13 +256,15 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
 
   // Study Mastery and Continue Studying on Home, read fresh from storage each time Home comes back.
   const onHome = nav.discId === null;
-  const homeMastery = useMemo(() => {
+  const homeProgress = useMemo(() => {
     if (!onHome) return undefined;
     const read = new Map(discs.map((d) => [d.disc_id, loadVisited(bookmarkStorage, d.disc_id)] as const));
     const mastered = new Map(discs.map((d) => [d.disc_id, loadMastered(bookmarkStorage, d.disc_id)] as const));
-    return masterySummary(discs, { read, mastered, wins: loadVictories(bookmarkStorage) });
-  }, [discs, onHome]);
-  const continueTo = useMemo(() => (onHome ? continueTarget(discs, loadLastVisit(bookmarkStorage)) : null), [discs, onHome]);
+    const wins = loadVictories(bookmarkStorage);
+    return { summary: masterySummary(discs, { read, mastered, wins }), perDisc: discProgress(discs, { read, wins }) };
+  }, [discs, onHome, progressRev]);
+  const homeMastery = homeProgress?.summary;
+  const continueTo = useMemo(() => (onHome ? continueTarget(discs, loadLastVisit(bookmarkStorage)) : null), [discs, onHome, progressRev]);
   // The ambient soundscape follows the open disc (it stays off until the Ambience button is pressed).
   const ambienceDiscId = disc?.disc_id;
   useEffect(() => {
@@ -258,14 +275,14 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
   const marksDiscId = disc?.disc_id;
   useEffect(() => {
     setMarks(disc ? loadBookmarks(bookmarkStorage, disc.disc_id, new Set(disc.sections.map((s) => s.section_id))) : []);
-  }, [marksDiscId]);
+  }, [marksDiscId, progressRev]);
 
   // Load the open disc's visited sections when the disc changes. This must run before the mark effect below.
   useEffect(() => {
     const list = disc ? loadVisited(bookmarkStorage, disc.disc_id, new Set(disc.sections.map((s) => s.section_id))) : [];
     visitedRef.current = list;
     setVisited(list);
-  }, [marksDiscId]);
+  }, [marksDiscId, progressRev]);
 
   // Opening a section marks it read.
   const openSectionId = nav.view?.kind === 'section' ? nav.view.section_id : null;
@@ -466,6 +483,49 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
   };
 
   const openImagePicker = () => imageInputRef.current?.click();
+
+  /** Saves every disclore97.* progress key as a Study Progress .json download. */
+  const exportProgress = () => {
+    const text = serializeStudyProgress(exportStudyProgress(bookmarkStorage));
+    // A file too large to import again is never offered.
+    if (text.length > MAX_PROGRESS_BYTES || !saveTextFile(PROGRESS_FILE_NAME, text)) {
+      setImageNotice({ title: t(locale, 'progress_title'), message: t(locale, 'progress_exportFailed'), details: [] });
+    }
+  };
+  const openProgressPicker = () => progressInputRef.current?.click();
+
+  /** Restores a chosen Study Progress .json file. Nothing is written unless the whole file passes the checks. */
+  const importProgress = async (file: File) => {
+    const title = t(locale, 'progress_title');
+    const reject = (message: string) => setImageNotice({ title, message, details: [], footnote: t(locale, 'progress_unchanged') });
+    if (file.size > MAX_PROGRESS_BYTES) {
+      reject(t(locale, 'progress_tooLarge'));
+      return;
+    }
+    let text: string;
+    try {
+      text = await readFileText(file);
+    } catch {
+      reject(t(locale, 'progress_unreadable'));
+      return;
+    }
+    const parsed = parseStudyProgress(text);
+    if (!parsed.ok) {
+      const key = parsed.reason === 'tooLarge' ? 'progress_tooLarge' : parsed.reason === 'notJson' ? 'progress_notJson' : parsed.reason === 'unreadable' ? 'progress_unreadable' : 'progress_invalid';
+      reject(t(locale, key));
+      return;
+    }
+    if (!restoreStudyProgress(bookmarkStorage, parsed.backup)) {
+      reject(t(locale, 'progress_saveFailed'));
+      return;
+    }
+    const nextLocale = loadLocale(bookmarkStorage);
+    setWallpaperState(loadWallpaper(bookmarkStorage));
+    setLocaleState(nextLocale);
+    setDeck(null);
+    setProgressRev((n) => n + 1);
+    setImageNotice({ title: t(nextLocale, 'progress_title'), message: t(nextLocale, 'progress_restored'), details: [] });
+  };
 
   /** Mounts a chosen .json disc image: parse, validate, add to the library, and open it. */
   const mountImage = async (file: File) => {
@@ -726,9 +786,11 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
 
   if (stage === 'splash') {
     return (
-      <div className="desktop desktop--boot">
-        <BootSplash onDone={() => setStage('home')} edition={theme} />
-      </div>
+      <LocaleContext.Provider value={locale}>
+        <div className="desktop desktop--boot">
+          <BootSplash onDone={() => setStage('home')} edition={theme} />
+        </div>
+      </LocaleContext.Provider>
     );
   }
 
@@ -821,6 +883,7 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
           onToggleDemoDiscs={onToggleDemoDiscs}
           archiveKey={archiveKey}
           mastery={homeMastery}
+          discProgress={homeProgress?.perDisc}
           continueTo={continueTo ?? undefined}
           onContinue={continueTo ? () => (continueTo.sectionId ? openSectionIn(continueTo.discId, continueTo.sectionId) : openDisc(continueTo.discId)) : undefined}
           onRefreshDisc={disc && removable.has(disc.disc_id) ? () => void onRefreshDisc(disc.disc_id) : undefined}
@@ -855,6 +918,19 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
             const file = e.target.files?.[0];
             e.target.value = '';
             if (file) void mountImage(file);
+          }}
+        />
+        <input
+          ref={progressInputRef}
+          type="file"
+          className="disc-image-input"
+          accept=".json,application/json"
+          aria-label={t(locale, 'progress_fileLabel')}
+          tabIndex={-1}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (file) void importProgress(file);
           }}
         />
         {displayOpen ? (
@@ -942,6 +1018,8 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
             setBurnOpen(true);
           },
           onMountImage: openImagePicker,
+          onExportProgress: exportProgress,
+          onImportProgress: openProgressPicker,
           onOpenDictionary: () => setDictionary({ word: '' }),
           // With no disc that has articles, these are dimmed rather than offered and then refused.
           onTour: hasSections ? () => quickJump('tour') : undefined,

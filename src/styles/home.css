@@ -501,6 +501,48 @@
   display: flex;
   gap: 4px;
 }
+/* The origin tag and the progress badge, side by side. They wrap under each other on a narrow card. */
+.pack-tile__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+/* Study progress: a small sunken counter, plus a crimson KeepMaze stamp once the maze is won. */
+.pack-progress {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  line-height: 14px;
+}
+.pack-progress__read,
+.pack-progress__stamp {
+  padding: 0 4px;
+  white-space: nowrap;
+  border: 1px solid;
+}
+.pack-progress__read {
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border-color: var(--color-bevel-shadow) var(--color-bevel-hi) var(--color-bevel-hi) var(--color-bevel-shadow);
+}
+.pack-progress__read[data-complete="true"] {
+  font-weight: bold;
+  color: var(--color-title-bg);
+}
+.pack-progress__stamp {
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-crimson);
+  background: var(--color-tooltip-bg);
+  border-color: var(--color-crimson);
+}
 
 .pack-tile .bevel-button.pack-mini {
   min-width: 0;
@@ -1132,7 +1174,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 0 auto;
+  margin: 0;
+  margin-inline-start: auto;
   padding: 3px 4px 3px 8px;
   font-family: var(--font-ui);
   font-size: 11px;
@@ -1168,7 +1211,7 @@
   white-space: nowrap;
 }
 .home-mastery + .home-hero__badge {
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 .display-properties__status {
   margin: 0;
@@ -1179,10 +1222,15 @@
     flex-wrap: wrap;
     width: 100%;
     box-sizing: border-box;
-    margin-left: 0;
+    margin-inline-start: 0;
   }
   .home-mastery__stats {
     flex-wrap: wrap;
+  }
+  /* A long section title in the Did You Know? attribution wraps instead of being cut off. */
+  .spotlight__source {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 

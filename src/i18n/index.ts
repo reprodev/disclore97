@@ -57,6 +57,15 @@ export function toLocale(value: unknown): Locale {
   return isLocale(value) ? value : DEFAULT_LOCALE;
 }
 
+/**
+ * The `lang` and `dir` for shell text (a button, a label) that sits inside a block of disc text.
+ * `around` is the disc block's own attributes: when it has none, the shell text needs none either,
+ * so the English page is unchanged. Otherwise the shell text states the shell's language again.
+ */
+export function shellTextAttrs(locale: Locale, around: { lang?: string }): { lang?: string; dir?: 'ltr' | 'rtl' } {
+  return around.lang === undefined ? {} : { lang: locale, dir: LOCALE_INFO[locale].dir };
+}
+
 export type MessageVars = Readonly<Record<string, string | number>>;
 
 /**

@@ -19,10 +19,10 @@ export function StatusBar({ discTitle, viewLabel }: StatusBarProps) {
       <div className="status-bar__panel status-bar__panel--disc">{tr('status_disc', { title: discTitle })}</div>
       <div className="status-bar__panel status-bar__panel--view">{viewLabel}</div>
       <div className="status-bar__panel status-bar__panel--cd">
-        <span>CD-ROM: </span>
+        <span>{`${tr('status_cdrom')} `}</span>
         <span className="status-bar__cd-state">
           <span className="status-bar__cd-reading" aria-hidden="true">
-            Reading 4x
+            {tr('status_reading')}
           </span>
           <span className="status-bar__cd-ready">{tr('status_ready')}</span>
         </span>

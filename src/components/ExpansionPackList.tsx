@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react';
 import type { DiscManifest } from '../model/manifest';
+import { t } from '../i18n';
+import type { MessageKey, MessageVars } from '../i18n';
+import { useT } from '../i18n/LocaleContext';
 import { BevelButton } from './BevelButton';
 import { PixelIcon } from './PixelIcon';
 import { emblemFor } from './discEmblems';
@@ -17,15 +20,18 @@ export interface ExpansionPackListProps {
 }
 
 
-const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+/** A translate function, as from useT(). English by default, so callers without a locale read as before. */
+export type Translate = (key: MessageKey, vars?: MessageVars) => string;
+const english: Translate = (key, vars) => t('en', key, vars);
 
 /** One-line counts for a disc, for example "5 sections • 1 diagram • 6 trivia • 1 dungeon". */
-export function discMeta(disc: DiscManifest): string {
+export function discMeta(disc: DiscManifest, tr: Translate = english): string {
+  const count = (n: number, one: MessageKey, many: MessageKey) => tr(n === 1 ? one : many, { n });
   return [
-    count(disc.sections.length, 'section', 'sections'),
-    count(disc.diagrams.length, 'diagram', 'diagrams'),
-    `${disc.trivia.length} trivia`,
-    count(disc.dungeons.length, 'dungeon', 'dungeons'),
+    count(disc.sections.length, 'meta_section_one', 'meta_section_other'),
+    count(disc.diagrams.length, 'meta_diagram_one', 'meta_diagram_other'),
+    tr('meta_trivia', { n: disc.trivia.length }),
+    count(disc.dungeons.length, 'meta_dungeon_one', 'meta_dungeon_other'),
   ].join(' \u2022 ');
 }
 
@@ -37,6 +43,7 @@ export function ExpansionPackList({
   variant = 'compact',
   renderExtra,
 }: ExpansionPackListProps) {
+  const tr = useT();
   const card = variant === 'card';
   return (
     <ul className={card ? 'disc-list disc-list--cards' : 'disc-list'} aria-label="Discs">
@@ -63,7 +70,7 @@ export function ExpansionPackList({
               <span className="disc-text">
                 <span className="disc-title">{disc.title}</span>
                 <span className="disc-tagline">{disc.tagline}</span>
-                {card ? <span className="pack-card__meta">{discMeta(disc)}</span> : null}
+                {card ? <span className="pack-card__meta">{discMeta(disc, tr)}</span> : null}
                 {current ? <span className="disc-current">Currently open</span> : null}
               </span>
             </BevelButton>

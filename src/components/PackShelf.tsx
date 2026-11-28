@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react';
 import { playClick } from '../audio/audio';
 import { discOrigin, originClassName } from '../library/discOrigin';
 import type { DiscManifest } from '../model/manifest';
+import { useT } from '../i18n/LocaleContext';
 import { BevelButton } from './BevelButton';
 import { discMeta } from './ExpansionPackList';
 import { PixelIcon } from './PixelIcon';
@@ -66,6 +67,7 @@ export function PackShelf({
   onBurnNew,
   onMountImage,
 }: PackShelfProps) {
+  const tr = useT();
   const [filter, setFilter] = useState<PackFilter>('all');
   const uid = useId();
   const isBurned = (d: DiscManifest) => removableIds?.has(d.disc_id) ?? false;
@@ -194,7 +196,7 @@ export function PackShelf({
             {shown.map((disc) => {
               const burned = isBurned(disc);
               const origin = discOrigin(disc, !burned);
-              const meta = discMeta(disc);
+              const meta = discMeta(disc, tr);
               return (
                 <li key={disc.disc_id} className="pack-tile" data-origin={origin}>
                   <BevelButton className="pack-tile__open" onClick={() => onPick(disc.disc_id)}>
@@ -218,25 +220,25 @@ export function PackShelf({
                         {onSaveDiscImage ? (
                           <BevelButton
                             className="pack-mini"
-                            title={`Save "${disc.title}" as a .json disc image`}
+                            title={tr('pack_saveTitle', { title: disc.title })}
                             onClick={(e) => {
                               e.stopPropagation();
                               onSaveDiscImage(disc);
                             }}
                           >
-                            Save .json
+                            {tr('pack_save')}
                           </BevelButton>
                         ) : null}
                         {onRemoveDisc ? (
                           <BevelButton
                             className="pack-mini"
-                            title={`Eject "${disc.title}" from the library`}
+                            title={tr('pack_ejectTitle', { title: disc.title })}
                             onClick={(e) => {
                               e.stopPropagation();
                               onRemoveDisc(disc.disc_id);
                             }}
                           >
-                            Eject
+                            {tr('pack_eject')}
                           </BevelButton>
                         ) : null}
                       </span>

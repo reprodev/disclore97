@@ -4,6 +4,8 @@ import { collectFacts } from '../model/discSearch';
 import { prefersDisc } from '../model/editions';
 import type { Theme } from '../model/editions';
 import type { DiscManifest } from '../model/manifest';
+import { useLocale, useT } from '../i18n/LocaleContext';
+import { discTextAttrs } from '../model/languages';
 import { BevelButton } from './BevelButton';
 import '../styles/home.css';
 
@@ -28,6 +30,8 @@ export interface DidYouKnowProps {
  * Open Article jumps to the article that holds it.
  */
 export function DidYouKnow({ discs, onOpenSection, random = Math.random, edition = 'classic', empty }: DidYouKnowProps) {
+  const tr = useT();
+  const locale = useLocale();
   const facts = useMemo(() => collectFacts(discs), [discs]);
   const [start] = useState(() => random());
   const [step, setStep] = useState(0);
@@ -35,8 +39,8 @@ export function DidYouKnow({ discs, onOpenSection, random = Math.random, edition
   if (facts.length === 0) {
     if (empty === undefined) return null;
     return (
-      <section className="spotlight spotlight--empty" aria-label="Did You Know?">
-        <h2 className="spotlight__title">Did You Know?</h2>
+      <section className="spotlight spotlight--empty" aria-label={tr('dyk_title')}>
+        <h2 className="spotlight__title">{tr('dyk_title')}</h2>
         {empty}
       </section>
     );
@@ -46,20 +50,27 @@ export function DidYouKnow({ discs, onOpenSection, random = Math.random, edition
   const base = themed.length > 0 ? themed[Math.min(themed.length - 1, Math.floor(start * themed.length))]! : Math.floor(start * facts.length);
   const at = (base + step) % facts.length;
   const fact = facts[at]!;
-
+  // The fact and its article title are the disc's own text, so they keep the disc's language and direction.
+  const discLang = discTextAttrs(discs.find((d) => d.disc_id === fact.discId)?.language, locale);
+  // The attribution is translated around the cited article title, wherever the language puts it.
+  const [before = '', after = ''] = tr('dyk_from', { disc: fact.discTitle }).split('{section}');
   return (
-    <section className="spotlight" aria-label="Did You Know?">
-      <h2 className="spotlight__title">Did You Know?</h2>
-      <p className="spotlight__fact">{fact.text}</p>
+    <section className="spotlight" aria-label={tr('dyk_title')}>
+      <h2 className="spotlight__title">{tr('dyk_title')}</h2>
+      <p className="spotlight__fact" {...discLang}>
+        {fact.text}
+      </p>
       <p className="spotlight__source">
-        From <cite>{fact.sectionTitle}</cite> in {fact.discTitle}
+        {before}
+        <cite {...discLang}>{fact.sectionTitle}</cite>
+        {after}
       </p>
       <div className="spotlight__buttons">
         <BevelButton className="spotlight__button" onClick={() => setStep((s) => s + 1)} disabled={facts.length < 2}>
-          Next Fact
+          {tr('dyk_next')}
         </BevelButton>
         <BevelButton className="spotlight__button" onClick={() => onOpenSection(fact.discId, fact.sectionId)}>
-          Open Article
+          {tr('dyk_open')}
         </BevelButton>
       </div>
     </section>

@@ -7,6 +7,7 @@ import { ARCHIVE_KEY_STAMP } from '../model/easterEggs';
 import type { DiscManifest } from '../model/manifest';
 import type { ContinueTarget, MasterySummary } from '../model/mastery';
 import type { QuickJumpMode } from '../model/nav';
+import type { MessageKey } from '../i18n';
 import { useT } from '../i18n/LocaleContext';
 import { BevelButton } from './BevelButton';
 import { DidYouKnow } from './DidYouKnow';
@@ -100,21 +101,21 @@ function Group({ legend, className, children }: { legend: string; className?: st
   );
 }
 
-const HOW_IT_WORKS: { icon: IconName; term: string; text: string }[] = [
+const HOW_IT_WORKS: { icon: IconName; term: MessageKey; text: MessageKey }[] = [
   {
     icon: 'diagram',
-    term: 'Interactive SVG Hotspots',
-    text: 'Click a numbered pin to open its article.',
+    term: 'home_how1_term',
+    text: 'home_how1_text',
   },
   {
     icon: 'torch',
-    term: 'KeepMaze BFS Dungeons',
-    text: 'Every dungeon is checked, so the exit is reachable.',
+    term: 'home_how2_term',
+    text: 'home_how2_text',
   },
   {
     icon: 'speaker',
-    term: 'Procedural WebAudio',
-    text: 'All sound is made live. No audio files.',
+    term: 'home_how3_term',
+    text: 'home_how3_text',
   },
 ];
 
@@ -159,7 +160,7 @@ export function HomeLauncher({
   };
   const edition = editionOf(theme);
   const tr = useT();
-  const packs = `${discs.length} Expansion ${discs.length === 1 ? 'Pack' : 'Packs'} Ready`;
+  const packs = tr(discs.length === 1 ? 'home_packsReady_one' : 'home_packsReady_other', { n: discs.length });
 
   return (
     <Window
@@ -178,7 +179,7 @@ export function HomeLauncher({
             <HeroArt edition={theme} />
           </div>
           <div className="home-hero__text">
-            <p className="home-hero__eyebrow">{edition.eyebrow}</p>
+            <p className="home-hero__eyebrow">{tr(`home_eyebrow_${edition.id}`)}</p>
             <h1 className="home-hero__title" aria-label="DiscLore '97">
               <span className="home-hero__word" aria-hidden="true">
                 DiscLore
@@ -187,7 +188,7 @@ export function HomeLauncher({
                 97
               </span>
             </h1>
-            <p className="home-hero__tag">encyclopedia</p>
+            <p className="home-hero__tag">{tr('home_tag')}</p>
           </div>
           {mastery ? (
             <section className="home-mastery" aria-label={tr('mastery_title')}>
@@ -216,7 +217,7 @@ export function HomeLauncher({
               </BevelButton>
             </section>
           ) : null}
-          <p className="home-hero__badge">D: CD-ROM Mounted &bull; Procedural Audio</p>
+          <p className="home-hero__badge">{tr('home_badge')}</p>
         </header>
 
         <div className="home__grid">
@@ -380,8 +381,8 @@ export function HomeLauncher({
                   <div key={item.term} className="home-info__row">
                     <PixelIcon name={item.icon} size={16} />
                     <div>
-                      <dt>{item.term}</dt>
-                      <dd>{item.text}</dd>
+                      <dt>{tr(item.term)}</dt>
+                      <dd>{tr(item.text)}</dd>
                     </div>
                   </div>
                 ))}

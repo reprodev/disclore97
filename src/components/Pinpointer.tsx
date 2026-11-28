@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { playModemChirp } from '../audio/audio';
 import { discOrigin, originClassName } from '../library/discOrigin';
+import { useT } from '../i18n/LocaleContext';
 import { MODEM_WHISPER_ID, pinpointerWhisper } from '../model/easterEggs';
 import type { DiscManifest } from '../model/manifest';
 import { MIN_QUERY_CHARS, searchSections } from '../model/discSearch';
@@ -29,6 +30,7 @@ export interface PinpointerProps {
  * box, closes the list.
  */
 export function Pinpointer({ discs, removableIds, onOpenSection, onBurnTopic }: PinpointerProps) {
+  const tr = useT();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -106,8 +108,8 @@ export function Pinpointer({ discs, removableIds, onOpenSection, onBurnTopic }: 
           role="combobox"
           autoComplete="off"
           spellCheck={false}
-          placeholder="Search all discs..."
-          aria-label={'Pinpointer \u2014 Search all discs...'}
+          placeholder={tr('pin_placeholder')}
+          aria-label={`Pinpointer \u2014 ${tr('pin_placeholder')}`}
           aria-expanded={showList}
           aria-controls={listId}
           aria-autocomplete="list"

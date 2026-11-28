@@ -15,6 +15,7 @@ import { fnv1a32, stream } from './compile/prng';
 import { planSections } from './compile/sections';
 import { sanitizeLine, sanitizeParagraph } from './compile/text';
 import { buildTrivia } from './compile/trivia';
+import { DEFAULT_LANGUAGE, toWikiLanguage } from './languages';
 
 export type { ExtractedSource, SourceKind, SourceMetadata } from './source';
 export { sanitizeLine, sanitizeParagraph } from './compile/text';
@@ -128,16 +129,26 @@ function identityOf(s: ExtractedSource): string {
   return s.metadata.kind === 'markdown' || s.metadata.kind === 'topic' ? s.title || src : src;
 }
 
+export interface CompileOptions {
+  /**
+   * The disc's Wikipedia language. It changes only the generated wording (trivia prompts and filler
+   * options, room names and descriptions, the dungeon and diagram titles). It is not part of the seed,
+   * so the layout, the questions chosen, and the disc id are the same in every language.
+   */
+  language?: string;
+}
+
 /** Compiles source content into a DiscManifest. Total: never throws on any input. */
-export function compileDisc(source: ExtractedSource): DiscManifest {
+export function compileDisc(source: ExtractedSource, options: CompileOptions = {}): DiscManifest {
   const src = normalizeSource(source);
+  const language = toWikiLanguage(options.language);
   const seed = fnv1a32(canonical(src));
   const ids = createIdAllocator();
 
   const planned = planSections(src, undefined, ids);
-  const diagram = buildDiagram(planned.sections, planned.title, stream(seed, 'diagram'), src.metadata.kind);
-  const trivia = buildTrivia(planned.sections, seed, stream(seed, 'trivia'), ids);
-  const dungeon = buildDungeon(planned.sections, planned.title, stream(seed, 'dungeon'), ids);
+  const diagram = buildDiagram(planned.sections, planned.title, stream(seed, 'diagram'), src.metadata.kind, language);
+  const trivia = buildTrivia(planned.sections, seed, stream(seed, 'trivia'), ids, language);
+  const dungeon = buildDungeon(planned.sections, planned.title, stream(seed, 'dungeon'), ids, language);
 
   // Pictures never change the seed, so discs without media compile exactly as before.
   const media = (src.media ?? []).map((m, i) => ({
@@ -154,5 +165,7 @@ export function compileDisc(source: ExtractedSource): DiscManifest {
     trivia,
     dungeons: [dungeon],
     ...(media.length > 0 ? { media } : {}),
+    // English is left off, so an English disc is exactly as before.
+    ...(language !== DEFAULT_LANGUAGE ? { language } : {}),
   };
 }

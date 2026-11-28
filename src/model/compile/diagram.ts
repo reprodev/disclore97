@@ -1,6 +1,8 @@
 import type { Diagram, Hotspot, Section, Shape, ShapeAnim } from '../manifest';
 import type { SourceKind } from '../source';
+import { COMPILE_TEMPLATES } from './templates';
 import { truncate } from './text';
+import { toWikiLanguage } from '../languages';
 
 /** The `--color-*` custom properties compiled shapes may use. Each is defined in tokens.css. */
 export const ALLOWED_TOKENS: readonly string[] = [
@@ -548,8 +550,11 @@ export function buildDiagram(
   discTitle: string,
   rng: () => number,
   kind: SourceKind = 'topic',
+  language?: string,
 ): Diagram {
   const scene = SCENES[kind] ?? topicScene;
+  const lang = toWikiLanguage(language);
+  const sceneKind: SourceKind = SCENES[kind] ? kind : 'topic';
   const n = sections.length;
   const k = Math.min(n, MAX_NODES);
 
@@ -585,7 +590,8 @@ export function buildDiagram(
 
   return {
     diagram_id: 'diagram-1',
-    title: scene.title(discTitle),
+    // English keeps the scene's own title; other languages use the translated one (templates.ts).
+    title: lang === 'en' ? scene.title(discTitle) : COMPILE_TEMPLATES[lang].diagram[sceneKind](discTitle),
     viewBox: '0 0 100 100',
     shapes,
     hotspots,

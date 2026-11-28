@@ -1,23 +1,16 @@
 import type { Section, TriviaQuestion } from '../manifest';
 import { createIdAllocator, type IdAllocator } from './ids';
+import { COMPILE_TEMPLATES } from './templates';
 import { truncate } from './text';
+import { toWikiLanguage } from '../languages';
 
 const PROMPT_MAX = 200;
 const OPTION_MAX = 120;
 const SNIPPET_MAX = 100;
 const MIN_SENTENCE = 20;
 
-/** Fixed pool of original false statements used to fill out an option list. */
-export const GENERIC_DISTRACTORS: readonly string[] = [
-  'It is a recipe for baking bread.',
-  'It lists the rules of a chess opening.',
-  'It describes how to knit a woolen scarf.',
-  'It is a timetable for a night train.',
-  'It explains how to repot a cactus.',
-  'It is a forecast for tomorrow\u2019s weather.',
-  'It gives directions to a lighthouse on the coast.',
-  'It is a shopping list for a picnic.',
-];
+/** Fixed pool of original false statements used to fill out an option list (English; see templates.ts). */
+export const GENERIC_DISTRACTORS: readonly string[] = COMPILE_TEMPLATES.en.distractors;
 
 function norm(s: string): string {
   return s.trim().toLowerCase();
@@ -34,7 +27,7 @@ function sectionSentences(section: Section): string[] {
   return section.paragraphs.flatMap(sentences);
 }
 
-function pickCorrectSentence(section: Section): string {
+function pickCorrectSentence(section: Section, untitled: string): string {
   const first = section.paragraphs.slice(0, 3).flatMap(sentences);
   let best = '';
   for (const s of first) {
@@ -42,7 +35,7 @@ function pickCorrectSentence(section: Section): string {
   }
   if (!best) best = section.paragraphs[0] ?? section.title;
   const out = truncate(best.trim(), OPTION_MAX);
-  return out || truncate(section.title, OPTION_MAX) || 'Untitled';
+  return out || truncate(section.title, OPTION_MAX) || untitled;
 }
 
 function shuffle<T>(items: readonly T[], rand: () => number): T[] {
@@ -57,14 +50,18 @@ function shuffle<T>(items: readonly T[], rand: () => number): T[] {
 /**
  * Builds `min(max(N, 5), 10)` questions. Question `q` cites `sections[q % N]`.
  * Every question has `count = 3 + seed % 2` distinct options, and the correct
- * option sits at `(offset + q) % count`.
+ * option sits at `(offset + q) % count`. `language` picks the wording (see templates.ts); every
+ * language draws the same random numbers, so only the words differ.
  */
 export function buildTrivia(
   sections: readonly Section[],
   seed: number,
   rand: () => number,
   ids: IdAllocator = createIdAllocator(),
+  language?: string,
 ): TriviaQuestion[] {
+  const tpl = COMPILE_TEMPLATES[toWikiLanguage(language)];
+  const pool = tpl.distractors;
   const n = sections.length;
   if (n === 0) return [];
   const s32 = seed >>> 0;
@@ -82,8 +79,8 @@ export function buildTrivia(
     const banned = new Set<string>();
 
     if (statementForm) {
-      prompt = `Which statement appears in the article "${truncate(cited.title, 80)}"?`;
-      correct = pickCorrectSentence(cited);
+      prompt = tpl.statementPrompt(truncate(cited.title, 80));
+      correct = pickCorrectSentence(cited, tpl.untitled);
       for (const s of sectionSentences(cited)) {
         banned.add(norm(s));
         banned.add(norm(truncate(s, OPTION_MAX)));
@@ -96,8 +93,8 @@ export function buildTrivia(
     } else {
       const first = cited.paragraphs[0] ?? cited.title;
       const snippet = truncate(first.trim(), SNIPPET_MAX) || truncate(cited.title, SNIPPET_MAX);
-      prompt = `Which article contains this passage: "${snippet}"?`;
-      correct = truncate(cited.title, OPTION_MAX) || 'Untitled';
+      prompt = tpl.passagePrompt(snippet);
+      correct = truncate(cited.title, OPTION_MAX) || tpl.untitled;
       candidates = [];
       for (let i = 0; i < n; i++) {
         if (i === q % n) continue;
@@ -120,9 +117,9 @@ export function buildTrivia(
 
     for (const c of shuffle(candidates, rand)) tryAdd(c, true);
     if (distractors.length < want) {
-      const start = Math.floor(rand() * GENERIC_DISTRACTORS.length);
-      for (let k = 0; k < GENERIC_DISTRACTORS.length; k++) {
-        tryAdd(GENERIC_DISTRACTORS[(start + k) % GENERIC_DISTRACTORS.length], false);
+      const start = Math.floor(rand() * pool.length);
+      for (let k = 0; k < pool.length; k++) {
+        tryAdd(pool[(start + k) % pool.length], false);
       }
     }
 

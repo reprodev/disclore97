@@ -592,9 +592,10 @@
 .article-paragraph--speaking,
 .article-title--speaking {
   background: var(--color-tooltip-bg);
-  border-left: 4px solid var(--color-gold);
-  padding-left: 6px;
-  margin-left: -10px;
+  /* Logical: the gold rule sits on the reading edge, so an Arabic disc highlights on the right. */
+  border-inline-start: 4px solid var(--color-gold);
+  padding-inline-start: 6px;
+  margin-inline-start: -10px;
 }
 
 .article-tools .bevel-button.article-tools__rate {

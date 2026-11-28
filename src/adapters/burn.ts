@@ -73,10 +73,9 @@ function compileAndLoad(source: ExtractedSource, deps: BurnDeps, finish: Finish 
   let manifest: DiscManifest;
   try {
     // The compiler stays pure and never sees these: the outline marker and a kept id are added after it.
-    manifest = compileDisc(source);
+    manifest = compileDisc(source, { language: finish.language });
     if (finish.discId !== undefined) manifest = { ...manifest, disc_id: finish.discId };
     if (finish.outline !== undefined) manifest = { ...manifest, outline: { ...finish.outline } };
-    if (finish.language !== undefined && finish.language !== DEFAULT_LANGUAGE) manifest = { ...manifest, language: finish.language };
   } catch {
     return fail('validation-failed');
   }

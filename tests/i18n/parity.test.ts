@@ -48,6 +48,25 @@ describe('i18n key parity', () => {
   });
 });
 
+describe('KeepMaze Victory Certificate strings', () => {
+  const CERT = ['km_certRegion', 'km_certTitle', 'km_certCertifies', 'km_certSeated', 'km_throneRoom', 'km_certMoves', 'km_certIncorrect', 'km_certBestStreak', 'km_rankLabel', 'km_victory', 'km_seal', 'km_certKicker'] as const;
+
+  it('every certificate key is declared, and English keeps the original wording', () => {
+    for (const k of CERT) expect(MESSAGE_KEYS as readonly string[]).toContain(k);
+    expect(t('en', 'km_certTitle')).toBe('Certificate of Victory');
+    expect(t('en', 'km_victory', { moves: 3, incorrect: 0 })).toBe('Victory! You reached the throne room in 3 moves with 0 incorrect answers.');
+    expect(t('en', 'km_certSeated', { room: 'Throne Room of X' })).toBe('and was seated in the Throne Room of X.');
+  });
+
+  it.each(LOCALES.filter((l) => l !== 'en').map((l) => [l]))('%s translates the certificate heading and completion message', (locale) => {
+    expect(t(locale, 'km_certTitle')).not.toBe(en.km_certTitle);
+    const msg = t(locale, 'km_victory', { moves: 7, incorrect: 2 });
+    expect(msg).not.toBe(t('en', 'km_victory', { moves: 7, incorrect: 2 }));
+    expect(msg).toContain('7');
+    expect(msg).toContain('2');
+  });
+});
+
 describe('locale metadata', () => {
   it('names each language in its own script and marks only Arabic right to left', () => {
     for (const locale of LOCALES) {

@@ -151,6 +151,19 @@ export const MESSAGE_KEYS = [
   'km_dailyBadge',
   'km_time',
   'km_newDailyBest',
+  // KeepMaze Victory Certificate
+  'km_certRegion',
+  'km_certTitle',
+  'km_certCertifies',
+  'km_certSeated',
+  'km_throneRoom',
+  'km_certMoves',
+  'km_certIncorrect',
+  'km_certBestStreak',
+  'km_rankLabel',
+  'km_victory',
+  'km_seal',
+  'km_certKicker',
 ] as const;
 
 export type MessageKey = (typeof MESSAGE_KEYS)[number];

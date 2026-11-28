@@ -1,7 +1,9 @@
 import type { Dungeon, Room, Section } from '../manifest';
 import { createIdAllocator, ENTRANCE_ID, THRONE_ID } from './ids';
 import type { IdAllocator } from './ids';
+import { COMPILE_TEMPLATES } from './templates';
 import { sanitizeLine, truncate } from './text';
+import { toWikiLanguage } from '../languages';
 
 const MIN_ROOMS = 8;
 const MAX_ROOMS = 12;
@@ -10,15 +12,6 @@ const MAX_EXITS = 5;
 const NAME_MAX = 80;
 const DESCRIPTION_MAX = 300;
 
-/** Six original description templates. Each quotes the linked section title. */
-const DESCRIPTION_TEMPLATES: readonly ((title: string) => string)[] = [
-  (t) => `Torches light a room that holds the article "${t}".`,
-  (t) => `Dusty shelves here are stacked with scrolls about "${t}".`,
-  (t) => `A carved plaque on the wall reads "${t}" in faded gold letters.`,
-  (t) => `Your footsteps echo in a chamber devoted to "${t}".`,
-  (t) => `A cold draft carries a whisper of "${t}" through the stones.`,
-  (t) => `Banners hang from the ceiling, each one stitched with the words "${t}".`,
-];
 
 function clamp(n: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, n));
@@ -27,14 +20,18 @@ function clamp(n: number, lo: number, hi: number): number {
 /**
  * Builds the Keep dungeon. Every room is attached to a spanning tree rooted at
  * `entrance`, so the dungeon has zero orphans and a path to `throne_room`.
- * `rng` is the 'dungeon' stream. Fresh ids are used unless `ids` is given.
+ * `rng` is the 'dungeon' stream. Fresh ids are used unless `ids` is given. `language` picks the
+ * wording of the title, room names, and descriptions (see templates.ts); the layout does not change.
  */
 export function buildDungeon(
   sections: readonly Pick<Section, 'title'>[],
   discTitle: string,
   rng: () => number,
   ids: IdAllocator = createIdAllocator(),
+  language?: string,
 ): Dungeon {
+  const tpl = COMPILE_TEMPLATES[toWikiLanguage(language)];
+  const DESCRIPTION_TEMPLATES = tpl.roomDescriptions;
   const n = Math.max(sections.length, 1);
   const titleOf = (k: number): string => {
     const t = sections.length > 0 ? sections[((k % n) + n) % n].title : discTitle;
@@ -117,10 +114,10 @@ export function buildDungeon(
     const title = titleOf(idx);
     const name =
       id === ENTRANCE_ID
-        ? `Entrance: ${discTitle}`
+        ? tpl.entrance(discTitle)
         : id === THRONE_ID
-          ? `Throne Room of ${discTitle}`
-          : `Hall of ${title}`;
+          ? tpl.throne(discTitle)
+          : tpl.hall(title);
     const template = DESCRIPTION_TEMPLATES[pick(DESCRIPTION_TEMPLATES.length)];
     return {
       room_id: id,
@@ -132,7 +129,7 @@ export function buildDungeon(
 
   return {
     dungeon_id: ids.dungeon(),
-    title: `Keep of ${discTitle}`,
+    title: tpl.keep(discTitle),
     rooms,
   };
 }

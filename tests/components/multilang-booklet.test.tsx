@@ -285,6 +285,33 @@ describe('Jewel-Case Booklet', () => {
     expect(document.querySelector('.booklet__tracks')!.getAttribute('dir')).toBe('rtl');
   });
 
+  it('the Read Aloud highlight uses logical properties, so an Arabic disc highlights on the right edge', () => {
+    const css = readFileSync(resolve(__dirname, '../../src/styles/article.css'), 'utf8');
+    const rule = css.slice(css.indexOf('.article-paragraph--speaking,'), css.indexOf('}', css.indexOf('.article-paragraph--speaking,')));
+    expect(rule).toContain('border-inline-start: 4px solid var(--color-gold)');
+    expect(rule).toContain('padding-inline-start: 6px');
+    expect(rule).toContain('margin-inline-start: -10px');
+    expect(rule).not.toMatch(/(border|padding|margin)-left/);
+  });
+
+  it('the Victory Certificate is translated in a French shell', async () => {
+    const user = userEvent.setup();
+    const dungeon = castlesDisc.dungeons[0]!;
+    const { solveDungeon } = await import('../../src/model/solver');
+    render(<App sources={[castlesDisc]} storage={memoryStorage({ [LOCALE_KEY]: 'fr' })} search="?disc=castles&view=keepmaze" />);
+    await user.click(screen.getByRole('button', { name: 'Commencer' }));
+    for (const roomId of solveDungeon(dungeon).path.slice(1)) {
+      const dest = dungeon.rooms.find((r) => r.room_id === roomId)!;
+      await user.click(within(document.querySelector('.keepmaze__exits') as HTMLElement).getByRole('button', { name: dest.name }));
+      const q = castlesDisc.trivia.find((x) => x.prompt === document.querySelector('.keepmaze__prompt')!.textContent)!;
+      await user.click(screen.getByRole('button', { name: q.options[q.correct_index]! }));
+    }
+    const cert = screen.getByRole('region', { name: 'Certificat de victoire' });
+    expect(within(cert).getByRole('heading', { level: 2 }).textContent).toBe('Certificat de victoire');
+    expect(within(cert).getByRole('status').textContent).toMatch(/^Victoire ! Vous avez atteint la salle du trône en \d+ coups avec 0 réponses fausses\.$/);
+    expect(cert.textContent).toContain('Rang d’érudit :');
+  });
+
   it('the citation box hides for real in CSS, and RTL-sensitive chrome uses logical properties', () => {
     const css = (f: string) => readFileSync(resolve(__dirname, '../../src/styles', f), 'utf8');
     expect(css('article.css')).toMatch(/\.cite-dialog__text\[hidden\]\s*\{\s*display: none;/);

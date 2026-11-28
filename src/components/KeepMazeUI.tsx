@@ -330,33 +330,35 @@ export function KeepMazeUI({
     return (
       <div className="keepmaze">
         {stage}
-        <section className="certificate" aria-label="Victory Certificate">
+        <section className="certificate" aria-label={tr('km_certRegion')}>
           <div className="certificate__inner">
-            <p className="certificate__kicker">DiscLore '97 &bull; KeepMaze</p>
-            <h2 className="certificate__title">Certificate of Victory</h2>
-            <p className="certificate__line">This certifies that the bearer has conquered</p>
-            <p className="certificate__dungeon">{dungeon.title}</p>
-            <p className="certificate__line">and was seated in the {room?.name ?? 'Throne Room'}.</p>
+            <p className="certificate__kicker">{tr('km_certKicker')}</p>
+            <h2 className="certificate__title">{tr('km_certTitle')}</h2>
+            <p className="certificate__line">{tr('km_certCertifies')}</p>
+            <p className="certificate__dungeon" {...discLang}>
+              {dungeon.title}
+            </p>
+            <p className="certificate__line">{tr('km_certSeated', { room: room?.name ?? tr('km_throneRoom') })}</p>
             <dl className="certificate__stats">
               <div className="certificate__stat">
-                <dt>Moves</dt>
+                <dt>{tr('km_certMoves')}</dt>
                 <dd>{state.moves}</dd>
               </div>
               <div className="certificate__stat">
-                <dt>Incorrect answers</dt>
+                <dt>{tr('km_certIncorrect')}</dt>
                 <dd>{state.incorrect}</dd>
               </div>
               <div className="certificate__stat">
-                <dt>Score</dt>
+                <dt>{tr('km_score')}</dt>
                 <dd>{state.score}</dd>
               </div>
               <div className="certificate__stat">
-                <dt>Best streak</dt>
+                <dt>{tr('km_certBestStreak')}</dt>
                 <dd>{state.bestStreak}</dd>
               </div>
             </dl>
             <p className="certificate__rank">
-              Scholar Rank: <strong>{scholarRank(state.score, state.moves)}</strong>
+              {tr('km_rankLabel')} <strong>{scholarRank(state.score, state.moves)}</strong>
             </p>
             {daily ? (
               <p className="certificate__daily">
@@ -373,10 +375,9 @@ export function KeepMazeUI({
               </p>
             ) : null}
             <p className="keepmaze__message certificate__result" role="status">
-              Victory! You reached the throne room in {state.moves} moves with {state.incorrect}{' '}
-              incorrect answers.
+              {tr('km_victory', { moves: state.moves, incorrect: state.incorrect })}
             </p>
-            <svg className="certificate__seal" viewBox="0 0 48 48" role="img" aria-label="Crimson seal">
+            <svg className="certificate__seal" viewBox="0 0 48 48" role="img" aria-label={tr('km_seal')}>
               <polygon className="certificate__seal-star" points="24,1 30,12 42,8 36,19 47,24 36,29 42,40 30,36 24,47 18,36 6,40 12,29 1,24 12,19 6,8 18,12" />
               <circle className="certificate__seal-ring" cx="24" cy="24" r="12" />
               <text className="certificate__seal-text" x="24" y="24" textAnchor="middle" dominantBaseline="central">

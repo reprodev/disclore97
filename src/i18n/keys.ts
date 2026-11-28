@@ -247,6 +247,22 @@ export const MESSAGE_KEYS = [
   'badge_label',
   'badge_read',
   'badge_cleared',
+  // Boot splash seal, spec strip, status lines, and footer
+  'boot_seal',
+  'boot_audioLabel',
+  'boot_audioValue',
+  'boot_atlasLabel',
+  'boot_atlasValue',
+  'boot_mazeLabel',
+  'boot_mazeValue',
+  'boot_driveLabel',
+  'boot_driveValue',
+  'boot_msg1',
+  'boot_msg2',
+  'boot_msg3',
+  'boot_msg4',
+  'boot_hint',
+  'boot_skip',
 ] as const;
 
 export type MessageKey = (typeof MESSAGE_KEYS)[number];

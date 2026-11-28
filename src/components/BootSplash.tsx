@@ -3,12 +3,13 @@ import { playChime } from '../audio/audio';
 import { editionOf } from '../model/editions';
 import { LOCALE_INFO } from '../i18n';
 import { useLocale, useT } from '../i18n/LocaleContext';
+import type { MessageKey } from '../i18n';
 import type { Theme } from '../model/editions';
 import { BevelButton } from './BevelButton';
 import { HeroArt, InitBar } from './SplashArt';
 import '../styles/splash.css';
 
-/** Status lines shown in order, one per quarter of the boot time. */
+/** Status lines shown in order, one per quarter of the boot time (English; the splash shows BOOT_MESSAGE_KEYS). */
 export const BOOT_MESSAGES = [
   'Detecting 4x CD-ROM drive (D:)...',
   'Initializing procedural WebAudio synth...',
@@ -16,14 +17,17 @@ export const BOOT_MESSAGES = [
   'Mounting Expansion Packs...',
 ] as const;
 
+/** The translation keys of BOOT_MESSAGES, in the same order. */
+const BOOT_MESSAGE_KEYS: readonly MessageKey[] = ['boot_msg1', 'boot_msg2', 'boot_msg3', 'boot_msg4'];
+
 export const BOOT_DURATION_MS = 10000;
 
-/** Compact 2 x 2 spec strip under the title and edition banner. */
-const SPECS: [string, string][] = [
-  ['Audio:', 'Procedural WebAudio'],
-  ['Atlas:', 'Interactive SVG'],
-  ['Maze:', 'BFS Verified'],
-  ['Drive:', 'D: CD-ROM, 4x'],
+/** Compact 2 x 2 spec strip under the title and edition banner: label and value keys. */
+const SPECS: readonly [MessageKey, MessageKey][] = [
+  ['boot_audioLabel', 'boot_audioValue'],
+  ['boot_atlasLabel', 'boot_atlasValue'],
+  ['boot_mazeLabel', 'boot_mazeValue'],
+  ['boot_driveLabel', 'boot_driveValue'],
 ];
 
 export interface BootSplashProps {
@@ -43,7 +47,7 @@ export interface BootSplashProps {
 export function BootSplash({ onDone, delayMs = BOOT_DURATION_MS, edition = 'classic' }: BootSplashProps) {
   const locale = useLocale();
   const tr = useT();
-  // Only the subtitle is translated, so only it carries the shell's lang and dir (English adds nothing).
+  // A non-English splash states the shell's lang and dir (English adds nothing, so its page is unchanged).
   const subtitleLang = locale === 'en' ? {} : { lang: locale, dir: LOCALE_INFO[locale].dir };
   const finished = useRef(false);
   const doneRef = useRef(onDone);
@@ -77,7 +81,7 @@ export function BootSplash({ onDone, delayMs = BOOT_DURATION_MS, edition = 'clas
   }, [delayMs]);
 
   return (
-    <div className="boot-splash" onClick={() => finish(true)}>
+    <div className="boot-splash" onClick={() => finish(true)} {...subtitleLang}>
       <div className="boot-card" role="region" aria-label="DiscLore '97 boot splash">
         <div className="boot-card__frame">
           <div className="boot-hero">
@@ -92,30 +96,30 @@ export function BootSplash({ onDone, delayMs = BOOT_DURATION_MS, edition = 'clas
             <p className="boot-subtitle" {...subtitleLang}>
               {tr(`home_eyebrow_${editionOf(edition).id}`)}
             </p>
-            <p className="boot-seal">KeepMaze Engine &bull; Procedural Audio</p>
+            <p className="boot-seal">{tr('boot_seal')}</p>
           </div>
 
           <dl className="boot-specs">
             {SPECS.map(([label, value]) => (
               <div key={label} className="boot-specs__row">
-                <dt>{label}</dt>
-                <dd>{value}</dd>
+                <dt>{tr(label)}</dt>
+                <dd>{tr(value)}</dd>
               </div>
             ))}
           </dl>
 
           {/* The bottom of the card: the driver progress and its status, then the way in. */}
           <div className="boot-console">
-            <InitBar durationSec={delayMs / 1000} step={step} message={BOOT_MESSAGES[step]!} />
+            <InitBar durationSec={delayMs / 1000} step={step} message={tr(BOOT_MESSAGE_KEYS[step]!)} />
             <div className="boot-footer">
-              <span className="boot-plaque__hint">Click or press Enter to continue</span>
+              <span className="boot-plaque__hint">{tr('boot_hint')}</span>
               <BevelButton
                 onClick={(e) => {
                   e.stopPropagation();
                   finish(true);
                 }}
               >
-                Skip
+                {tr('boot_skip')}
               </BevelButton>
             </div>
           </div>

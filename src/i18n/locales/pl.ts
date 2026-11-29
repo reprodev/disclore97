@@ -274,4 +274,6 @@ export const pl: TranslationTable = {
   demo_label: "DEMO",
   demo_nextTitle: "Przełącz na {name} (Alt+T)",
   demo_reset: "Resetuj demo",
+  asst_show: "Pokaż asystenta płyt",
+  asst_closeTitle: "Ukryj asystenta płyt. Przywrócisz go poleceniem Asystent płyt w menu Start.",
 };

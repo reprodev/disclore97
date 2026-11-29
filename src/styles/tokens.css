@@ -56,6 +56,12 @@
 
   /* Royal sapphire field for the boot splash and Home hero */
   --color-night: #0B2E59;
+  /* Disc Assistant mortarboard: academic navy, an ink band, a black pixel outline, and a gold tassel.
+     Defined here only, so the cap looks the same in Classic '97, Haunted, and Christmas. */
+  --color-cap: #0B2E59;
+  --color-cap-band: #1F1B16;
+  --color-cap-outline: #000000;
+  --color-tassel: #C89B3C;
   --color-night-light: #16477E;
 
   /* Boot console and Home badge: warm ivory and antique gold on slate blue */

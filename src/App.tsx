@@ -1056,6 +1056,8 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
             wallpaper={wallpaper}
             onChange={setWallpaper}
             onLocaleChange={setLocale}
+            assistantOn={assistantOn}
+            onAssistantChange={setAssistantOn}
             onClose={() => setDisplayOpen(false)}
           />
         ) : null}
@@ -1147,6 +1149,8 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
           onSetTheme: setEdition,
           onDisplayProperties: () => setDisplayOpen(true),
           onLanguage: () => setLanguageOpen(true),
+          assistantOn,
+          onToggleAssistant: setAssistantOn,
           theme,
           demoDiscs,
           onToggleDemoDiscs,

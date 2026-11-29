@@ -274,4 +274,6 @@ export const es: TranslationTable = {
   demo_label: "DEMO",
   demo_nextTitle: "Cambiar a {name} (Alt+T)",
   demo_reset: "Reiniciar demo",
+  asst_show: "Mostrar el asistente de disco",
+  asst_closeTitle: "Ocultar el asistente de disco. Vuelve a mostrarlo con Asistente de disco en el menú Inicio.",
 };

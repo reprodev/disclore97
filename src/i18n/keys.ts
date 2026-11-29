@@ -297,6 +297,9 @@ export const MESSAGE_KEYS = [
   'demo_label',
   'demo_nextTitle',
   'demo_reset',
+  // Disc Assistant on/off
+  'asst_show',
+  'asst_closeTitle',
 ] as const;
 
 export type MessageKey = (typeof MESSAGE_KEYS)[number];

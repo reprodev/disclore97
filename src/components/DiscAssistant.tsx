@@ -44,6 +44,11 @@ const PALETTE: Readonly<Record<string, string>> = {
   f: 'var(--color-forest)',
   y: 'var(--color-gold)',
   g: 'var(--color-gold-light)',
+  // The mortarboard's own colours.
+  o: 'var(--color-cap-outline)',
+  n: 'var(--color-cap)',
+  d: 'var(--color-cap-band)',
+  t: 'var(--color-tassel)',
 };
 
 /** 16 x 16 sprites, one character per pixel. `.` is clear, `g` pixels are the ghost's flat glow. */
@@ -69,7 +74,7 @@ export const SPRITES: Readonly<Record<Theme, readonly string[]>> = {
   ],
   // Haunted Edition: a cheeky ghost with an "O" boo mouth and a ring of flat glowing pixels.
   haunted: [
-    '....gg.gg.gg....',
+    '................',
     '.g...XXXXXX...g.',
     '....XwwwwwwX....',
     '...XwwwwwwwwX...',
@@ -88,54 +93,84 @@ export const SPRITES: Readonly<Record<Theme, readonly string[]>> = {
   ],
   // Christmas Edition: a festive elf with a star, a pompom hat, rosy cheeks, and gold buttons.
   christmas: [
-    '........yy......',
-    '.......rrr......',
-    '......rrrrr.....',
-    '.....rrrrrrr.ww.',
-    '....wwwwwwwwwww.',
-    '....XppppppppX..',
-    '....XpXppppXpX..',
-    '....XppppppppX..',
-    '....XpcppppcpX..',
-    '....XppmmmmppX..',
-    '.....XppppppX...',
-    '....fffffffff...',
-    '...ffyffffyfff..',
-    '...fffffffffff..',
+    '................',
+    '................',
+    '................',
+    '................',
+    '...wwwwwwwwww...',
+    '...XppppppppX...',
+    '...XpXppppXpX...',
+    '...XppppppppX...',
+    '...XpcppppcpX...',
+    '...XppmmmmppX...',
+    '....XppppppX....',
+    '...ffffffffff...',
+    '..ffyffffffyff..',
+    '..ffffffffffff..',
     '....XX....XX....',
     '...XXX....XXX...',
   ],
 };
 
-/** Flat pixel art: one crisp square per lit pixel, no curves, no gradients. */
+/**
+ * The graduation mortarboard, 16 x 6: a flat navy board with a black pixel outline and a gold button,
+ * an ink cap band, and a gold tassel hanging off the right-hand edge. `o` outline, `n` board, `d` band, `t` gold.
+ */
+export const MORTARBOARD: readonly string[] = [
+  '.ooooooooooooo..',
+  'onnnnnnttnnnnnot',
+  '.ooooooooooooo.t',
+  '....oddddddo...t',
+  '....oddddddo..tt',
+  '.....oooooo...tt',
+];
+
+/** The Christmas cap adds a sprig of holly on the board. */
+const MORTARBOARD_CHRISTMAS: readonly string[] = [MORTARBOARD[0]!, 'onfrfnnttnnnnnot', ...MORTARBOARD.slice(2)];
+
+/** The row the cap's top sits on, per edition: its band rests on the top of each character's head. */
+export const HAT_TOP: Readonly<Record<Theme, number>> = { classic: -6, haunted: -5, christmas: -2 };
+
+/** Rows above the 16 x 16 sprite that the canvas keeps for the tallest hat, so every edition is the same size. */
+const HEADROOM = 6;
+
+/** One crisp square per lit pixel of a character grid, from the given row. */
+function pixels(rows: readonly string[], top: number, prefix: string) {
+  return rows.flatMap((row, y) =>
+    Array.from(row).map((ch, x) =>
+      ch === '.' ? null : (
+        <rect
+          key={`${prefix}${x}-${y}`}
+          x={x}
+          y={top + y}
+          width={1}
+          height={1}
+          fill={PALETTE[ch]}
+          className={ch === 'g' ? 'disc-assistant__glow' : ch === 't' ? 'disc-assistant__tassel' : undefined}
+        />
+      ),
+    ),
+  );
+}
+
+/** Flat pixel art: one crisp square per lit pixel, no curves, no gradients. The character wears a mortarboard. */
 export function AssistantSprite({ edition }: { edition: Theme }) {
   const rows = SPRITES[edition];
   return (
     <svg
       className="disc-assistant__art"
-      viewBox="0 0 16 16"
+      viewBox={`0 -${HEADROOM} 16 ${16 + HEADROOM}`}
       width={48}
-      height={48}
+      height={(16 + HEADROOM) * 3}
       shapeRendering="crispEdges"
       aria-hidden="true"
       focusable="false"
       data-sprite={edition}
     >
-      {rows.flatMap((row, y) =>
-        Array.from(row).map((ch, x) =>
-          ch === '.' ? null : (
-            <rect
-              key={`${x}-${y}`}
-              x={x}
-              y={y}
-              width={1}
-              height={1}
-              fill={PALETTE[ch]}
-              className={ch === 'g' ? 'disc-assistant__glow' : undefined}
-            />
-          ),
-        ),
-      )}
+      {pixels(rows, 0, '')}
+      <g className="disc-assistant__hat" data-part="mortarboard">
+        {pixels(edition === 'christmas' ? MORTARBOARD_CHRISTMAS : MORTARBOARD, HAT_TOP[edition], 'hat-')}
+      </g>
     </svg>
   );
 }
@@ -154,7 +189,7 @@ export function DiscAssistant({ edition, tip, query = '', onAction, onDismiss, p
         <AssistantSprite edition={edition} />
       </div>
       <div className="disc-assistant__bubble">
-        <BevelButton className="disc-assistant__close" data-demo="assistant-close" aria-label={tr('asst_close')} title={tr('asst_close')} onClick={onDismiss}>
+        <BevelButton className="disc-assistant__close" data-demo="assistant-close" aria-label={tr('asst_close')} title={tr('asst_closeTitle')} onClick={onDismiss}>
           <span aria-hidden="true">{'\u00d7'}</span>
         </BevelButton>
         <p className="disc-assistant__text" aria-live="polite">

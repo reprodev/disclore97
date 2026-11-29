@@ -33,6 +33,10 @@ export interface StartMenuActions {
   onDisplayProperties?: () => void;
   /** Opens the Language dialog. */
   onLanguage?: () => void;
+  /** Whether the Disc Assistant is on. */
+  assistantOn?: boolean;
+  /** Turns the Disc Assistant on or off. Omit to hide the item. */
+  onToggleAssistant?: (on: boolean) => void;
 }
 
 export interface StartMenuProps extends StartMenuActions {
@@ -70,6 +74,8 @@ export function StartMenu({
   onToggleDemoDiscs,
   onDisplayProperties,
   onLanguage,
+  assistantOn = true,
+  onToggleAssistant,
 }: StartMenuProps) {
   const tr = useT();
   const [sub, setSub] = useState<Submenu>(null);
@@ -263,8 +269,24 @@ export function StartMenu({
               {demoDiscs ? '\u2713' : ''}
             </span>
             <span>{tr('start_demo')}</span>
-          </button>
-        ) : null}
+            </button>
+          ) : null}
+          {onToggleAssistant ? (
+            <button
+              type="button"
+              role="menuitemcheckbox"
+              aria-checked={assistantOn}
+              className="startmenu__item"
+              data-demo="assistant-toggle"
+              title={tr('asst_show')}
+              onClick={run(() => onToggleAssistant(!assistantOn))}
+            >
+              <span className="startmenu__check startmenu__check--wide" aria-hidden="true">
+                {assistantOn ? '\u2713' : ''}
+              </span>
+              <span>{tr('asst_title')}</span>
+            </button>
+          ) : null}
         <div className="startmenu__sep" role="separator" />
         {item(tr('start_readme'), 'notepad', onOpenReadMe)}
         {item(tr('start_replay'), 'key', onReplaySplash)}

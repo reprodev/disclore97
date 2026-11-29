@@ -274,4 +274,6 @@ export const nl: TranslationTable = {
   demo_label: "DEMO",
   demo_nextTitle: "Wisselen naar {name} (Alt+T)",
   demo_reset: "Demo herstellen",
+  asst_show: "Schijfassistent tonen",
+  asst_closeTitle: "Schijfassistent verbergen. Haal hem terug met Schijfassistent in het menu Start.",
 };

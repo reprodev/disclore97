@@ -274,4 +274,6 @@ export const ar: TranslationTable = {
   demo_label: "عرض",
   demo_nextTitle: "التبديل إلى {name} (Alt+T)",
   demo_reset: "إعادة ضبط العرض",
+  asst_show: "إظهار مساعد الأقراص",
+  asst_closeTitle: "إخفاء مساعد الأقراص. أعده من مساعد الأقراص في قائمة ابدأ.",
 };

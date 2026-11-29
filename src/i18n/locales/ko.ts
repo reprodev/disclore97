@@ -274,4 +274,6 @@ export const ko: TranslationTable = {
   demo_label: "데모",
   demo_nextTitle: "{name}(으)로 전환 (Alt+T)",
   demo_reset: "데모 초기화",
+  asst_show: "디스크 도우미 표시",
+  asst_closeTitle: "디스크 도우미를 숨깁니다. [시작] 메뉴의 [디스크 도우미]로 다시 켤 수 있어요.",
 };

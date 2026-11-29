@@ -20,13 +20,25 @@ export interface DisplayPropertiesDialogProps {
   onClose: () => void;
   /** Switches the shell language. When given, a quick Language selector sits under the list. */
   onLocaleChange?: (locale: Locale) => void;
+  /** Whether the Disc Assistant is on. */
+  assistantOn?: boolean;
+  /** Turns the Disc Assistant on or off. When given, a checkbox sits under the list. */
+  onAssistantChange?: (on: boolean) => void;
 }
 
 /**
  * Win95 "Display Properties" with a Background tab: a monitor preview above a list of wallpapers.
  * Picking one applies it at once; Reset to Edition Default goes back to the edition's own pattern.
  */
-export function DisplayPropertiesDialog({ edition, wallpaper, onChange, onClose, onLocaleChange }: DisplayPropertiesDialogProps) {
+export function DisplayPropertiesDialog({
+  edition,
+  wallpaper,
+  onChange,
+  onClose,
+  onLocaleChange,
+  assistantOn = true,
+  onAssistantChange,
+}: DisplayPropertiesDialogProps) {
   const tr = useT();
   const locale = useLocale();
   const langId = useId();
@@ -88,6 +100,21 @@ export function DisplayPropertiesDialog({ edition, wallpaper, onChange, onClose,
                   ))}
                 </select>
               </div>
+            ) : null}
+            {onAssistantChange ? (
+              <label className="win95-check display-properties__assistant">
+                <input
+                  type="checkbox"
+                  className="win95-check__box"
+                  data-demo="display-assistant-toggle"
+                  checked={assistantOn}
+                  onChange={(e) => {
+                    playClick();
+                    onAssistantChange(e.target.checked);
+                  }}
+                />
+                <span className="win95-check__label">{tr('asst_show')}</span>
+              </label>
             ) : null}
           </div>
           <div className="display-properties__buttons">

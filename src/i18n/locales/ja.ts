@@ -274,4 +274,6 @@ export const ja: TranslationTable = {
   demo_label: "デモ",
   demo_nextTitle: "{name} に切り替え (Alt+T)",
   demo_reset: "デモをリセット",
+  asst_show: "ディスク アシスタントを表示",
+  asst_closeTitle: "ディスク アシスタントを隠します。［スタート］メニューの［ディスク アシスタント］で戻せます。",
 };

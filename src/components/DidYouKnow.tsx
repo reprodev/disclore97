@@ -5,7 +5,7 @@ import { prefersDisc } from '../model/editions';
 import type { Theme } from '../model/editions';
 import type { DiscManifest } from '../model/manifest';
 import { useLocale, useT } from '../i18n/LocaleContext';
-import { discTextAttrs } from '../model/languages';
+import { discTextAttrs, toWikiLanguage } from '../model/languages';
 import { BevelButton } from './BevelButton';
 import '../styles/home.css';
 
@@ -15,7 +15,10 @@ export interface DidYouKnowProps {
   onOpenSection: (discId: string, sectionId: string) => void;
   /** [0, 1) generator that picks the first fact. Defaults to Math.random. */
   random?: () => number;
-  /** The active edition. The first fact comes from a disc that suits it, when one is mounted. */
+  /**
+   * The active edition. The first fact comes from a disc that suits it, when one is mounted. A disc in
+   * the shell language comes first, though.
+   */
   edition?: Theme;
   /**
    * Shown in the box when there are no facts at all, for example with no discs mounted. Without it the
@@ -45,9 +48,15 @@ export function DidYouKnow({ discs, onOpenSection, random = Math.random, edition
       </section>
     );
   }
-  // Start from a fact of an edition-themed disc when there is one. Next Fact then walks every disc as usual.
-  const themed = facts.flatMap((f, i) => (prefersDisc(edition, f.discId, f.discTitle) ? [i] : []));
-  const base = themed.length > 0 ? themed[Math.min(themed.length - 1, Math.floor(start * themed.length))]! : Math.floor(start * facts.length);
+  // The first fact comes from the best group that has one: a disc in the shell language that suits the
+  // edition, then any disc in the shell language, then any disc that suits the edition, then any disc.
+  // A disc without a language is English. Next Fact then walks every disc, in every language, as usual.
+  const languages = new Map(discs.map((d) => [d.disc_id, toWikiLanguage(d.language)]));
+  const inLocale = (f: (typeof facts)[number]) => languages.get(f.discId) === locale;
+  const themed = (f: (typeof facts)[number]) => prefersDisc(edition, f.discId, f.discTitle);
+  const tiers = [(f: (typeof facts)[number]) => inLocale(f) && themed(f), inLocale, themed];
+  const preferred = tiers.map((keep) => facts.flatMap((f, i) => (keep(f) ? [i] : []))).find((ids) => ids.length > 0);
+  const base = preferred ? preferred[Math.min(preferred.length - 1, Math.floor(start * preferred.length))]! : Math.floor(start * facts.length);
   const at = (base + step) % facts.length;
   const fact = facts[at]!;
   // The fact and its article title are the disc's own text, so they keep the disc's language and direction.

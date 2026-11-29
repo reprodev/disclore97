@@ -11,6 +11,9 @@ import { __setContextFactory, setMuted } from '../../src/audio/audio';
 import { BootSplash } from '../../src/components/BootSplash';
 import { DidYouKnow } from '../../src/components/DidYouKnow';
 import { Taskbar } from '../../src/components/Taskbar';
+import { t } from '../../src/i18n';
+import type { Locale } from '../../src/i18n';
+import { LocaleContext } from '../../src/i18n/LocaleContext';
 import type { StorageLike } from '../../src/library/discLibrary';
 import { HAUNTED_CLASS, CHRISTMAS_CLASS, THEME_KEY, applyTheme, loadTheme, nextTheme, saveTheme } from '../../src/library/theme';
 import { DEEP_VIEWS, hasDeepLink, parseDeepLink, resolveDeepLink, shareQuery, topicQuery } from '../../src/model/deepLink';
@@ -641,6 +644,47 @@ describe('edition copy and content', () => {
         seen.add(fact());
       }
       expect(seen.size).toBe(3);
+    });
+
+    it('starts from a disc in the shell language, follows a locale switch, and Next Fact still walks every language', async () => {
+      const chateaux: DiscManifest = {
+        ...bare,
+        disc_id: 'chateaux',
+        title: 'Châteaux forts',
+        language: 'fr',
+        sections: [{ section_id: 'douves', title: 'Les douves', paragraphs: ['Les douves entourent le donjon.'], facts: ['Les douves sont des fossés remplis d’eau.'] }],
+      };
+      const discs = [castles, halloween, chateaux];
+      const view = (locale: Locale, edition: 'classic' | 'haunted' = 'classic') => (
+        <LocaleContext.Provider value={locale}>
+          <DidYouKnow discs={discs} onOpenSection={() => undefined} random={() => 0} edition={edition} />
+        </LocaleContext.Provider>
+      );
+      const fact = () => document.querySelector('.spotlight__fact')!.textContent;
+      const { rerender } = render(view('en'));
+      // A disc with no language is English.
+      expect(fact()).toBe('Moats are ditches of water.');
+      rerender(view('fr'));
+      expect(fact()).toBe('Les douves sont des fossés remplis d’eau.');
+      // The shell language comes before the edition; the edition still decides within English.
+      rerender(view('fr', 'haunted'));
+      expect(fact()).toBe('Les douves sont des fossés remplis d’eau.');
+      rerender(view('en', 'haunted'));
+      expect(fact()).toBe('Samhain is celebrated on 31 October.');
+      // No disc in German: the edition decides, then any disc.
+      rerender(view('de', 'haunted'));
+      expect(fact()).toBe('Samhain is celebrated on 31 October.');
+      rerender(view('de'));
+      expect(fact()).toBe('Moats are ditches of water.');
+
+      rerender(view('fr'));
+      const user = userEvent.setup();
+      const seen = new Set([fact()]);
+      for (let i = 0; i < 3; i++) {
+        await user.click(screen.getByRole('button', { name: t('fr', 'dyk_next') }));
+        seen.add(fact());
+      }
+      expect(seen).toEqual(new Set(['Les douves sont des fossés remplis d’eau.', 'Moats are ditches of water.', 'Keeps were built of stone.', 'Samhain is celebrated on 31 October.']));
     });
 
     it('prefersDisc matches built-in ids and burned discs by title', () => {

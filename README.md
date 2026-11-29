@@ -23,7 +23,7 @@
 
 > **Live demo:** [https://disclore-97.reprodev.com](https://disclore-97.reprodev.com) · **Source:** [github.com/reprodev/disclore-97](https://github.com/reprodev/disclore-97)
 
-Studying a subject on the web usually means a dozen tabs, sidebars, pop-ups, and autoplaying video, and nothing you can take with you when you close them. **DiscLore '97** turns a subject into a focused, self-contained study disc in the style of a 1997 Encarta CD-ROM. The source can be a Wikipedia topic, a GitHub repository, a web page, or your own Markdown. A disc holds one subject: short articles with Quick Facts and a chronology, an illustrated diagram, flashcards, a guided tour that can read itself aloud, and KeepMaze, a trivia dungeon that quizzes you on what you just read. Discs are compiled in the browser, checked by the same validator as the built-in ones, kept on your machine, and portable as a single `.json` disc image.
+Studying a subject on the web usually means a dozen tabs, sidebars, pop-ups, and autoplaying video, and nothing you can take with you when you close them. **DiscLore '97** turns a subject into a focused, self-contained study disc in the style of a 1997 Encarta CD-ROM. The source can be a Wikipedia topic, a GitHub repository, a web page, or your own Markdown. A disc holds one subject: short articles with Quick Facts and a chronology, an illustrated diagram, flashcards, a guided tour that can read itself aloud, and KeepMaze, a trivia dungeon that quizzes you on what you just read. Discs are compiled in the browser, checked by the same validator as the built-in ones, kept on your machine, and portable as a single `.json` disc image. The shell speaks 12 languages (Arabic right to left), Wikipedia discs can be burned in 14, and the app installs and keeps working offline.
 
 ### Try It in 30 Seconds
 
@@ -35,6 +35,7 @@ Use a desktop browser window of 1280 x 720 or larger. Sound starts after your fi
 | **2. Play KeepMaze** | Press **KeepMaze** in the toolbar, click **Start**, and pick an exit. Answer illuminated **Q** questions (`A`–`D`) as rooms shift from gate to passage, library, tower, and hall. | [`?disc=castles&view=keepmaze`](https://disclore-97.reprodev.com/?disc=castles&view=keepmaze) |
 | **3. Tour or Flashcards** | Press **Tour → Play Show** for stop-by-stop narration, or **Flashcards** and flip cards with `Space`. | [`Tour`](https://disclore-97.reprodev.com/?disc=castles&view=tour) · [`Flashcards`](https://disclore-97.reprodev.com/?disc=halloween&view=flashcards) |
 | **4. Switch Editions** | Open **Start > Edition Switcher** to switch between **Classic '97**, **Haunted Edition**, and **Christmas Edition**. Colours, artwork, lettering, and chimes all change. | *Taskbar → Start* |
+| **5. Take the Daily Challenge** | Open a challenge link to start today's seeded KeepMaze run at once. Win it, then press **Copy Challenge Link** on the certificate to dare a friend. | [`?disc=castles&view=keepmaze&daily=1`](https://disclore-97.reprodev.com/?disc=castles&view=keepmaze&daily=1) |
 
 The live site needs no account or key. It also works on a phone, with a stacked layout.
 
@@ -63,11 +64,14 @@ The article screenshot shows text from the English Wikipedia article [Apollo 11]
 - **Explore History.** A **Timeline** view gathers every dated event on the disc into century columns.
 - **Encarta Dictionary** (`Ctrl+D`). Finds a word across every mounted disc, and **Look Up** adds a short definition when you are online.
 - **Pictures.** A MediaReel frame in each article, a pop-out Picture Viewer with a slideshow, and a Gallery contact sheet.
-- **Read Aloud.** Web Speech narration, one highlighted paragraph at a time, at 1x or 1.2x.
+- **Read Aloud.** Web Speech narration, one highlighted paragraph at a time, at 1x or 1.2x. A disc burned in another language is read with a voice for that language.
 - **Take a Tour.** One stop per article, and **Play Show** narrates each stop and moves on by itself.
 - **Flashcards.** A deck built from the disc's trivia and Quick Facts, with Got It and Need Review.
 - **Research Notebook.** Per-disc notes with **+ Note** and **+ Quote**, export to `.txt` or `.md`, printing, a desktop icon, and share links that carry the notes.
 - **Cite / Print Preview.** Copy a citation or print just the citation sheet.
+- **Jewel-Case Booklet.** A second tab in Cite / Print Preview prints a CD booklet for the disc: a front cover with its edition and language badges, and a back tray with the tracklist of articles, Quick Facts, the KeepMaze Personal Best, and today's Daily Challenge result.
+- **Study Mastery and Continue Studying.** A strip on Home counts articles read, flashcards mastered, and KeepMaze victories across every disc, and **Continue Studying** reopens the last article. Each disc card on the shelf carries an "X/Y read" badge and a **KeepMaze Cleared** stamp once its maze is won.
+- **Study Progress backup.** **Start > Export Study Progress (.json)...** saves every progress key (read articles, bookmarks, mastered cards, victories, Daily Challenge results, wallpaper, and language) to one file. **Import Study Progress (.json)...** restores it after a strict schema check, and a bad file changes nothing.
 
 ### KeepMaze
 
@@ -75,10 +79,18 @@ The article screenshot shows text from the English Wikipedia article [Apollo 11]
 - **Five room scenes.** Gate, passage, library, tower, and hall, each with its own walls, floor, and furniture. At 1280 x 720 a full question fits with no scrolling.
 - **Scoring.** Streak bonuses, three torches, a Scholar Rank on the Victory Certificate, and a Personal Best per disc. A wrong answer never locks you out.
 - **Always solvable.** Every dungeon is checked by breadth-first search, so the throne room can always be reached and no room is cut off.
+- **Daily Challenge.** Tick **Daily Challenge** on the Welcome card for a run seeded by today's date: everyone playing that disc today gets the same questions in the same order. The run is timed, stamped on the certificate, and the day's best is kept.
+- **Challenge Link.** `?disc=<id>&view=keepmaze&daily=1` opens straight into today's Daily Challenge. The daily certificate's **Copy Challenge Link** button copies that address, and shows it for copying by hand when the clipboard is not available.
 
 ### The desktop
 
 - **Encarta-style Home.** A parchment masthead with engraved watermarks, the disc shelf, Quick Jump Modes, and Utilities.
+- **A clean desktop and Display Properties.** The desktop holds only Burn CD-R, Dictionary, ReadMe.txt, pinned notes, and a Recycle Bin, with a right-click menu and a tray clock. **Display Properties / Change Wallpaper...** offers 6 wallpapers: Edition Default, Classic Teal, Midnight Slate, 1997 Crosshatch Tile, Parchment Desk, and Blueprint Grid.
+- **12-language Encarta shell.** **Start > Language...** switches every menu, dialog, and label between English, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Japanese, Korean, Chinese, and Arabic, which runs right to left. A disc keeps its own language and direction inside any shell.
+- **14-language Wikipedia burns.** The Burn dialog's **Wikipedia Language** list adds Swedish and Turkish to the 12. The compiler writes the generated wording (filler articles, trivia, room names, the diagram title) in the disc's language, while the disc's structure stays the same in every language.
+- **The 1997 Disc Assistant.** A small pixel companion in the corner (a CD-ROM buddy, a glowing ghost, or a festive elf, by edition) gives one playful line and one button for the next step: burn a first disc, continue studying, burn a search that found nothing, or open the article a wrong KeepMaze door cited. Close it with its × and bring it back with **Help > Disc Assistant**.
+- **Installable and offline.** A Web App Manifest and a small service worker make the site installable. After one visit the app shell is cached, so built-in discs and discs burned into `localStorage` can be studied with no connection. `/api/*` is never cached.
+- **Easter eggs.** A few 1997 secrets hide around the desktop and the Pinpointer, from liner notes to a Starfield screensaver.
 - **Demo Discs (4 Built-In).** A checkbox on the shelf (also in **View** and **Start**) hides the built-in discs, so you can study only your own.
 - **Start menu, shortcuts, and deep links.** A keyboard-driven Start menu, **Help > Shortcuts...**, and links such as `?disc=castles&view=keepmaze` or `?topic=Lighthouse`, with **View > Copy Share Link**.
 - **Three Editions.** Classic '97, Haunted Edition, and Christmas Edition, each with its own colours, artwork, lettering, and chimes.
@@ -87,13 +99,13 @@ The article screenshot shows text from the English Wikipedia article [Apollo 11]
 - **Phones and small windows.** Under 768px wide, the desktop icons fold into a strip, the Home columns and disc sidebar stack, and the taskbar keeps **Start** and **Sound** on one row.
 - **No blank screens.** An error boundary turns a crash into a Win95 message box with a restart.
 
-Everything you save (burned discs, bookmarks, notes, progress, best scores, and settings) stays in your browser's `localStorage` under `disclore97.*` keys. [docs/BUILD-STORY.md](docs/BUILD-STORY.md) explains how each feature was built, measured, and tested.
+Everything you save (burned discs, bookmarks, notes, progress, best scores, Daily Challenge results, and settings such as the edition, wallpaper, language, and Disc Assistant) stays in your browser's `localStorage` under `disclore97.*` keys. [docs/BUILD-STORY.md](docs/BUILD-STORY.md) explains how each feature was built, measured, and tested.
 
 ## How it was built
 
 The project was built with [Kiro](https://kiro.dev) using Spec-Driven Development. Each step feeds the next:
 
-1. `.kiro/steering`: project-wide guidance and conventions. Four hooks in `.kiro/hooks/` and a custom agent in `.kiro/agents/` enforce them (see below).
+1. `.kiro/steering`: project-wide guidance and conventions. Six hooks in `.kiro/hooks/` and five read-only custom agents in `.kiro/agents/` enforce them (see below).
 2. `requirements.md`: user stories and acceptance criteria.
 3. `design.md`: architecture and the correctness properties to test.
 4. `tasks.md`: an ordered, dependency-aware implementation plan, executed task by task.
@@ -108,18 +120,30 @@ The specs live in `.kiro/specs/`: `disclore-97-core` (the app and the built-in d
 
 ### Kiro hooks
 
-Four agent hooks in `.kiro/hooks/` run checks automatically. The file-save matchers accept both `/` and `\` path separators, so they work on Windows too.
+Six agent hooks in `.kiro/hooks/` run checks automatically. The file-save matchers accept both `/` and `\` path separators, so they work on Windows too.
 
 | Hook file | Runs when | Command |
 | --- | --- | --- |
 | `static-rules-on-src-save.json` | a file under `src/` is saved | `npx vitest run tests/static.test.ts tests/dynamic-static.test.ts` |
 | `properties-on-model-or-discs-save.json` | a file under `src/model/` or `src/discs/` is saved | `npx vitest run tests/properties/` |
 | `api-extract-adapter-guard.json` | a file under `src/extract/`, `functions/api/`, or `src/adapters/` is saved, or `vite.config.ts` | `npx vitest --run tests/extract/ tests/adapters/ tests/dynamic-static.test.ts` |
+| `i18n-parity-on-locale-save.json` | a file under `src/i18n/` is saved | `npx vitest --run tests/i18n/` |
+| `build-check-on-config-save.json` | `vite.config.ts` or `wrangler.toml` is saved | `npm run build` |
 | `typecheck-lint-gate-on-stop.json` | the agent finishes a turn (`Stop`) | `npx tsc --noEmit && npm run lint` |
 
-### Kiro custom agent
+### Kiro custom agents
 
-`.kiro/agents/compliance-reviewer.md` is a project custom agent in Kiro's Markdown format: front matter for the configuration, and the body as the system prompt. It is a read-only verification specialist. Its tools are `read` and `shell`, and its permissions deny every file write and every command except the checks it needs (`npm test`, `npm run lint`, `npx tsc --noEmit`, `npx vitest --run ...`, and read-only `git status`, `git diff`, and `git log`). It loads both steering files and both static tests as context, audits a change against them, and replies with a PASS or FAIL verdict, findings with the file, line, and exact fix, and the exact result of each check. It audits:
+Five read-only custom agents live in `.kiro/agents/`. Each uses only the `read` and `shell` tools, denies every file write, and may run only the checks it needs. Each one replies with a PASS or FAIL verdict and file-and-line findings.
+
+| Agent | Audits |
+| --- | --- |
+| `compliance-reviewer` | the design-system and architecture steering rules, plus the static, property, type, and lint checks |
+| `security-ssrf-reviewer` | `functions/api/*`, `src/extract/*`, the Wikipedia language allowlist, `loadDisc` validation, and the `localStorage` parsers, for SSRF, XSS, and injection |
+| `a11y-and-viewport-auditor` | keyboard navigation and focus, ARIA, right-to-left safety, contrast, and the 1280 x 720 and under-768px fit rules |
+| `i18n-and-rtl-reviewer` | the 12 shell dictionaries, the 14 compiler template tables, logical CSS for Arabic, and `lang`/`dir` isolation between the shell and a disc |
+| `bundle-and-perf-reviewer` | the Vite chunk budgets, `localStorage` payload caps, WebAudio cleanup, and unnecessary re-renders |
+
+The first and best known is `compliance-reviewer`. `.kiro/agents/compliance-reviewer.md` is a project custom agent in Kiro's Markdown format: front matter for the configuration, and the body as the system prompt. It is a read-only verification specialist. Its tools are `read` and `shell`, and its permissions deny every file write and every command except the checks it needs (`npm test`, `npm run lint`, `npx tsc --noEmit`, `npx vitest --run ...`, and read-only `git status`, `git diff`, and `git log`). It loads both steering files and both static tests as context, audits a change against them, and replies with a PASS or FAIL verdict, findings with the file, line, and exact fix, and the exact result of each check. It audits:
 
 - hex values only in `tokens.css`, `border-radius: 0`, no gradients, no blurred shadows, and no `innerHTML`;
 - compiler purity: no React, DOM, network, upward imports, or nondeterminism;
@@ -132,7 +156,7 @@ Pick it with the agent selector in Kiro (or `/agent` in the CLI) and ask it to "
 
 Correctness properties from the design are tested as property-based tests with [Vitest](https://vitest.dev) and [fast-check](https://fast-check.dev). Unit and component tests cover specific examples and edge cases. Two static tests, `tests/static.test.ts` and `tests/dynamic-static.test.ts`, scan the repository for rule violations: hex colors outside `tokens.css`, nonzero `border-radius`, gradients, blurred shadows, `AudioContext` outside `src/audio/`, absolute URLs other than the GitHub ones in `src/`, and more.
 
-Run `npm test` for the current file and test counts. They change as the project grows, so they are not copied here.
+At the release-readiness pass, `npm test` ran **126 test files with 1,671 tests**, including 46 property-test files in `tests/properties/`. Run `npm test` for the current numbers, since they grow with the project. `npm run build`, `npm run lint`, and `npx tsc --noEmit` are the other gates.
 
 ## Architecture
 
@@ -160,7 +184,10 @@ src/
   audio/       The only code that touches AudioContext (effects and ambience), plus Web Speech narration.
   components/  Win95 components: windows, viewers, MediaReel, Picture Viewer, KeepMaze UI.
   discs/       The four built-in discs and the loader.
+  i18n/        The 12 shell dictionaries, the key list, and the locale context.
   styles/      CSS, with all colors defined once in tokens.css.
+  pwa.ts       Registers the service worker in production builds.
+public/        favicon.svg, manifest.webmanifest, and sw.js (the offline app shell).
 functions/api/ Cloudflare Pages Functions: extract.ts, topic.ts and define.ts.
 ```
 
@@ -194,7 +221,7 @@ Four source kinds are supported:
 | --- | --- |
 | **github** | A public repository, read from your browser through the GitHub REST API: description, facts, languages, README text, the owner's avatar, and README images. |
 | **webpage** | A public web page, fetched through `/api/extract`. The text and safe `og:image`, `twitter:image`, and `<img>` pictures are extracted. |
-| **topic** | A free-text topic, looked up on English Wikipedia through `/api/topic`. The article text, section headings, and pictures become a disc. |
+| **topic** | A free-text topic, looked up through `/api/topic` on the Wikipedia of the language chosen in the Burn dialog (14 are allowed). The article text, section headings, and pictures become a disc. |
 | **markdown** | Markdown text you paste in. |
 
 **When a source cannot be read.** A failed burn never leaves you stuck. A failed GitHub or web-page burn offers **Burn offline from "<name>"**, which builds an offline study outline. A web page that blocks readers or cannot be fetched (`fetch-failed`), or a missing page reader (`unavailable`), also offers **Try as Wikipedia topic: "<subject>"**. It guesses the page's subject from the address with `topicFromUrl` in `src/model/topicGuess.ts`, and burns that subject through `/api/topic`. The guess is the last meaningful path segment, so `.../history/lighthouses-of-maine.html` gives "lighthouses of maine", or else the site's name. The Wikipedia option is not offered when the network itself is down, because a topic lookup would fail too.
@@ -223,10 +250,10 @@ Three optional Cloudflare Pages Functions do the work the browser cannot. The ap
 | Route | File | Shared logic | What it does |
 | --- | --- | --- | --- |
 | `/api/extract?url=...` | `functions/api/extract.ts` | `src/extract/handler.ts` | Fetches a public web page and returns its title, headings, paragraphs, and pictures. |
-| `/api/topic?q=...` | `functions/api/topic.ts` | `src/extract/topicHandler.ts` | Searches English Wikipedia and returns the best article's text and pictures. |
+| `/api/topic?q=...&lang=...` | `functions/api/topic.ts` | `src/extract/topicHandler.ts` | Searches the Wikipedia of one allowlisted language (English by default) and returns the best article's text and pictures. |
 | `/api/define?word=...` | `functions/api/define.ts` | `src/extract/defineHandler.ts` | Looks one English word up in the free Dictionary API and returns up to three short meanings. The word must be a single run of letters, and the host is fixed in code. |
 
-`/api/extract` has an SSRF guard. It rejects non-HTTP(S) URLs and private, loopback, and link-local addresses, and it re-checks every redirect. The guard cannot fully prevent DNS rebinding, because the hostname is resolved again when the request is made. Treat it as defense in depth, not a complete barrier. `/api/topic` only ever calls the English Wikipedia API, and the search text is passed as data.
+`/api/extract` has an SSRF guard. It rejects non-HTTP(S) URLs and private, loopback, and link-local addresses, and it re-checks every redirect. The guard cannot fully prevent DNS rebinding, because the hostname is resolved again when the request is made. Treat it as defense in depth, not a complete barrier. `/api/topic` only ever calls the Wikipedia API of a language in the fixed `WIKI_LANGUAGES` allowlist, the host is built from fixed parts, and the search text is passed as data.
 
 ### Limits
 
@@ -262,6 +289,8 @@ The app is a static site plus optional Pages Functions, live at the custom domai
 - **Build output directory:** `dist`
 
 Cloudflare Pages picks up `functions/api/extract.ts`, `functions/api/topic.ts` and `functions/api/define.ts` automatically. No API keys or environment variables are needed.
+
+`public/manifest.webmanifest` and `public/sw.js` are copied into `dist/` as they are. The service worker registers only in a production build. It precaches `index.html`, the hashed files in `/assets/`, `favicon.svg`, and the manifest, and passes every `/api/` request straight to the network.
 
 ### wrangler.toml
 

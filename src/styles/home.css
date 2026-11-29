@@ -1146,7 +1146,8 @@
 }
 
 .pack-demo {
-  margin: 0 4px 4px auto;
+  margin-block: 0 4px;
+  margin-inline: auto 4px;
 }
 
 /* A Win95 checkbox: a white sunken square with a hard-edged check, no rounding and no blur. */
@@ -1280,5 +1281,37 @@
 @media (max-width: 1199px) {
   .home-mastery + .home-hero__badge {
     display: none;
+  }
+
+  /* Slimmer folder tabs, so longer translations keep the tabs and the Demo Discs box on one row. */
+  .pack-tabs-bar {
+    column-gap: 4px;
+  }
+  .pack-tabs {
+    padding-inline: 2px;
+  }
+  .pack-tab {
+    padding-inline: 5px;
+  }
+  .pack-tab[data-active="true"] {
+    padding-inline: 7px;
+  }
+  .pack-demo {
+    margin-inline-end: 2px;
+  }
+
+  /*
+   * Utilities cards: a little less padding and icon gap, and a title too long for the half-width
+   * card takes a second line instead of an ellipsis ("Mount Disc Image (.json)..." in a few languages).
+   */
+  .home .home__cards--grid .bevel-button.home-card,
+  .home .home__cards--grid .bevel-button.home-card[data-pressed="true"]:not(:disabled),
+  .home .home__cards--grid .bevel-button.home-card:active:not(:disabled) {
+    gap: 5px;
+    padding-inline: 5px;
+  }
+  .home .home__cards--grid .home-card__title {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }

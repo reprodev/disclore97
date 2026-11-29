@@ -77,8 +77,14 @@ describe('Expansion Packs language tag', () => {
     ] as const) {
       expect(home).toMatch(new RegExp(`${sel} \\{[^}]*line-height: ${lh}`));
     }
-    // The masthead badge uses a logical margin, so it sits at the end in Arabic too.
+    // The masthead badge and the Demo Discs box use logical margins, so they sit at the end in Arabic too.
     expect(home).not.toMatch(/margin: 0 0 0 auto/);
+    expect(home).not.toMatch(/margin: 0 4px 4px auto/);
+    expect(home).toMatch(/\.pack-demo \{[^}]*margin-inline: auto 4px/);
+    // Under 1200px the Utilities titles wrap instead of ending in an ellipsis, and the folder tabs slim down.
+    const narrow = home.slice(home.indexOf('@media (max-width: 1199px)'));
+    expect(narrow).toMatch(/\.home__cards--grid \.home-card__title \{[^}]*white-space: normal/);
+    expect(narrow).toMatch(/\.pack-tab \{[^}]*padding-inline: 5px/);
     expect(readFileSync(resolve(__dirname, '../../src/styles/window.css'), 'utf8')).toMatch(/\.window-title-text \{[^}]*line-height: 18px/);
     expect(readFileSync(resolve(__dirname, '../../src/styles/workspace.css'), 'utf8')).toMatch(/\.status-bar__panel \{[^}]*line-height: 12px/);
   });

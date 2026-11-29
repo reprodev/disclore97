@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { playClick } from '../audio/audio';
 import { discOrigin, ORIGIN_LABEL_KEYS, originClassName } from '../library/discOrigin';
+import type { SampleBurn } from '../model/editions';
 import type { DiscManifest } from '../model/manifest';
 import type { DiscProgress } from '../model/mastery';
 import { useLocale, useT } from '../i18n/LocaleContext';
@@ -27,7 +28,7 @@ export interface PackShelfProps {
   /** Burns a sample disc about a topic. When given, the empty Burned CD-Rs tab offers three quick-start buttons. */
   onBurnSample?: (topic: string) => void;
   /** The sample burns to offer. Defaults to the Classic '97 list. */
-  sampleBurns?: readonly { label: string; topic: string }[];
+  sampleBurns?: readonly SampleBurn[];
   /** Whether the built-in demo discs are mounted. */
   demoDiscs?: boolean;
   /** Turns the built-in demo discs on or off. When given, a Demo Discs checkbox sits beside the tabs. */
@@ -43,12 +44,8 @@ export interface PackShelfProps {
 /** How many demo discs ship with the app, for the checkbox label. */
 const DEMO_DISC_COUNT = prebakedDiscs.length;
 
-/** Quick-start burns offered while the library has no burned discs: a button label and the topic to look up. */
-export const SAMPLE_BURNS: readonly { label: string; topic: string }[] = [
-  { label: 'Burn Sample: Halloween', topic: 'Halloween' },
-  { label: 'Burn Sample: Gothic fiction', topic: 'Gothic fiction' },
-  { label: 'Burn Sample: CD-ROM', topic: 'CD-ROM' },
-];
+/** Quick-start burns offered while the library has no burned discs. Each button reads `pack_sampleBurn` with its topic. */
+export const SAMPLE_BURNS: readonly SampleBurn[] = [{ topic: 'Halloween' }, { topic: 'Gothic fiction' }, { topic: 'CD-ROM' }];
 
 
 const TABS: readonly PackFilter[] = ['all', 'builtin', 'burned'];

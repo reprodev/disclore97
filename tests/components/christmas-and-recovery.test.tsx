@@ -166,7 +166,6 @@ describe('Christmas Edition', () => {
     expect(e.eyebrow).toBe('Multimedia Encyclopedia \u2022 Christmas Edition');
     expect(e.bootSubtitle).toBe('Multimedia Encyclopedia \u2022 Christmas Edition');
     expect(e.sampleBurns.map((s) => s.topic)).toEqual(['Christmas', 'A Christmas Carol', 'Christmas tree']);
-    expect(e.sampleBurns.map((s) => s.label)).toEqual(['Burn Sample: Christmas', 'Burn Sample: A Christmas Carol', 'Burn Sample: Christmas tree']);
   });
 
   it('maps a saved "solstice" to Christmas, and anything unknown to Classic 97', () => {

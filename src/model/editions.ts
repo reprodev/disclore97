@@ -18,8 +18,8 @@ export function toTheme(value: unknown): Theme {
   return LEGACY_THEMES[value] ?? 'classic';
 }
 
+/** A quick-start burn: the topic to look up. Its button reads `pack_sampleBurn` in the shell language. */
 export interface SampleBurn {
-  label: string;
   topic: string;
 }
 
@@ -39,7 +39,7 @@ export interface Edition {
   themeWords: RegExp | null;
 }
 
-const burn = (topic: string): SampleBurn => ({ label: `Burn Sample: ${topic}`, topic });
+const burn = (topic: string): SampleBurn => ({ topic });
 
 export const EDITIONS: Record<Theme, Edition> = {
   classic: {

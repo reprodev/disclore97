@@ -266,4 +266,7 @@ export const pt: TranslationTable = {
   burn_quipOffline: "O modem chiou e desligou na nossa cara. Clique em «Gravar offline» abaixo para prensar já um disco de esboço.",
   burn_quipWiki: "Essa página bateu a porta na cara do nosso leitor. Clique em «Tentar como tema da Wikipédia» abaixo para a versão enciclopédica.",
   burn_quipRetry: "Até uma unidade 4x pula de vez em quando. Corrija a caixa acima e clique em Gravar para girar de novo.",
+  km_copyChallenge: "Copiar link do desafio",
+  km_challengeCopied: "Link do desafio copiado! Envie para um estudioso rival.",
+  km_challengeManual: "A área de transferência não está disponível. Copie este link do desafio manualmente:",
 };

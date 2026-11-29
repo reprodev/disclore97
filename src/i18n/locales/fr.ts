@@ -266,4 +266,7 @@ export const fr: TranslationTable = {
   burn_quipOffline: "Le modem a sifflé puis raccroché. Cliquez sur « Graver hors ligne » ci-dessous pour presser un disque plan tout de suite.",
   burn_quipWiki: "Cette page a claqué la porte au nez de notre lecteur. Cliquez sur « Essayer comme sujet Wikipédia » ci-dessous pour la version encyclopédie.",
   burn_quipRetry: "Même un lecteur 4x saute parfois. Corrigez la case ci-dessus, puis cliquez sur Graver pour relancer.",
+  km_copyChallenge: "Copier le lien du défi",
+  km_challengeCopied: "Lien du défi copié ! Envoyez-le à un érudit rival.",
+  km_challengeManual: "Le presse-papiers n’est pas disponible. Copiez ce lien de défi à la main :",
 };

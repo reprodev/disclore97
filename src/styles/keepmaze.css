@@ -882,3 +882,37 @@
     height: 104px;
   }
 }
+/* Daily Challenge link on the certificate: beside Restart, with a hand-copy box when the clipboard refuses. */
+.certificate__actions {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.certificate__challenge-note {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--color-ink);
+}
+
+.certificate__challenge-manual {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0 0;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--color-ink);
+}
+
+.certificate__challenge-url {
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: 2px 4px;
+  font: inherit;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border: 2px solid;
+  border-color: var(--color-bevel-shadow) var(--color-bevel-hi) var(--color-bevel-hi) var(--color-bevel-shadow);
+  border-radius: 0;
+}

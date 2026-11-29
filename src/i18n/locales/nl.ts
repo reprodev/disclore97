@@ -266,4 +266,7 @@ export const nl: TranslationTable = {
   burn_quipOffline: "Het modem piepte en hing op. Klik hieronder op ‘Offline branden’ om meteen een overzichtsschijf te persen.",
   burn_quipWiki: "Die pagina smeet de deur dicht voor onze lezer. Klik hieronder op ‘Proberen als Wikipedia-onderwerp’ voor de encyclopedieversie.",
   burn_quipRetry: "Zelfs een 4x-station slaat weleens over. Verbeter het vak hierboven en klik dan op Branden om opnieuw te draaien.",
+  km_copyChallenge: "Uitdagingslink kopiëren",
+  km_challengeCopied: "Uitdagingslink gekopieerd! Stuur hem naar een rivaliserende geleerde.",
+  km_challengeManual: "Het klembord is niet beschikbaar. Kopieer deze uitdagingslink met de hand:",
 };

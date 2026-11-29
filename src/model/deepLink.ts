@@ -4,6 +4,7 @@
  *   ?disc=<disc_id>
  *   ?disc=<disc_id>&section=<section_id>
  *   ?disc=<disc_id>&view=diagram|timeline|keepmaze|tour|flashcards|gallery
+ *   ?disc=<disc_id>&view=keepmaze&daily=1   (opens KeepMaze straight into today's Daily Challenge)
  *   ?topic=<query>
  *   ?notes=<encoded>   (shared Research Notebook notes, see noteShare.ts)
  *
@@ -25,6 +26,8 @@ export interface DeepLink {
   topic?: string;
   /** The raw ?notes= value. It is only checked for its alphabet and length here: decodeNotes() does the rest. */
   notes?: string;
+  /** `daily=1` with `view=keepmaze`: start the Daily Challenge at once. */
+  daily?: true;
 }
 
 const MAX_ID = 200;
@@ -62,6 +65,8 @@ export function parseDeepLink(search: string): DeepLink {
   if (view && (DEEP_VIEWS as readonly string[]).includes(view)) out.view = view as DeepView;
   if (t) out.topic = t;
   if (n && n.length <= MAX_SHARE_ENCODED && /^[A-Za-z0-9_-]+$/.test(n)) out.notes = n;
+  const daily = params.get('daily')?.trim().toLowerCase();
+  if (out.view === 'keepmaze' && (daily === '1' || daily === 'true')) out.daily = true;
   return out;
 }
 
@@ -111,6 +116,15 @@ export function shareQuery(discId: string, view: View | null): string {
   p.set('disc', discId);
   if (view?.kind === 'section') p.set('section', view.section_id);
   else if (view !== null) p.set('view', view.kind);
+  return `?${p.toString()}`;
+}
+
+/** The query string for a shareable Daily KeepMaze Challenge: `?disc=<id>&view=keepmaze&daily=1`. */
+export function challengeQuery(discId: string): string {
+  const p = new URLSearchParams();
+  p.set('disc', discId);
+  p.set('view', 'keepmaze');
+  p.set('daily', '1');
   return `?${p.toString()}`;
 }
 

@@ -286,6 +286,10 @@ export const MESSAGE_KEYS = [
   'burn_quipOffline',
   'burn_quipWiki',
   'burn_quipRetry',
+  // KeepMaze Daily Challenge link
+  'km_copyChallenge',
+  'km_challengeCopied',
+  'km_challengeManual',
 ] as const;
 
 export type MessageKey = (typeof MESSAGE_KEYS)[number];

@@ -85,7 +85,7 @@ import {
 import type { StorageLike } from './library/discLibrary';
 import { nextTheme } from './library/theme';
 import type { Theme } from './library/theme';
-import { hasDeepLink, parseDeepLink, resolveDeepLink, shareQuery } from './model/deepLink';
+import { challengeQuery, hasDeepLink, parseDeepLink, resolveDeepLink, shareQuery } from './model/deepLink';
 import type { DeckState } from './model/flashcards';
 import type { DiscManifest, ValidationError } from './model/manifest';
 import {
@@ -676,6 +676,9 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
     if (r.state !== nav) visit(r.state.view);
   };
 
+  /** A `?daily=1` KeepMaze link: the first KeepMaze opened from it starts today's Daily Challenge. */
+  const [dailyLaunch, setDailyLaunch] = useState(() => link.daily === true);
+
   // A shared link is applied once, after the discs are known: a topic starts its burn, a disc opens on its view.
   const linkApplied = useRef(false);
   useEffect(() => {
@@ -693,6 +696,8 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
       return;
     }
     const target = resolveDeepLink(link, discs);
+    // A daily request only counts when the link really lands on a KeepMaze.
+    if (target?.view?.kind !== 'keepmaze') setDailyLaunch(false);
     if (!target) return;
     setLastDiscId(target.discId);
     setShell({ nav: { discId: target.discId, view: target.view }, history: pushView(initialHistory, target.view) });
@@ -792,6 +797,9 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
             storage={bookmarkStorage}
             onOpenSection={goSection}
             onWrongDoor={setWrongDoor}
+            startDaily={dailyLaunch}
+            onDailyStarted={() => setDailyLaunch(false)}
+            challengeUrl={typeof window === 'undefined' ? undefined : window.location.href.split(/[?#]/)[0] + challengeQuery(disc.disc_id)}
           />
         );
       }

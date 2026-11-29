@@ -27,6 +27,12 @@ export interface KeepMazeUIProps {
   dungeon: Dungeon;
   /** Opens a section in the Article_Viewer. */
   onOpenSection: (sectionId: string) => void;
+  /** Starts today's Daily Challenge at once, as a `?daily=1` link asks (ignored when the disc has no trivia). */
+  startDaily?: boolean;
+  /** Called once a `startDaily` run has begun, so the caller can forget the request. */
+  onDailyStarted?: () => void;
+  /** The shareable Daily Challenge address. With it, a daily certificate offers Copy Challenge Link. */
+  challengeUrl?: string;
   /** Told the cited section id while a wrong-door notice is showing, and null when it goes away. */
   onWrongDoor?: (sectionId: string | null) => void;
   /** Where the disc's Personal Best is kept. Without it, no best is recorded or shown. */
@@ -57,14 +63,30 @@ export function KeepMazeUI({
   dungeon,
   onOpenSection,
   onWrongDoor,
+  startDaily = false,
+  onDailyStarted,
+  challengeUrl,
   storage,
   rng = Math.random,
   today = () => new Date(),
   now = () => Date.now(),
 }: KeepMazeUIProps) {
   const questions = disc.trivia;
+  /**
+   * Daily Challenge: today's date (fixed when the view opens) seeds the question order, so every run
+   * of the day on this dungeon asks the same questions in the same order. The run is timed, and the
+   * day's best is kept under disclore97.dailyChallenge.
+   */
+  const [day] = useState(() => dateKey(today()));
+  /** A Daily Challenge link opens straight into today's run. */
+  const [launchDaily] = useState(() => startDaily && questions.length > 0);
   /** The Daily Challenge's seeded generator while a daily run is on; null for a normal run. */
   const dailyRngRef = useRef<(() => number) | null>(null);
+  const seededRef = useRef(false);
+  if (!seededRef.current) {
+    seededRef.current = true;
+    if (launchDaily) dailyRngRef.current = dailyRng(day, disc.disc_id, dungeon.dungeon_id);
+  }
   const rngRef = useRef(rng);
   rngRef.current = dailyRngRef.current ?? rng;
 
@@ -73,9 +95,9 @@ export function KeepMazeUI({
     [dungeon, questions],
   );
   const [state, dispatch] = useReducer(reducer, undefined, () =>
-    initGame(dungeon, questions, rng),
+    initGame(dungeon, questions, dailyRngRef.current ?? rng),
   );
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useState(launchDaily);
   // The Disc Assistant follows the wrong-door notice: on while it shows, off when it goes or the maze closes.
   const wrongDoorRef = useRef(onWrongDoor);
   wrongDoorRef.current = onWrongDoor;
@@ -84,17 +106,37 @@ export function KeepMazeUI({
     wrongDoorRef.current?.(wrongSectionId);
   }, [wrongSectionId]);
   useEffect(() => () => wrongDoorRef.current?.(null), []);
-  /**
-   * Daily Challenge: today's date (fixed when the view opens) seeds the question order, so every run
-   * of the day on this dungeon asks the same questions in the same order. The run is timed, and the
-   * day's best is kept under disclore97.dailyChallenge.
-   */
-  const [day] = useState(() => dateKey(today()));
   const tr = useT();
   /** Room names and trivia are disc text, marked with the disc's own language. */
   const discLang = discTextAttrs(disc.language, useLocale());
-  const [daily, setDaily] = useState(false);
+  const [daily, setDaily] = useState(launchDaily);
   const startedAt = useRef(0);
+  // A daily link's run is timed from the first paint, then the caller forgets the request.
+  const dailyStartedRef = useRef(onDailyStarted);
+  dailyStartedRef.current = onDailyStarted;
+  useEffect(() => {
+    if (!launchDaily) return;
+    startedAt.current = now();
+    dailyStartedRef.current?.();
+    // Mount only: the launch is read once.
+  }, []);
+  /** Copy Challenge Link: idle, copied, or 'manual' when the clipboard refused and the address is shown instead. */
+  const [challenge, setChallenge] = useState<'idle' | 'copied' | 'manual'>('idle');
+  // When the clipboard refuses, the hand-copy box takes the focus, so keyboard and screen-reader users find it.
+  const challengeInputRef = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    if (challenge === 'manual') challengeInputRef.current?.focus();
+  }, [challenge]);
+  const copyChallenge = async () => {
+    if (!challengeUrl) return;
+    try {
+      if (typeof navigator === 'undefined' || !navigator.clipboard) throw new Error('no clipboard');
+      await navigator.clipboard.writeText(challengeUrl);
+      setChallenge('copied');
+    } catch {
+      setChallenge('manual');
+    }
+  };
   const [runMs, setRunMs] = useState<number | null>(null);
   const [dailyBest, setDailyBest] = useState<DailyResult | null>(() => loadDailyBook(storage)[day]?.[disc.disc_id] ?? null);
   const [dailyNewBest, setDailyNewBest] = useState(false);
@@ -397,8 +439,34 @@ export function KeepMazeUI({
             </svg>
           </div>
           <div className="certificate__actions">
-            <BevelButton onClick={restart}>Restart</BevelButton>
+            <BevelButton onClick={restart}>{tr('km_restart')}</BevelButton>
+            {daily && challengeUrl ? (
+              <>
+                <BevelButton className="certificate__challenge" onClick={() => void copyChallenge()}>
+                  {tr('km_copyChallenge')}
+                </BevelButton>
+                {/* Mounted empty first, so the confirmation is announced when its text arrives. */}
+                <span className="certificate__challenge-note" aria-live="polite">
+                  {challenge === 'copied' ? tr('km_challengeCopied') : ''}
+                </span>
+              </>
+            ) : null}
           </div>
+          {daily && challengeUrl && challenge === 'manual' ? (
+            <p className="certificate__challenge-manual">
+              <label htmlFor="km-challenge-url">{tr('km_challengeManual')}</label>
+              <input
+                id="km-challenge-url"
+                ref={challengeInputRef}
+                className="certificate__challenge-url"
+                type="text"
+                readOnly
+                dir="ltr"
+                value={challengeUrl}
+                onFocus={(e) => e.currentTarget.select()}
+              />
+            </p>
+          ) : null}
         </section>
       </div>
     );

@@ -331,23 +331,91 @@ With the site live, a pass made it look finished from the outside, and a flaky t
 - **One pixel of scrollbar.** At 1280 x 720 the Home window's right column showed a scrollbar. Measured in headless Edge, Quick Jump Modes, Utilities, and the info box came to 509px in a 508px column. The column gap and card spacing are pinned by tests, so the fix went to the info box: `.home-info` padding went from `4px 8px` to `3px 8px`. `tests/components/edition-polish.test.tsx` now checks that padding.
 - **A shorter README.** The README's Features list had grown into measurement notes and function-by-function detail. It is now a list of short bullets, and the detail lives in this document.
 
-## 33. Verification today
+## 33. Outline refresh, dial-up error copy, and softer ambience
 
-The count in section 5 is where the project stood after the first spec. It has grown since then. Run `npm test` for the current numbers. Alongside the property and unit tests, `tests/static.test.ts` and `tests/dynamic-static.test.ts` run on every change, and they decide what may appear in `src/`: for example, no absolute URL other than GitHub's. `npm run build` and `npm run lint` are the other two gates.
+- **Refresh Disc from Source.** Every offline outline now remembers what it stands in for. `refreshDisc` tries the source again, and a success replaces the outline in place under the same disc ID (`library.save(full, { keepPosition: true })`), so notes, bookmarks, and the Personal Best stay with it.
+- **The busy line.** A GitHub rate limit used to read like a crash. It now says "All lines to the GitHub archive are busy", reads `X-RateLimit-Reset` to quote the wait in minutes, and points at **Burn offline**. The other errors were rewritten in the same dial-up voice, each naming what to do next.
+- **Ambience.** The background bed became quieter and slower, with five atmospheres chosen by the open disc (castle wind and hearth, folklore night, CRT purr, network room, reading room), coloured by the edition.
+
+## 34. Easter eggs, desktop shortcuts, and a boot splash in the Home palette
+
+- **Six Easter eggs,** all as pure data in `src/model/easterEggs.ts`: liner notes behind five quick clicks, a Starfield screensaver (three clicks on the bare desktop, or the right-click menu), the Konami code, Pinpointer whispers for a handful of old words (`xyzzy`, `iddqd`, `y2k`, `dialup` with a modem chirp, and more), editorial notes, and a torch-rack tap in KeepMaze that never touches the score.
+- **A real desktop.** Desktop shortcuts, a Recycle Bin, an edition wallpaper, a right-click menu, and a tray clock that re-renders only when the minute changes. A headless Edge check at five viewports found a 9px KeepMaze overflow at 1024 x 640, fixed by trimming the stage to 24vh.
+- **The boot splash** moved onto the Home window's parchment card with the progress bar at the bottom, keeping text contrast at 7:1 or better in every edition.
+
+## 35. A clean desktop, Display Properties, the Daily Challenge, and Study Mastery
+
+- **A clean desktop.** Built-in disc shortcuts are off by default, so the desktop shows only Burn CD-R, Dictionary, ReadMe.txt, pinned notes, and the Recycle Bin. The discs are one click away on Home.
+- **Display Properties.** A Win95 dialog with a monitor preview offers 6 wallpapers (Edition Default, Classic Teal, Midnight Slate, 1997 Crosshatch Tile, Parchment Desk, Blueprint Grid), saved under `disclore97.wallpaper`.
+- **KeepMaze Daily Challenge.** `dailyRng(day, discId, dungeonId)` in `src/model/daily.ts` seeds the question order from the date, so every run of the day asks the same questions in the same order. Runs are timed, stamped on the certificate, and the day's best is kept under `disclore97.dailyChallenge` for 14 days.
+- **Study Mastery.** `masterySummary` in `src/model/mastery.ts` counts articles read, flashcards mastered, and victories across the mounted discs, and **Continue Studying** reopens the last place (`disclore97.lastVisit`).
+
+## 36. Twelve languages, fourteen Wikipedias, and a Jewel-Case Booklet
+
+- **The shell in 12 languages.** `src/i18n/` holds one typed dictionary per locale (en, fr, de, es, it, pt, nl, pl, ja, ko, zh, ar). `tests/i18n/parity.test.ts` checks that every dictionary has exactly the English keys, no empty strings, and the same `{placeholders}`. Arabic sets `dir="rtl"` on the shell, and new CSS uses logical properties.
+- **Disc text keeps its own language.** `discTextAttrs(discLanguage, shellLocale)` marks an article, a tour stop, a card, or a room with the disc's own `lang` and `dir`, so an English disc in an Arabic shell still reads left to right. It adds nothing while both are English, so the English page is unchanged.
+- **14 Wikipedia languages.** `WIKI_LANGUAGES` is the single allowlist for the `/api/topic` `lang` parameter, `DiscManifest.language`, and the Read Aloud voice. Each Wikipedia host is fixed in code and built from parts.
+- **The compiler speaks the disc's language.** `src/model/compile/templates.ts` holds the generated wording for all 14 languages: trivia prompts and filler options, room names and descriptions, the dungeon and diagram titles, and (in a later pass) `SECTION_TEMPLATES` for the filler articles, the attribution, the timeline, and the tagline. The language is not part of the seed, and filler section IDs always come from the English titles, so a disc's structure is the same in every language. English output is unchanged character for character.
+- **Jewel-Case Booklet.** A tab in Cite / Print Preview prints a CD booklet: a front cover with the edition and language badges, and a back tray with the tracklist, Quick Facts, the Personal Best, and today's Daily Challenge result.
+
+## 37. Mastery badges, a portable progress backup, and two more agents
+
+- **Per-disc badges.** `discProgress` gives each shelf card an "X/Y read" badge and a **KeepMaze Cleared** stamp after a win.
+- **Study Progress backup.** `exportStudyProgress`, `parseStudyProgress`, and `restoreStudyProgress` in `src/library/progress.ts` move every progress key through one `.json` file. The parser accepts only an exact schema: a known kind and version, no unknown fields, safe IDs (with `__proto__`, `constructor`, and `prototype` rejected), capped lists, and a 1 MB file limit. A restore that the browser refuses part-way tries its best to put the old values back.
+- **A real-browser audit.** Headless Edge drove `vite preview` in German, Polish, Arabic, and Japanese at five widths over Home, Tour, Flashcards, and an article: 80 checks. It found a Japanese "Ready" label clipped by a fixed 150px status panel and a Did You Know? line cut off at 390px, and both were fixed.
+- **Two more agents.** `i18n-and-rtl-reviewer` and `bundle-and-perf-reviewer` joined `compliance-reviewer`, `security-ssrf-reviewer`, and `a11y-and-viewport-auditor`, for five read-only agents in all.
+
+## 38. The 1997 Disc Assistant, and an i18n chunk
+
+- **The companion.** `src/components/DiscAssistant.tsx` draws a 16 x 16 pixel sprite per edition from character grids, with every pixel a `<rect>` filled by a colour token. `assistantTip` in `src/model/assistant.ts` is pure and picks one line: a missed Pinpointer search first, then Continue Studying, then the first-burn nudge, then a general burn tip. In KeepMaze it speaks only after a wrong door, so it never sits over a question. A fast-check property test covers the rules.
+- **Measured placement.** Headless Edge found the bubble over Japanese rail buttons at 1280 x 720 and over shelf cards at 390px. The rail now ends above the bubble, and under 768px the bubble becomes a one-row bar that maximized windows stop above. The final run had no visible control under it in any case.
+- **A bundle catch.** The new strings pushed the entry chunk to 497 kB, near Vite's 500 kB warning. The 12 dictionaries moved into their own `i18n` chunk, and the entry fell to 358 kB.
+
+## 39. Installable and offline
+
+- **Manifest.** `public/manifest.webmanifest` names the app "DiscLore '97" (`DiscLore97` short), runs `standalone`, and reuses `/favicon.svg` as its only icon, so no binary icons were added. Its two colours are the CSS names `silver` and `navy`, which equal the `--color-surface` and `--color-title-bg` tokens, so no hex value appears outside `tokens.css`.
+- **Service worker.** `public/sw.js` is plain JavaScript with no imports. `routeFor` passes every `/api/` request, every non-GET request, and every other site straight to the network. Hashed `/assets/` files are cache-first, pages are network-first with the cached shell as the offline fallback, and install reads the built `index.html` to precache its assets. Every step falls back to the plain network, so the worker can never stop the app from loading.
+- **A bounded cache.** The bundle and security reviewers caught two ways the cache could grow: one entry per distinct `?disc=` or `?notes=` link, and old hashed files left behind after every deploy, because the cache name never changes. Pages are now stored under the single key `/index.html`, and each fresh page prunes the `/assets/` files it no longer loads, which works even when `sw.js` itself is unchanged. Every cache write, install included, goes through one `cacheable(response, kind)` check: a build file must not be HTML, so a host's fallback page cannot poison a stale `/assets/` address, and a page must be HTML, so a navigation to something like `/robots.txt` cannot replace the offline shell.
+- **Fail-safe registration.** `registerServiceWorker` in `src/pwa.ts` runs only when `import.meta.env.PROD` is set and `'serviceWorker' in navigator`, and it never throws. `tests/pwa.test.ts` loads the real `sw.js` in a `node:vm` sandbox with fake caches and checks the `/api/*` bypass, the precache list, the offline fallback, and the cache clean-up.
+- **Checked offline.** In headless Edge the worker took control, cached the shell and all five built assets, and after going offline Home reopened with its four discs. `/api/topic` failed with a network error instead of a cached answer.
+
+## 40. A shareable Daily Challenge
+
+- **The link.** `parseDeepLink` reads `daily=1` (or `daily=true`) only together with `view=keepmaze`, and `challengeQuery(discId)` builds `?disc=<id>&view=keepmaze&daily=1`. Opening it starts today's seeded run at once. The seeded generator is in place before the first state is built, so no unseeded run ever flashes up first.
+- **Copy Challenge Link.** The daily Victory Certificate has a `BevelButton` that copies the address. When the clipboard refuses, a read-only, left-to-right address box appears for copying by hand. The certificate still has exactly one status line. The three strings are in all 12 dictionaries.
+
+## 41. Verification today
+
+The count in section 5 is where the project stood after the first spec. At this release-readiness pass:
+
+- **Tests:** `npm test` runs 126 test files and 1,671 tests, including 46 property-test files in `tests/properties/`.
+- **Gates:** `npx tsc --noEmit`, `npm run lint`, and `npm run build` are clean.
+- **Static scans:** `tests/static.test.ts` and `tests/dynamic-static.test.ts` run on every change and decide what may appear in `src/`: hex only in `tokens.css`, square corners, no gradients or blur, `AudioContext` only in `src/audio/`, and no absolute URL other than GitHub's.
+- **Kiro:** six hooks run the static scans, the property tests, the API and adapter guard, the i18n parity tests, the production build, and the type-check and lint gate. Five read-only agents review a change: `compliance-reviewer`, `security-ssrf-reviewer`, `a11y-and-viewport-auditor`, `i18n-and-rtl-reviewer`, and `bundle-and-perf-reviewer`.
+
+Run `npm test` for the current numbers.
+
 ## Appendix A: Architecture at a glance
 
 ```mermaid
 graph TD
-    UI["UI: Win95 components<br/>DiscBrowser, ArticleViewer, HotspotViewer, KeepMazeUI"]
+    UI["UI: Win95 components<br/>DiscBrowser, ArticleViewer, HotspotViewer, KeepMazeUI, DiscAssistant"]
+    I18n["i18n<br/>12 shell dictionaries"]
     Audio["Audio module<br/>only code using AudioContext"]
-    Model["Pure model<br/>manifest, validate, solver, game, questionQueue"]
+    Model["Pure model<br/>manifest, validate, solver, game, compiler, 14-language templates"]
+    Library["Library<br/>localStorage, disc images, progress backup"]
+    SW["public/sw.js<br/>offline app shell, /api bypass"]
     UI --> Model
+    UI --> I18n
     UI --> Audio
+    UI --> Library
+    Library --> Model
+    SW -. caches .-> UI
 ```
 
 ## Appendix B: The 16 property tests
 
-Each file in `tests/properties/` checks one correctness property from the design with fast-check.
+Each file in `tests/properties/` checks one correctness property from the design with fast-check. These are the original 16 from the first spec. The folder now holds 46 files, adding compiler, media, deep-link, and Disc Assistant properties.
 
 | File | Property |
 | --- | --- |
@@ -386,3 +454,4 @@ From `git log --oneline`, oldest first:
 12. `71bc46a` Wire the app shell, mute toggle, and `loadDisc` validation, with integration tests.
 13. `749dece` Complete the final checkpoint.
 14. `06a3562`, `5e0cc63` Add the README and this build story.
+15. Later commits, in order: production polish and the mobile layout (`acd8c48`), Demo Discs (`c0dca79`), the GitHub busy line (`a8d0bf0`), outline refresh and ambience (`daffd04`), six Easter eggs (`cfcf320`), the desktop shortcuts and right-click menu (`010576a`), the boot splash palette (`55d8cb4`), the clean desktop, wallpapers, Daily Challenge, and Study Mastery (`94d858e`), the 12-language shell, 14-language burns, booklet, and Kiro hooks and agents (`fbcfddc`), localized compiler templates and the certificate (`353667b`), the localized Home (`be8b465`), section templates, mastery badges, and the progress backup (`8a35c33`), the localized boot splash (`2f2bf2f`), and the Disc Assistant with the i18n chunk (`c2d9a0a`). The offline PWA and the Challenge Link follow.

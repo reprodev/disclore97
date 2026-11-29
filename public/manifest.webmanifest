@@ -1,0 +1,23 @@
+{
+  "name": "DiscLore '97",
+  "short_name": "DiscLore97",
+  "description": "A 1997 Windows 95 CD-ROM encyclopedia for the browser: burn study discs, explore them, and play KeepMaze, even offline.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "en",
+  "dir": "ltr",
+  "background_color": "silver",
+  "theme_color": "navy",
+  "categories": ["education", "books", "games"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

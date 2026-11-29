@@ -266,4 +266,7 @@ export const de: TranslationTable = {
   burn_quipOffline: "Das Modem hat gepfiffen und aufgelegt. Klicke unten auf „Offline brennen“, um sofort eine Gliederungs-Disc zu pressen.",
   burn_quipWiki: "Die Seite hat unserem Leser die Tür vor der Nase zugeschlagen. Klicke unten auf „Als Wikipedia-Thema versuchen“ für die Lexikonfassung.",
   burn_quipRetry: "Selbst ein 4-fach-Laufwerk springt mal. Korrigiere das Feld oben und klicke dann auf Brennen, um es neu anlaufen zu lassen.",
+  km_copyChallenge: "Herausforderungslink kopieren",
+  km_challengeCopied: "Herausforderungslink kopiert! Schick ihn einem rivalisierenden Gelehrten.",
+  km_challengeManual: "Die Zwischenablage ist nicht verfügbar. Kopiere diesen Herausforderungslink von Hand:",
 };

@@ -266,4 +266,7 @@ export const it: TranslationTable = {
   burn_quipOffline: "Il modem ha fischiato e ha riattaccato. Fai clic su «Masterizza offline» qui sotto per stampare subito un disco schema.",
   burn_quipWiki: "Quella pagina ha sbattuto la porta in faccia al nostro lettore. Fai clic su «Prova come argomento Wikipedia» qui sotto per la versione enciclopedica.",
   burn_quipRetry: "Anche un’unità 4x salta ogni tanto. Correggi la casella qui sopra, poi fai clic su Masterizza per ripartire.",
+  km_copyChallenge: "Copia link della sfida",
+  km_challengeCopied: "Link della sfida copiato! Mandalo a uno studioso rivale.",
+  km_challengeManual: "Gli appunti non sono disponibili. Copia a mano questo link della sfida:",
 };

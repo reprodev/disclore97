@@ -266,4 +266,7 @@ export const en: TranslationTable = {
   burn_quipOffline: "The modem squealed and hung up on us. Click \"Burn offline\" below to press an outline disc right now.",
   burn_quipWiki: "That page slammed the door on our reader. Click \"Try as Wikipedia topic\" below for the encyclopedia version.",
   burn_quipRetry: "Even a 4x drive skips now and then. Fix the box above, then click Burn to spin it again.",
+  km_copyChallenge: "Copy Challenge Link",
+  km_challengeCopied: "Challenge link copied! Send it to a rival scholar.",
+  km_challengeManual: "The clipboard is not available. Copy this challenge link by hand:",
 };

@@ -266,4 +266,7 @@ export const zh: TranslationTable = {
   burn_quipOffline: "调制解调器尖叫一声就挂断了。单击下方的“离线刻录”，马上压一张大纲光盘。",
   burn_quipWiki: "那个页面把我们的读取器拒之门外。单击下方的“作为维基百科主题尝试”，获取百科全书版本。",
   burn_quipRetry: "就算 4 倍速光驱也会偶尔跳碟。改好上面的输入框，然后单击“刻录”再转一次。",
+  km_copyChallenge: "复制挑战链接",
+  km_challengeCopied: "挑战链接已复制！发给你的学者对手吧。",
+  km_challengeManual: "剪贴板不可用。请手动复制此挑战链接：",
 };

@@ -266,4 +266,7 @@ export const ko: TranslationTable = {
   burn_quipOffline: "모뎀이 삐익 울리더니 끊겼어요. 아래 ‘오프라인으로 굽기’를 클릭하면 지금 바로 개요 디스크를 만들 수 있어요.",
   burn_quipWiki: "그 페이지가 리더 앞에서 문을 쾅 닫았어요. 아래 ‘위키백과 주제로 시도’를 클릭하면 백과사전판을 받을 수 있어요.",
   burn_quipRetry: "4배속 드라이브도 가끔 튀어요. 위 입력란을 고친 다음 [굽기]를 클릭해 다시 돌려 보세요.",
+  km_copyChallenge: "도전 링크 복사",
+  km_challengeCopied: "도전 링크를 복사했어요! 라이벌 학자에게 보내 보세요.",
+  km_challengeManual: "클립보드를 사용할 수 없습니다. 이 도전 링크를 직접 복사하세요:",
 };

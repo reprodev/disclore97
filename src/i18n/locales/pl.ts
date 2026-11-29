@@ -266,4 +266,7 @@ export const pl: TranslationTable = {
   burn_quipOffline: "Modem zapiszczał i się rozłączył. Kliknij poniżej „Nagraj offline”, aby od razu wytłoczyć płytę z zarysem.",
   burn_quipWiki: "Ta strona zatrzasnęła drzwi przed naszym czytnikiem. Kliknij poniżej „Spróbuj jako temat z Wikipedii”, aby dostać wersję encyklopedyczną.",
   burn_quipRetry: "Nawet napęd 4x czasem przeskakuje. Popraw pole powyżej i kliknij Nagraj, aby spróbować jeszcze raz.",
+  km_copyChallenge: "Kopiuj link do wyzwania",
+  km_challengeCopied: "Link do wyzwania skopiowany! Wyślij go rywalowi.",
+  km_challengeManual: "Schowek jest niedostępny. Skopiuj ten link do wyzwania ręcznie:",
 };

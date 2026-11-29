@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { playClick } from '../audio/audio';
 import { LINER_NOTES_CLICK_GAP_MS, LINER_NOTES_CLICKS } from '../model/easterEggs';
 import type { DiscManifest } from '../model/manifest';
@@ -38,6 +38,8 @@ export interface TaskbarProps {
   startActions?: StartMenuActions;
   /** Bumped on every disc seek (open, burn, navigation). Each new value flashes the Drive D: LED briefly. */
   activityKey?: number;
+  /** Showcase Mode's controls, shown at the start of the tray. */
+  demoTray?: ReactNode;
 }
 
 /** How long the Drive D: LED flashes after a seek, in milliseconds. */
@@ -80,6 +82,7 @@ export function Taskbar({
   driveActive = false,
   startActions,
   activityKey = 0,
+  demoTray,
 }: TaskbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   // The LED flashes while the latest activity key has not yet been settled by its timer.
@@ -153,6 +156,7 @@ export function Taskbar({
         type="button"
         ref={startRef}
         className="taskbar__start"
+        data-demo="start-button"
         aria-label="Start menu"
         aria-haspopup="menu"
         aria-expanded={menuOpen}
@@ -206,6 +210,7 @@ export function Taskbar({
       </div>
 
       <div className="taskbar__tray">
+        {demoTray}
         <span
           className="taskbar__drive"
           role="img"

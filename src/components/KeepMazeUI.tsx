@@ -349,6 +349,7 @@ export function KeepMazeUI({
             ) : null}
             <BevelButton
               className="keepmaze__start"
+              data-demo="keepmaze-start"
               disabled={noTrivia}
               onClick={() => {
                 beginRun(daily);

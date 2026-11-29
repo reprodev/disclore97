@@ -29,7 +29,7 @@
   background: var(--color-parchment);
 }
 
-/* Hero masthead: an Encarta-style lockup on warm parchment, over the engraved watermarks. */
+/* Hero masthead: a 1990s CD-ROM encyclopedia style lockup on warm parchment, over the engraved watermarks. */
 .home-hero {
   display: flex;
   flex-wrap: wrap;
@@ -664,7 +664,7 @@
   white-space: nowrap;
 }
 
-/* ---- Encarta-style editorial touches ---- */
+/* ---- 1990s CD-ROM encyclopedia style editorial touches ---- */
 .home .home-group--editorial {
   border-color: var(--color-gold-dark);
 }

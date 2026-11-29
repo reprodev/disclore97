@@ -42,6 +42,10 @@ export interface ArticleViewerProps {
   language?: string;
   /** Data for the Jewel-Case Booklet tab in Cite / Print Preview. */
   booklet?: BookletData;
+  /** Opens Cite / Print Preview on its Jewel-Case Booklet tab when the viewer first shows (`?open=booklet`). */
+  initialCite?: 'booklet';
+  /** Called once that first opening has happened, so the caller can forget the request. */
+  onInitialCiteDone?: () => void;
 }
 
 export function ArticleViewer({
@@ -58,10 +62,19 @@ export function ArticleViewer({
   onAddNote,
   language,
   booklet,
+  initialCite,
+  onInitialCiteDone,
 }: ArticleViewerProps) {
   const ref = useRef<HTMLElement | null>(null);
   const shellLocale = useLocale();
-  const [citeOpen, setCiteOpen] = useState(false);
+  const [citeOpen, setCiteOpen] = useState(initialCite !== undefined);
+  const [citeMode] = useState(initialCite);
+  const citeDoneRef = useRef(onInitialCiteDone);
+  citeDoneRef.current = onInitialCiteDone;
+  useEffect(() => {
+    if (initialCite !== undefined) citeDoneRef.current?.();
+    // Mount only: the request is read once.
+  }, []);
   /** Narration progress, 1-based paragraph number out of the total. Null when not speaking. */
   const [progress, setProgress] = useState<{ current: number; total: number } | null>(null);
   const speaking = progress !== null;
@@ -157,7 +170,10 @@ export function ArticleViewer({
   useEffect(() => subscribeMuted(setMuted), []);
 
   // A dialog for the previous article must not stay open on the next one.
+  const citeSectionRef = useRef(sectionId);
   useEffect(() => {
+    if (citeSectionRef.current === sectionId) return;
+    citeSectionRef.current = sectionId;
     setCiteOpen(false);
   }, [sectionId]);
 
@@ -297,7 +313,11 @@ export function ArticleViewer({
               Show in Diagram
             </BevelButton>
           ) : null}
-          {canCite ? <BevelButton onClick={() => setCiteOpen(true)}>Cite / Print Preview</BevelButton> : null}
+          {canCite ? (
+            <BevelButton data-demo="open-cite" onClick={() => setCiteOpen(true)}>
+              Cite / Print Preview
+            </BevelButton>
+          ) : null}
           {onToggleBookmark ? (
             <BevelButton className="article-tools__toggle" aria-pressed={bookmarked} onClick={onToggleBookmark}>
               {bookmarked ? 'Bookmarked' : 'Bookmark'}
@@ -488,7 +508,7 @@ export function ArticleViewer({
         ) : null}
       </div>
       {citeOpen && discTitle !== undefined ? (
-        <CiteDialog section={section} discTitle={discTitle} booklet={booklet} language={language} onClose={() => setCiteOpen(false)} />
+        <CiteDialog section={section} discTitle={discTitle} booklet={booklet} language={language} initialMode={citeMode} onClose={() => setCiteOpen(false)} />
       ) : null}
     </article>
   );

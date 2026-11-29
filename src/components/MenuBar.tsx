@@ -7,6 +7,8 @@ export interface MenuItemDef {
   onSelect: () => void;
   /** Makes the item a checkable menu item (menuitemcheckbox) with a Win95 check mark when true. */
   checked?: boolean;
+  /** A stable `data-demo` hook for scripted recordings. */
+  demo?: string;
 }
 
 export interface MenuDef {
@@ -154,6 +156,7 @@ export function MenuBar({ menus }: MenuBarProps) {
                   key={item.label}
                   role={item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
                   aria-checked={item.checked}
+                  data-demo={item.demo}
                   className={item.checked === undefined ? 'menubar__item' : 'menubar__item menubar__item--check'}
                   tabIndex={activeItem === i ? 0 : -1}
                   ref={(el) => {

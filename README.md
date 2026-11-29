@@ -23,7 +23,7 @@
 
 > **Live demo:** [https://disclore-97.reprodev.com](https://disclore-97.reprodev.com) · **Source:** [github.com/reprodev/disclore-97](https://github.com/reprodev/disclore-97)
 
-Studying a subject on the web usually means a dozen tabs, sidebars, pop-ups, and autoplaying video, and nothing you can take with you when you close them. **DiscLore '97** turns a subject into a focused, self-contained study disc in the style of a 1997 Encarta CD-ROM. The source can be a Wikipedia topic, a GitHub repository, a web page, or your own Markdown. A disc holds one subject: short articles with Quick Facts and a chronology, an illustrated diagram, flashcards, a guided tour that can read itself aloud, and KeepMaze, a trivia dungeon that quizzes you on what you just read. Discs are compiled in the browser, checked by the same validator as the built-in ones, kept on your machine, and portable as a single `.json` disc image. The shell speaks 12 languages (Arabic right to left), Wikipedia discs can be burned in 14, and the app installs and keeps working offline.
+Studying a subject on the web usually means a dozen tabs, sidebars, pop-ups, and autoplaying video, and nothing you can take with you when you close them. **DiscLore '97** turns a subject into a focused, self-contained study disc in the style of a 1990s CD-ROM encyclopedia. The source can be a Wikipedia topic, a GitHub repository, a web page, or your own Markdown. A disc holds one subject: short articles with Quick Facts and a chronology, an illustrated diagram, flashcards, a guided tour that can read itself aloud, and KeepMaze, a trivia dungeon that quizzes you on what you just read. Discs are compiled in the browser, checked by the same validator as the built-in ones, kept on your machine, and portable as a single `.json` disc image. The shell speaks 12 languages (Arabic right to left), Wikipedia discs can be burned in 14, and the app installs and keeps working offline.
 
 ### Try It in 30 Seconds
 
@@ -45,8 +45,8 @@ Captured at 1280 x 720 from the production build (`npm run build` then `vite pre
 
 | | |
 | --- | --- |
-| ![The Encarta-style Home window: the DISCLORE 97 masthead, the Expansion Packs shelf with the Pinpointer search, Quick Jump Modes, and Utilities](docs/screenshots/home-disclore-97.png) | ![A burned Apollo 11 disc: the article with its pinned title and tool row, the MediaReel picture frame, and Quick Facts](docs/screenshots/article-and-viewer.png) |
-| **Home.** The Encarta '97-style masthead, the disc shelf with the Pinpointer, Quick Jump Modes, and Utilities. | **Article and MediaReel.** A disc burned from the Wikipedia topic "Apollo 11", with its pinned header, picture reel, and Quick Facts. |
+| ![The 1990s CD-ROM encyclopedia style Home window: the DISCLORE 97 masthead, the Expansion Packs shelf with the Pinpointer search, Quick Jump Modes, and Utilities](docs/screenshots/home-disclore-97.png) | ![A burned Apollo 11 disc: the article with its pinned title and tool row, the MediaReel picture frame, and Quick Facts](docs/screenshots/article-and-viewer.png) |
+| **Home.** The 1990s CD-ROM encyclopedia style masthead, the disc shelf with the Pinpointer, Quick Jump Modes, and Utilities. | **Article and MediaReel.** A disc burned from the Wikipedia topic "Apollo 11", with its pinned header, picture reel, and Quick Facts. |
 | ![KeepMaze: the gate room under a night sky, the mini-map, the torch rack and P medallion, and an illuminated Q question with A to D answer strips](docs/screenshots/keepmaze-disclore-97.png) | ![The Haunted Edition of the Home window: midnight indigo chrome, an amber crescent moon over a haunted keep, and bat and lantern watermarks](docs/screenshots/haunted-edition.png) |
 | **KeepMaze.** The gate room under a starry sky, the mini-map, the torch rack and "P" medallion, and an open "Q" question. | **Haunted Edition.** The same Home window in the Kiroween edition. |
 
@@ -62,7 +62,7 @@ The article screenshot shows text from the English Wikipedia article [Apollo 11]
 - **Articles.** Quick Facts, a Chronology strip, See Also, inline cross-links between articles, **Find in Article** (`Ctrl+F`), Bookmarks, and a check mark on every article you have read.
 - **Interactive diagrams.** Numbered hotspots with hover previews and a Callout Key. Burned discs get an illustrated scene that matches the source: an atlas plate for a topic, a 1997 browser for a web page, a CRT workstation for GitHub, and an open folio for Markdown.
 - **Explore History.** A **Timeline** view gathers every dated event on the disc into century columns.
-- **Encarta Dictionary** (`Ctrl+D`). Finds a word across every mounted disc, and **Look Up** adds a short definition when you are online.
+- **Dictionary** (`Ctrl+D`). Finds a word across every mounted disc, and **Look Up** adds a short definition when you are online.
 - **Pictures.** A MediaReel frame in each article, a pop-out Picture Viewer with a slideshow, and a Gallery contact sheet.
 - **Read Aloud.** Web Speech narration, one highlighted paragraph at a time, at 1x or 1.2x. A disc burned in another language is read with a voice for that language.
 - **Take a Tour.** One stop per article, and **Play Show** narrates each stop and moves on by itself.
@@ -75,7 +75,7 @@ The article screenshot shows text from the English Wikipedia article [Apollo 11]
 
 ### KeepMaze
 
-- **A MindMaze-style trivia dungeon.** A panoramic room stage over a console with the mini-map, torch rack, Score Medallion, and an illuminated **Q** card with A to D answers.
+- **A 1990s trivia-castle style dungeon.** A panoramic room stage over a console with the mini-map, torch rack, Score Medallion, and an illuminated **Q** card with A to D answers.
 - **Five room scenes.** Gate, passage, library, tower, and hall, each with its own walls, floor, and furniture. At 1280 x 720 a full question fits with no scrolling.
 - **Scoring.** Streak bonuses, three torches, a Scholar Rank on the Victory Certificate, and a Personal Best per disc. A wrong answer never locks you out.
 - **Always solvable.** Every dungeon is checked by breadth-first search, so the throne room can always be reached and no room is cut off.
@@ -84,9 +84,9 @@ The article screenshot shows text from the English Wikipedia article [Apollo 11]
 
 ### The desktop
 
-- **Encarta-style Home.** A parchment masthead with engraved watermarks, the disc shelf, Quick Jump Modes, and Utilities.
+- **1990s CD-ROM encyclopedia style Home.** A parchment masthead with engraved watermarks, the disc shelf, Quick Jump Modes, and Utilities.
 - **A clean desktop and Display Properties.** The desktop holds only Burn CD-R, Dictionary, ReadMe.txt, pinned notes, and a Recycle Bin, with a right-click menu and a tray clock. **Display Properties / Change Wallpaper...** offers 6 wallpapers: Edition Default, Classic Teal, Midnight Slate, 1997 Crosshatch Tile, Parchment Desk, and Blueprint Grid.
-- **12-language Encarta shell.** **Start > Language...** switches every menu, dialog, and label between English, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Japanese, Korean, Chinese, and Arabic, which runs right to left. A disc keeps its own language and direction inside any shell.
+- **12-language shell.** **Start > Language...** switches every menu, dialog, and label between English, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Japanese, Korean, Chinese, and Arabic, which runs right to left. A disc keeps its own language and direction inside any shell.
 - **14-language Wikipedia burns.** The Burn dialog's **Wikipedia Language** list adds Swedish and Turkish to the 12. The compiler writes the generated wording (filler articles, trivia, room names, the diagram title) in the disc's language, while the disc's structure stays the same in every language.
 - **The 1997 Disc Assistant.** A small pixel companion in the corner (a CD-ROM buddy, a glowing ghost, or a festive elf, by edition) gives one playful line and one button for the next step: burn a first disc, continue studying, burn a search that found nothing, or open the article a wrong KeepMaze door cited. Close it with its × and bring it back with **Help > Disc Assistant**.
 - **Installable and offline.** A Web App Manifest and a small service worker make the site installable. After one visit the app shell is cached, so built-in discs and discs burned into `localStorage` can be studied with no connection. `/api/*` is never cached.
@@ -263,6 +263,18 @@ Three optional Cloudflare Pages Functions do the work the browser cannot. The ap
 
 - **GitHub rate limit.** GitHub sources are read straight from your browser through the public GitHub REST API, with no token and no server in between. GitHub allows 60 unauthenticated requests per hour per IP address, and a repository burn uses 3 (repository info, languages, and README), so you can burn about 20 repositories an hour. The limit belongs to your address and is not shared by everyone using the site, though people behind one shared address (an office, a school, or a VPN) share it. When it runs out, the burn reports "All lines to the GitHub archive are busy", quotes the wait in minutes when GitHub sends a reset time, and offers **Burn offline**. An outline burned that way can be refreshed into the full disc later.
 - **Disc library.** Burned discs are stored in `localStorage` in your browser, up to 10 discs. They never leave your device.
+
+## Showcase Mode for demo recordings
+
+Scripted recordings (for example Playwright) can open the app in a known state. None of this changes a normal visit.
+
+- **`?demo=1`** skips the boot splash and opens the Castles disc. Its storage is seeded with 2 burned CD-Rs, read articles on three discs (one fully read), bookmarks, mastered flashcards, KeepMaze victories and Personal Bests, three days of Daily Challenge results, and a last visit for Continue Studying. The seed lives in the tab's `sessionStorage`, never in `localStorage`, so a demo cannot overwrite real progress. It is written once per tab session. The taskbar gains a DEMO strip with a one-click edition switch and **Reset Demo**, which writes the seed again.
+- **`?open=display|language|booklet|keepmaze|assistant|dictionary`** opens Display Properties, the Language dialog, an article's Jewel-Case Booklet, a disc's KeepMaze, Home with the Disc Assistant showing, or the Dictionary. `?open=archivist` is an alias for the Dictionary.
+- **`?theme=classic97|haunted|christmas`** starts in an edition for that visit without saving it.
+- **Alt+T** switches to the next edition anywhere outside a text field.
+- **`data-demo` hooks** on the controls a script needs: `boot-skip`, `start-button`, `open-burn`, `burn-button`, `desktop-burn`, `open-display`, `open-language`, `language-<code>`, `open-edition`, `theme-classic97`, `theme-haunted`, `theme-christmas`, `theme-cycle`, `open-keepmaze`, `keepmaze-start`, `open-cite`, `booklet-tab`, `assistant`, `assistant-toggle`, `assistant-action`, `assistant-close`, `wallpaper-<id>`, `demo-next-edition`, and `demo-reset`.
+
+The parameters compose, for example `?demo=1&open=keepmaze&theme=haunted`. `docs/disclore-97-thumbnail.svg` and `docs/disclore-97-outro.svg` are 1280 x 720 cards for a video thumbnail and end screen.
 
 ## Getting started
 

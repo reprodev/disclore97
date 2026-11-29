@@ -38,6 +38,9 @@ import {
 } from './library/progress';
 import { loadWallpaper, saveWallpaper } from './library/wallpaper';
 import { loadAssistant, saveAssistant } from './library/assistant';
+import { DEMO_DISC_ID, DEMO_SECTION_ID, getSessionStorage, memoryStorage, seedDemo } from './library/demoSeed';
+import { parseShowcase, showcaseTarget, skipsSplash } from './model/showcase';
+import { DemoTray } from './components/DemoTray';
 import { assistantTip } from './model/assistant';
 import { DiscAssistant } from './components/DiscAssistant';
 import { continueTarget, discProgress, masterySummary } from './model/mastery';
@@ -138,8 +141,10 @@ const BUILT_IN_IDS: ReadonlySet<string> = new Set(prebakedDiscs.map((d) => d.dis
 export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: AppProps) {
   /** A shared link, read once on load. A link to a disc or a topic skips the boot splash. */
   const [link] = useState(() => parseDeepLink(search ?? (typeof window !== 'undefined' ? window.location.search : '')));
+  /** Showcase links for demo recordings: ?demo=1, ?open=..., ?theme=... (see model/showcase.ts). */
+  const [showcase] = useState(() => parseShowcase(search ?? (typeof window !== 'undefined' ? window.location.search : '')));
   const [stage, setStage] = useState<'splash' | 'home'>(
-    (hasDeepLink(link) || (skipSplash ?? sources !== undefined)) ? 'home' : 'splash',
+    (hasDeepLink(link) || skipsSplash(showcase) || (skipSplash ?? sources !== undefined)) ? 'home' : 'splash',
   );
   const [lastDiscId, setLastDiscId] = useState<string | null>(null);
   const [shell, setShell] = useState<Shell>(initialShell);
@@ -163,28 +168,38 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
     setReadMeMinimized(false);
   };
 
-  const [library] = useState(() =>
-    createDiscLibrary(storage ?? (sources === undefined ? getBrowserStorage() : undefined)),
-  );
+  /**
+   * Where everything is saved: the storage a test or embedder supplies, else the browser's localStorage.
+   * Showcase Mode uses the tab's sessionStorage (or memory) instead, so a demo never touches real progress.
+   */
+  const [appStorage] = useState(() => {
+    if (storage) return storage;
+    if (sources !== undefined) return undefined;
+    return showcase.demo ? (getSessionStorage() ?? memoryStorage()) : getBrowserStorage();
+  });
+  // Showcase Mode seeds its storage once per session, before anything below reads it.
+  useState(() => (showcase.demo ? seedDemo(appStorage, { today: new Date() }) : false));
+  const [library] = useState(() => createDiscLibrary(appStorage));
   const [burned, setBurned] = useState<DiscManifest[]>(() => library.load());
   // Bookmarks share the library's storage: the browser's localStorage unless a test or embedder supplies one.
-  const [bookmarkStorage] = useState(() => storage ?? (sources === undefined ? getBrowserStorage() : undefined));
+  const [bookmarkStorage] = useState(() => appStorage);
   /** The desktop wallpaper, saved under disclore97.wallpaper. Edition Default follows the edition. */
   const [wallpaper, setWallpaperState] = useState<WallpaperId>(() => loadWallpaper(bookmarkStorage));
   const setWallpaper = (id: WallpaperId) => {
     setWallpaperState(id);
     saveWallpaper(bookmarkStorage, id);
   };
-  const [displayOpen, setDisplayOpen] = useState(false);
+  const [displayOpen, setDisplayOpen] = useState(showcase.open === 'display');
   /** The shell language, saved under disclore97.locale. English is the default. */
   const [locale, setLocaleState] = useState<Locale>(() => loadLocale(bookmarkStorage));
   const setLocale = (next: Locale) => {
     setLocaleState(next);
     saveLocale(bookmarkStorage, next);
   };
-  const [languageOpen, setLanguageOpen] = useState(false);
+  const [languageOpen, setLanguageOpen] = useState(showcase.open === 'language');
   /** The Disc Assistant, saved under disclore97.assistant. It is on until the reader closes it. */
-  const [assistantOn, setAssistantOnState] = useState(() => loadAssistant(bookmarkStorage));
+  // ?open=assistant shows it for this visit, whatever was saved.
+  const [assistantOn, setAssistantOnState] = useState(() => showcase.open === 'assistant' || loadAssistant(bookmarkStorage));
   const setAssistantOn = (on: boolean) => {
     setAssistantOnState(on);
     saveAssistant(bookmarkStorage, on);
@@ -221,7 +236,8 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
   const [visited, setVisited] = useState<readonly string[]>([]);
   const visitedRef = useRef<readonly string[]>([]);
   /** The Dictionary dialog: null when closed, otherwise the word it opened with ('' for none). */
-  const [dictionary, setDictionary] = useState<{ word: string } | null>(null);
+  // ?open=dictionary (or its alias archivist) opens it, empty, on load.
+  const [dictionary, setDictionary] = useState<{ word: string } | null>(() => (showcase.open === 'dictionary' ? { word: '' } : null));
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   /** The Research Notebook dialog: null when closed, otherwise the disc whose notes it shows. */
   const [notebookDiscId, setNotebookDiscId] = useState<string | null>(null);
@@ -396,7 +412,8 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
   }, [marksDiscId]);
 
   // The Haunted Edition theme is a class on the document element, saved under disclore97.theme.
-  const [theme, setTheme] = useState<Theme>(() => loadTheme(bookmarkStorage));
+  // ?theme=... picks the edition for this visit only: nothing is saved until the edition is changed.
+  const [theme, setTheme] = useState<Theme>(() => showcase.theme ?? loadTheme(bookmarkStorage));
   useEffect(() => {
     applyTheme(document.documentElement, theme);
     setAudioEdition(theme);
@@ -411,6 +428,21 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
     saveTheme(bookmarkStorage, next);
   };
   const cycleTheme = () => setEdition(nextTheme(theme));
+  // Alt+T switches to the next edition anywhere (Classic '97, Haunted, Christmas), except while typing.
+  const cycleRef = useRef(cycleTheme);
+  cycleRef.current = cycleTheme;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.code !== 'KeyT' && e.key.toLowerCase() !== 't') return;
+      const el = document.activeElement as HTMLElement | null;
+      if (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable)) return;
+      e.preventDefault();
+      cycleRef.current();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
   /** The disc the Notebook belongs to: the open disc, else the last one opened, else the first. */
   const notebookTarget = disc ?? discs.find((d) => d.disc_id === lastDiscId) ?? discs[0];
@@ -679,10 +711,13 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
   /** A `?daily=1` KeepMaze link: the first KeepMaze opened from it starts today's Daily Challenge. */
   const [dailyLaunch, setDailyLaunch] = useState(() => link.daily === true);
 
+  /** `?open=booklet`: the first article opened from the link shows its Jewel-Case Booklet at once. */
+  const [bookletLaunch, setBookletLaunch] = useState(false);
+
   // A shared link is applied once, after the discs are known: a topic starts its burn, a disc opens on its view.
   const linkApplied = useRef(false);
   useEffect(() => {
-    if (linkApplied.current || !hasDeepLink(link)) return;
+    if (linkApplied.current || (!hasDeepLink(link) && !skipsSplash(showcase))) return;
     linkApplied.current = true;
     if (link.notes !== undefined) {
       const shared = decodeNotes(link.notes);
@@ -695,7 +730,8 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
       setBurnOpen(true);
       return;
     }
-    const target = resolveDeepLink(link, discs);
+    const target = showcaseTarget(link, showcase, discs, DEMO_DISC_ID, DEMO_SECTION_ID);
+    if (target?.booklet) setBookletLaunch(true);
     // A daily request only counts when the link really lands on a KeepMaze.
     if (target?.view?.kind !== 'keepmaze') setDailyLaunch(false);
     if (!target) return;
@@ -735,6 +771,7 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
           sectionId={v.section_id}
           onSelectSection={goSection}
           discTitle={disc.title}
+          {...(bookletLaunch ? { initialCite: 'booklet' as const, onInitialCiteDone: () => setBookletLaunch(false) } : {})}
           diagrams={disc.diagrams}
           onShowInDiagram={showInDiagram}
           bookmarked={marks.includes(v.section_id)}
@@ -829,6 +866,28 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
     }
   };
 
+  /** Reset Demo: write the seed again, read everything back from storage, and reopen the demo disc. */
+  const resetDemo = () => {
+    seedDemo(bookmarkStorage, { today: new Date(), force: true });
+    setBurned(library.load());
+    setWallpaperState(loadWallpaper(bookmarkStorage));
+    setLocaleState(loadLocale(bookmarkStorage));
+    setAssistantOnState(loadAssistant(bookmarkStorage));
+    setTheme(loadTheme(bookmarkStorage));
+    setPinnedNotes(loadPinnedNotes(bookmarkStorage));
+    setDemoDiscs(loadDemoDiscs(bookmarkStorage));
+    setDeck(null);
+    setTourStop(0);
+    setDailyLaunch(false);
+    setBookletLaunch(false);
+    setProgressRev((n) => n + 1);
+    const target = resolveDeepLink({ disc: DEMO_DISC_ID, section: DEMO_SECTION_ID }, discs);
+    if (target) {
+      setLastDiscId(target.discId);
+      setShell({ nav: { discId: target.discId, view: target.view }, history: pushView(initialHistory, target.view) });
+    }
+  };
+
   if (stage === 'splash') {
     return (
       <LocaleContext.Provider value={locale}>
@@ -873,7 +932,7 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
               },
               { label: 'Mount Disc Image (.json)...', onSelect: openImagePicker },
               { label: 'Starfield Screensaver', onSelect: () => setStarfieldOn(true), separator: true },
-              { label: 'Display Properties / Change Wallpaper...', onSelect: () => setDisplayOpen(true), separator: true },
+              { label: 'Display Properties / Change Wallpaper...', onSelect: () => setDisplayOpen(true), separator: true, demo: 'context-display' },
               { label: 'About / ReadMe.txt', onSelect: openReadMe },
             ]}
           />
@@ -1070,6 +1129,7 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
         onToggleReadMe={() => setReadMeMinimized((m) => !m)}
         driveActive={disc !== undefined}
         activityKey={seekPulse}
+        {...(showcase.demo ? { demoTray: <DemoTray edition={theme} onNextEdition={cycleTheme} onReset={resetDemo} /> } : {})}
         startActions={{
           onBurnNew: () => {
             setBurnSample(null);

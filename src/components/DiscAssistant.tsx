@@ -149,12 +149,12 @@ export function DiscAssistant({ edition, tip, query = '', onAction, onDismiss, p
   const tr = useT();
   const { text, action } = TIPS[tip];
   return (
-    <aside className="disc-assistant" aria-label={tr('asst_title')} data-edition={edition} data-tip={tip} data-placement={placement}>
+    <aside className="disc-assistant" aria-label={tr('asst_title')} data-edition={edition} data-tip={tip} data-placement={placement} data-demo="assistant">
       <div className="disc-assistant__sprite">
         <AssistantSprite edition={edition} />
       </div>
       <div className="disc-assistant__bubble">
-        <BevelButton className="disc-assistant__close" aria-label={tr('asst_close')} title={tr('asst_close')} onClick={onDismiss}>
+        <BevelButton className="disc-assistant__close" data-demo="assistant-close" aria-label={tr('asst_close')} title={tr('asst_close')} onClick={onDismiss}>
           <span aria-hidden="true">{'\u00d7'}</span>
         </BevelButton>
         <p className="disc-assistant__text" aria-live="polite">
@@ -162,6 +162,7 @@ export function DiscAssistant({ edition, tip, query = '', onAction, onDismiss, p
         </p>
         <BevelButton
           className="disc-assistant__action"
+          data-demo="assistant-action"
           onClick={onAction}
         >
           {tr(action, { query: quoteQuery(query) })}

@@ -270,4 +270,8 @@ export const pt: TranslationTable = {
   km_challengeCopied: "Link do desafio copiado! Envie para um estudioso rival.",
   km_challengeManual: "A área de transferência não está disponível. Copie este link do desafio manualmente:",
   burn_starters: "Experimente um tema inicial:",
+  demo_tray: "Controles da demonstração",
+  demo_label: "DEMO",
+  demo_nextTitle: "Mudar para {name} (Alt+T)",
+  demo_reset: "Redefinir demo",
 };

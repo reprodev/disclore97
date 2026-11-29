@@ -150,6 +150,7 @@ export function DesktopIcons({
           key={s.id}
           type="button"
           className="desktop-icon"
+          data-demo={`desktop-${s.id}`}
           data-selected={selected === s.id ? 'true' : 'false'}
           title="Double-click or press Enter to open"
           onClick={() => setSelected(s.id)}

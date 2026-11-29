@@ -292,6 +292,11 @@ export const MESSAGE_KEYS = [
   'km_challengeManual',
   // Burn dialog starter topics
   'burn_starters',
+  // Showcase Mode (?demo=1) taskbar controls
+  'demo_tray',
+  'demo_label',
+  'demo_nextTitle',
+  'demo_reset',
 ] as const;
 
 export type MessageKey = (typeof MESSAGE_KEYS)[number];

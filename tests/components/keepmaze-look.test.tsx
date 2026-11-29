@@ -13,8 +13,8 @@ import type { StorageLike } from '../../src/library/discLibrary';
 import type { DiscManifest, Dungeon } from '../../src/model/manifest';
 
 const disc: DiscManifest = {
-  disc_id: 'mindmaze',
-  title: 'MindMaze Disc',
+  disc_id: 'trivia-castle',
+  title: 'Trivia Castle Disc',
   tagline: 'A tagline',
   sections: [
     { section_id: 'moat', title: 'The Moat', paragraphs: ['Water circles the keep. It was deep.'] },
@@ -278,7 +278,7 @@ describe('torch rack and score medallion', () => {
 
   it('shows the Personal Best once, on the medallion', async () => {
     const storage = memoryStorage();
-    saveBest(storage, 'mindmaze', { bestScore: 210, bestRank: 'Royal Archivist' });
+    saveBest(storage, 'trivia-castle', { bestScore: 210, bestRank: 'Royal Archivist' });
     const { container } = await setup(storage);
     expect(trophy(container).querySelector('.medallion__best')!.textContent).toBe('Personal Best: 210 pts (Royal Archivist)');
     expect(screen.getAllByText(/Personal Best:/)).toHaveLength(1);
@@ -414,7 +414,7 @@ describe('hero stage and console layout', () => {
 
   it('never shows Score, Streak, Torches, Rooms explored, or Personal Best twice', async () => {
     const storage = memoryStorage();
-    saveBest(storage, 'mindmaze', { bestScore: 210, bestRank: 'Royal Archivist' });
+    saveBest(storage, 'trivia-castle', { bestScore: 210, bestRank: 'Royal Archivist' });
     const { user, container } = await setup(storage);
     const check = () => {
       const labels = Array.from(container.querySelectorAll('dt')).map((d) => d.textContent);

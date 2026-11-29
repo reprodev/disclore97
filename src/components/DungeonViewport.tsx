@@ -691,7 +691,7 @@ const SCENES: Record<RoomVariant, { Back: () => ReactElement; Front?: () => Reac
 };
 
 /**
- * Inline SVG dungeon room in the manner of a 1997 MindMaze screen, as a wide panorama (440 x 200).
+ * Inline SVG dungeon room in the manner of a 1990s trivia-castle screen, as a wide panorama (440 x 200).
  * Each room is drawn as one of five scenes around the same central door, which is locked (padlock),
  * open, or the open gold way on victory. Two wall torches flicker in every scene. Decorative; no text.
  */

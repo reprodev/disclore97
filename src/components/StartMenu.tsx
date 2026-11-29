@@ -142,11 +142,12 @@ export function StartMenu({
     }
   };
 
-  const item = (label: string, icon: IconName, fn: (() => void) | undefined, hint?: string) => (
+  const item = (label: string, icon: IconName, fn: (() => void) | undefined, hint?: string, demo?: string) => (
     <button
       type="button"
       role="menuitem"
       className="startmenu__item"
+      data-demo={demo}
       disabled={fn === undefined}
       onClick={run(fn)}
       title={hint}
@@ -203,15 +204,15 @@ export function StartMenu({
           </div>
         ) : null}
         <div className="startmenu__sep" role="separator" />
-        {item(tr('start_burn'), 'cd', onBurnNew)}
+        {item(tr('start_burn'), 'cd', onBurnNew, undefined, 'open-burn')}
         {item(tr('start_mount'), 'cd', onMountImage)}
         {item(tr('start_exportProgress'), 'notepad', onExportProgress)}
         {item(tr('start_importProgress'), 'notepad', onImportProgress)}
         {item(tr('start_dictionary'), 'book', onOpenDictionary)}
         {item(tr('start_tour'), 'castle', onTour)}
         {item(tr('start_flashcards'), 'key', onFlashcards)}
-        {item(tr('start_display'), 'computer', onDisplayProperties)}
-        {item(tr('start_language'), 'book', onLanguage)}
+        {item(tr('start_display'), 'computer', onDisplayProperties, undefined, 'open-display')}
+        {item(tr('start_language'), 'book', onLanguage, undefined, 'open-language')}
         <button
           type="button"
           role="menuitem"
@@ -219,6 +220,7 @@ export function StartMenu({
           aria-haspopup="menu"
           aria-expanded={sub === 'edition'}
           data-submenu="edition"
+          data-demo="open-edition"
           disabled={onSetTheme === undefined}
           onClick={toggleSub('edition')}
         >
@@ -236,6 +238,7 @@ export function StartMenu({
                 type="button"
                 role="menuitemradio"
                 aria-checked={t === theme}
+                data-demo={`theme-${t === 'classic' ? 'classic97' : t}`}
                 className="startmenu__item"
                 onClick={run(() => onSetTheme(t))}
               >

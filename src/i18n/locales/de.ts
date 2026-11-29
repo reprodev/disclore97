@@ -270,4 +270,8 @@ export const de: TranslationTable = {
   km_challengeCopied: "Herausforderungslink kopiert! Schick ihn einem rivalisierenden Gelehrten.",
   km_challengeManual: "Die Zwischenablage ist nicht verfügbar. Kopiere diesen Herausforderungslink von Hand:",
   burn_starters: "Probier ein Starterthema:",
+  demo_tray: "Demo-Steuerung",
+  demo_label: "DEMO",
+  demo_nextTitle: "Zu {name} wechseln (Alt+T)",
+  demo_reset: "Demo zurücksetzen",
 };

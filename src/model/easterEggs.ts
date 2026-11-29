@@ -132,13 +132,15 @@ const NOTES: Readonly<Record<string, EditorialNote>> = {
     headword: 'KeepMaze',
     note: 'n. A trivia dungeon in which every locked door is a question about what you just read. Torches sold separately.',
   },
+  // The hidden trigger word stays, but nothing shown names the product.
   encarta: {
-    headword: 'Encarta',
-    note: 'n. A CD-ROM encyclopedia of the 1990s whose look inspired this disc. DiscLore \u201997 is an unaffiliated tribute.',
+    headword: 'CD-ROM encyclopedia',
+    note: 'n. The disc encyclopedias of the 1990s whose look inspired this one. DiscLore \u201997 is an unaffiliated tribute.',
   },
+  // The hidden trigger word stays, but nothing shown names the product.
   clippy: {
-    headword: 'Clippy',
-    note: 'n. An animated paperclip assistant of 1997, famous for offering help with letters you were not writing.',
+    headword: 'Paperclip Helper',
+    note: 'n. The animated desk assistants of 1997 office software, famous for offering help with letters you were not writing. DiscLore \u201997 tips its hat in an unaffiliated tribute.',
   },
   y2k: {
     headword: 'Y2K',

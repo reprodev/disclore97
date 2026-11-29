@@ -429,7 +429,7 @@ const markdownScene: Scene = {
   },
 };
 
-// ---- topic: an Encarta atlas plate, a ringed celestial globe in a double cartouche ----
+// ---- topic: a 1990s CD-ROM encyclopedia atlas plate, a ringed celestial globe in a double cartouche ----
 
 /** Centre of the topic scene's globe, and of its compass rose hub. */
 const HUB = { x: 50, y: 52 } as const;

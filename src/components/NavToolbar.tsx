@@ -35,14 +35,17 @@ function Tool({
   label,
   disabled,
   onClick,
+  demo,
 }: {
   icon: IconName;
   label: string;
   disabled?: boolean;
   onClick?: () => void;
+  /** A stable `data-demo` hook for scripted recordings. */
+  demo?: string;
 }) {
   return (
-    <BevelButton className="nav-tool" disabled={disabled} onClick={() => onClick?.()}>
+    <BevelButton className="nav-tool" data-demo={demo} disabled={disabled} onClick={() => onClick?.()}>
       <PixelIcon name={icon} />
       <span>{label}</span>
     </BevelButton>
@@ -77,7 +80,7 @@ export function NavToolbar({
       <span className="nav-toolbar__sep" aria-hidden="true" />
       <Tool icon="diagram" label={tr('menu_diagram')} disabled={!onDiagram} onClick={onDiagram} />
       <Tool icon="notepad" label={tr('menu_timeline')} disabled={!onTimeline} onClick={onTimeline} />
-      <Tool icon="torch" label={tr('menu_keepmaze')} disabled={!onKeepMaze} onClick={onKeepMaze} />
+      <Tool icon="torch" label={tr('menu_keepmaze')} demo="open-keepmaze" disabled={!onKeepMaze} onClick={onKeepMaze} />
       <span className="nav-toolbar__sep" aria-hidden="true" />
       <Tool icon="castle" label={tr('menu_tour')} disabled={!onTour} onClick={onTour} />
       <Tool icon="key" label={tr('menu_flashcards')} disabled={!onFlashcards} onClick={onFlashcards} />

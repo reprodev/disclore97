@@ -71,7 +71,7 @@ describe('Pinpointer whispers', () => {
 });
 
 describe('Dictionary editorial notes', () => {
-  it.each(['disclore', 'keepmaze', 'encarta', 'clippy', 'y2k', 'kiroween', '1997'])('has a note for %s', (w) => {
+  it.each(['disclore', 'keepmaze', 'y2k', 'kiroween', '1997'])('has a note for %s', (w) => {
     const note = editorialNote(w);
     expect(note).not.toBeNull();
     expect(note!.headword.toLowerCase()).toBe(w);
@@ -83,8 +83,19 @@ describe('Dictionary editorial notes', () => {
     for (const w of ['castle', '', 'toString', 'constructor', '__proto__', '1998']) expect(editorialNote(w)).toBeNull();
   });
 
-  it('says plainly that the tribute is unaffiliated', () => {
-    expect(editorialNote('encarta')!.note).toMatch(/unaffiliated/);
+  it('answers the hidden word encarta with a generic headword, and says plainly that the tribute is unaffiliated', () => {
+    const note = editorialNote('encarta')!;
+    expect(note.headword).toBe('CD-ROM encyclopedia');
+    expect(note.note).toMatch(/unaffiliated/);
+    expect(`${note.headword} ${note.note}`).not.toMatch(/encarta/i);
+    expect(editorialNote(' ENCARTA ')).toEqual(note);
+  });
+  it('answers the hidden word clippy with a generic headword and tribute wording', () => {
+    const note = editorialNote('clippy')!;
+    expect(note.headword).toBe('Paperclip Helper');
+    expect(note.note).toMatch(/unaffiliated tribute/);
+    expect(`${note.headword} ${note.note}`).not.toMatch(/clippy/i);
+    expect(editorialNote(' CLIPPY ')).toEqual(note);
   });
 });
 

@@ -296,7 +296,7 @@ export function DiscBrowser({
                   ...(goGallery ? [{ label: tr('menu_gallery'), onSelect: () => goGallery() }] : []),
                   ...(goDictionary ? [{ label: tr('start_dictionary'), onSelect: () => goDictionary() }] : []),
                   ...(goNotebook ? [{ label: tr('menu_notebook'), onSelect: () => goNotebook() }] : []),
-                  ...(onCycleTheme ? [{ label: tr('menu_edition', { name: editionOf(theme).name }), onSelect: onCycleTheme }] : []),
+                  ...(onCycleTheme ? [{ label: tr('menu_edition', { name: editionOf(theme).name }), demo: 'theme-cycle', onSelect: onCycleTheme }] : []),
                   ...(onCopyShareLink ? [{ label: tr('menu_copyLink'), onSelect: onCopyShareLink }] : []),
                   ...(onToggleDemoDiscs
                     ? [{ label: tr('start_demo'), checked: demoDiscs, onSelect: () => onToggleDemoDiscs(!demoDiscs) }]
@@ -310,7 +310,7 @@ export function DiscBrowser({
                       items: [
                         { label: tr('menu_shortcuts'), onSelect: onOpenShortcuts },
                         ...(onToggleAssistant
-                          ? [{ label: tr('asst_title'), checked: assistantOn, onSelect: () => onToggleAssistant(!assistantOn) }]
+                          ? [{ label: tr('asst_title'), checked: assistantOn, demo: 'assistant-toggle', onSelect: () => onToggleAssistant(!assistantOn) }]
                           : []),
                       ],
                     },

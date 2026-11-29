@@ -38,6 +38,10 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
     ],
   },
   {
+    title: 'Anywhere',
+    rows: [{ keys: 'Alt+T', action: "Switch to the next edition (Classic '97, Haunted, Christmas)" }],
+  },
+  {
     title: 'Dialogs and menus',
     rows: [
       { keys: 'Tab / Shift+Tab', action: 'Move between controls inside a dialog' },

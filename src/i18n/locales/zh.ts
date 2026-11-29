@@ -270,4 +270,8 @@ export const zh: TranslationTable = {
   km_challengeCopied: "挑战链接已复制！发给你的学者对手吧。",
   km_challengeManual: "剪贴板不可用。请手动复制此挑战链接：",
   burn_starters: "试试入门主题：",
+  demo_tray: "演示控制",
+  demo_label: "演示",
+  demo_nextTitle: "切换到 {name} (Alt+T)",
+  demo_reset: "重置演示",
 };

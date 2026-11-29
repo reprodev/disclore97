@@ -261,7 +261,7 @@ describe('diagram pin preview', () => {
   });
 });
 
-// ---- KeepMaze MindMaze -----------------------------------------------------------------------
+// ---- KeepMaze 1990s trivia-castle style ----------------------------------------------------------
 
 describe('KeepMaze Knowledge Score, Streak, and Torches', () => {
   const dungeon = disc.dungeons[0] as Dungeon;

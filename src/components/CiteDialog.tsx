@@ -38,6 +38,8 @@ export interface CiteDialogProps {
   booklet?: BookletData;
   /** The disc's Wikipedia language: the citation and preview are marked with it. */
   language?: string;
+  /** The tab to start on. The booklet tab needs `booklet`. */
+  initialMode?: 'citation' | 'booklet';
 }
 
 /** Quick Facts for the booklet's highlight panel: the first few across the disc, in article order. */
@@ -128,14 +130,14 @@ type CopyState = 'idle' | 'copied' | 'manual';
  * Modal "Cite / Print Preview" dialog: shows the citation and a page-style
  * preview of the article, with a Copy Citation button.
  */
-export function CiteDialog({ section, discTitle, onClose, booklet, language }: CiteDialogProps) {
+export function CiteDialog({ section, discTitle, onClose, booklet, language, initialMode }: CiteDialogProps) {
   /** The citation and print preview are disc text, so they carry the disc's language and direction. */
   const pageLang = discTextAttrs(language ?? booklet?.disc.language, useLocale());
   const layerRef = useRef<HTMLDivElement | null>(null);
   const textRef = useRef<HTMLTextAreaElement | null>(null);
   const [copy, setCopy] = useState<CopyState>('idle');
   /** Which sheet is on show, and so which one prints. */
-  const [mode, setMode] = useState<'citation' | 'booklet'>('citation');
+  const [mode, setMode] = useState<'citation' | 'booklet'>(initialMode === 'booklet' ? 'booklet' : 'citation');
   const showBooklet = booklet !== undefined && mode === 'booklet';
   const tr = useT();
   const uid = useId();
@@ -213,6 +215,7 @@ export function CiteDialog({ section, discTitle, onClose, booklet, language }: C
                 type="button"
                 role="tab"
                 id={tabId('booklet')}
+                data-demo="booklet-tab"
                 className="cite-dialog__tab"
                 aria-selected={showBooklet}
                 aria-controls={panelId('booklet')}

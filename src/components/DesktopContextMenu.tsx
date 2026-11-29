@@ -7,6 +7,8 @@ export interface DesktopMenuItem {
   onSelect: () => void;
   /** Draws a separator line above the item. */
   separator?: boolean;
+  /** A stable `data-demo` hook for scripted recordings. */
+  demo?: string;
 }
 
 export interface DesktopContextMenuProps {
@@ -89,6 +91,7 @@ export function DesktopContextMenu({ x, y, items, onClose }: DesktopContextMenuP
             type="button"
             role="menuitem"
             className="desktop-menu__item"
+            data-demo={item.demo}
             onClick={() => {
               playClick();
               onClose();

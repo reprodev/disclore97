@@ -60,6 +60,7 @@ export function DisplayPropertiesDialog({ edition, wallpaper, onChange, onClose,
                     type="radio"
                     name={name}
                     value={w.id}
+                    data-demo={`wallpaper-${w.id}`}
                     checked={w.id === wallpaper}
                     onChange={() => pick(w.id)}
                   />

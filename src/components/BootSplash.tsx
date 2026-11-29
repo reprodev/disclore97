@@ -114,6 +114,7 @@ export function BootSplash({ onDone, delayMs = BOOT_DURATION_MS, edition = 'clas
             <div className="boot-footer">
               <span className="boot-plaque__hint">{tr('boot_hint')}</span>
               <BevelButton
+                data-demo="boot-skip"
                 onClick={(e) => {
                   e.stopPropagation();
                   finish(true);

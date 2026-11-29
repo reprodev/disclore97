@@ -284,7 +284,7 @@ export function BurnDialog({
             ) : null}
           </div>
           <div className="burn-dialog__buttons">
-            <BevelButton disabled={busy || text.trim() === ''} onClick={onBurn}>
+            <BevelButton data-demo="burn-button" disabled={busy || text.trim() === ''} onClick={onBurn}>
               {tr('burn_button')}
             </BevelButton>
             <BevelButton onClick={cancel}>{tr('burn_cancel')}</BevelButton>

@@ -341,3 +341,39 @@
 .startmenu__check--wide {
   width: 32px;
 }
+
+/* Showcase Mode (?demo=1): a small DEMO tag, a one-click edition switch, and Reset Demo in the tray. */
+.demo-tray {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-inline-end: 4px;
+  margin-inline-end: 2px;
+  border-inline-end: 1px solid var(--color-bevel-shadow);
+}
+
+.demo-tray__label {
+  padding: 0 4px;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  color: var(--color-title-text);
+  background: var(--color-crimson);
+  border: 1px solid var(--color-bevel-edge);
+  border-radius: 0;
+}
+
+.taskbar .bevel-button.demo-tray__button {
+  min-width: 0;
+  padding: 0 6px;
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .demo-tray__label {
+    display: none;
+  }
+}

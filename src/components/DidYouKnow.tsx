@@ -25,7 +25,7 @@ export interface DidYouKnowProps {
 }
 
 /**
- * The Encarta-style "Did You Know?" spotlight: one real fact from a mounted disc, with the
+ * The 1990s CD-ROM encyclopedia style "Did You Know?" spotlight: one real fact from a mounted disc, with the
  * disc and article it came from. Next Fact steps through the facts, moving from disc to disc.
  * Open Article jumps to the article that holds it.
  */

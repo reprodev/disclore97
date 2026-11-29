@@ -270,4 +270,8 @@ export const ja: TranslationTable = {
   km_challengeCopied: "チャレンジのリンクをコピーしました。ライバルの学者に送りましょう。",
   km_challengeManual: "クリップボードを使えません。このチャレンジのリンクを手でコピーしてください：",
   burn_starters: "おすすめのトピックで試す：",
+  demo_tray: "デモの操作",
+  demo_label: "デモ",
+  demo_nextTitle: "{name} に切り替え (Alt+T)",
+  demo_reset: "デモをリセット",
 };

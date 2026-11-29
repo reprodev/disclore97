@@ -23,7 +23,11 @@
 
 > **Live demo:** [https://disclore97.reprodev.com](https://disclore97.reprodev.com) · **Source:** [github.com/reprodev/disclore97](https://github.com/reprodev/disclore97)
 
-Studying a subject on the web usually means a dozen tabs, sidebars, pop-ups, and autoplaying video, and nothing you can take with you when you close them. **DiscLore '97** turns a subject into a focused, self-contained study disc in the style of a 1990s CD-ROM encyclopedia. The source can be a Wikipedia topic, a GitHub repository, a web page, or your own Markdown. A disc holds one subject: short articles with Quick Facts and a chronology, an illustrated diagram, flashcards, a guided tour that can read itself aloud, and KeepMaze, a trivia dungeon that quizzes you on what you just read. Discs are compiled in the browser, checked by the same validator as the built-in ones, kept on your machine, and portable as a single `.json` disc image. The shell speaks 12 languages (Arabic right to left), Wikipedia discs can be burned in 14, and the app installs and keeps working offline.
+**DiscLore '97** resurrects the look and focus of 1990s CD-ROM multimedia encyclopedias for building your own distraction-free study library. You burn custom CD-ROMs that hold only what you want to learn: a Wikipedia topic, a GitHub repository, a web page, or your own Markdown notes. The result is a shelf of discs that is yours, on your machine.
+
+Studying a subject on the web usually means a dozen tabs, sidebars, pop-ups, and autoplaying video, and nothing you can take with you when you close them. A DiscLore disc holds one subject and nothing else: short articles with Quick Facts and a chronology, an illustrated diagram, flashcards, a guided tour that can read itself aloud, and KeepMaze, a trivia dungeon that quizzes you on what you just read. Discs are compiled in the browser, checked by the same validator as the built-in ones, kept on your machine, and portable as a single `.json` disc image. The shell speaks 12 languages (Arabic right to left), Wikipedia discs can be burned in 14, and the app installs and keeps working offline.
+
+The 4 built-in discs and the 11 [Language Starter Packs](#language-starter-packs) are optional examples to show what a disc can be. Untick **Demo Discs** on the Home shelf to hide the built-in discs and leave only your own. A Starter Pack is never added unless you mount one, and you can eject it like any burned disc.
 
 ### Try It in 30 Seconds
 

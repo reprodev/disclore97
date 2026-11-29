@@ -1,4 +1,6 @@
 import { useId, useState } from 'react';
+import { useLocale } from '../i18n/LocaleContext';
+import { discTextAttrs } from '../model/languages';
 import type { DiscManifest } from '../model/manifest';
 import type { View } from '../model/nav';
 import { filterSections } from '../model/topics';
@@ -44,6 +46,8 @@ export function ContentsSidebar({
 
   const readIds = new Set(visited ?? []);
   const readCount = disc.sections.filter((s) => readIds.has(s.section_id)).length;
+  // Section, diagram, trivia, and dungeon titles are disc text, in the disc's language and direction.
+  const discLang = discTextAttrs(disc.language, useLocale());
   const entryClass = (active: boolean) => (active ? 'disc-entry disc-entry--active' : 'disc-entry');
 
   return (
@@ -81,7 +85,7 @@ export function ContentsSidebar({
                 onClick={() => onSelectSection(s.section_id)}
               >
                 <PixelIcon name="book" />
-                <span>{s.title}</span>
+                <span {...discLang}>{s.title}</span>
                 {visited && readIds.has(s.section_id) ? (
                   <span className="contents-visited" aria-hidden="true" data-visited="true">
                     {'\u2713'}
@@ -114,7 +118,7 @@ export function ContentsSidebar({
                   onClick={() => onSelectSection(s.section_id)}
                 >
                   <PixelIcon name="book" />
-                  <span>{s.title}</span>
+                  <span {...discLang}>{s.title}</span>
                 </BevelButton>
               </li>
             ))}
@@ -136,7 +140,7 @@ export function ContentsSidebar({
                 onClick={() => onSelectDiagram(d.diagram_id)}
               >
                 <PixelIcon name="diagram" />
-                <span>{d.title}</span>
+                <span {...discLang}>{d.title}</span>
               </BevelButton>
             </li>
           ))}
@@ -150,7 +154,7 @@ export function ContentsSidebar({
         </h2>
         <ul className="disc-trivia-bank">
           {disc.trivia.map((q) => (
-            <li key={q.question_id} className="disc-trivia-item">
+            <li key={q.question_id} className="disc-trivia-item" {...discLang}>
               {q.prompt}
             </li>
           ))}
@@ -171,7 +175,7 @@ export function ContentsSidebar({
                 onClick={() => onSelectDungeon(d.dungeon_id)}
               >
                 <PixelIcon name="torch" />
-                <span>{d.title}</span>
+                <span {...discLang}>{d.title}</span>
               </BevelButton>
             </li>
           ))}

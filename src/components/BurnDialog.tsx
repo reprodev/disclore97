@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { burn, burnFallback } from '../adapters/burn';
 import type { BurnResult } from '../adapters/burn';
 import { ERROR_MESSAGES } from '../adapters/errors';
 import type { BurnError, FetchLike } from '../adapters/types';
-import { useT } from '../i18n/LocaleContext';
+import { useLocale, useT } from '../i18n/LocaleContext';
 import type { MessageKey } from '../i18n';
-import { LANGUAGE_NAMES, toWikiLanguage, WIKI_LANGUAGES } from '../model/languages';
+import { discTextAttrs, LANGUAGE_NAMES, toWikiLanguage, WIKI_LANGUAGES } from '../model/languages';
 import type { WikiLanguage } from '../model/languages';
 import type { DiscManifest } from '../model/manifest';
 import { parseInput } from '../model/sourceInput';
@@ -14,10 +14,13 @@ import { topicFromUrl } from '../model/topicGuess';
 import { BevelButton } from './BevelButton';
 import { BurnProgress } from './BurnProgress';
 import { PresetList } from './PresetList';
-import { STARTER_TOPICS } from './burnPresets';
+import { STARTER_TOPICS_BY_LANGUAGE } from './burnPresets';
 import { useModalDialog } from './useModalDialog';
 import { Window } from './Window';
 import '../styles/burn.css';
+
+/** Language Starter Packs, loaded only when the dialog shows them, so it adds nothing to the initial bundle. */
+const StarterPacks = lazy(() => import('./StarterPacks'));
 
 export interface BurnDialogProps {
   onBurned: (m: DiscManifest) => void;
@@ -33,6 +36,8 @@ export interface BurnDialogProps {
   autoStart?: boolean;
   /** The Wikipedia language a topic is looked up in, to start with. English by default. */
   language?: WikiLanguage;
+  /** Mounts a validated Language Starter Pack disc. Omit to leave the Starter Packs group out. */
+  onMountPack?: (m: DiscManifest) => void;
 }
 
 const OFFLINE_NOTICE = 'URL sources need a connection.';
@@ -68,8 +73,10 @@ export function BurnDialog({
   initialText = '',
   autoStart = false,
   language = 'en',
+  onMountPack,
 }: BurnDialogProps) {
   const tr = useT();
+  const locale = useLocale();
   /** Which Wikipedia a topic burn reads: the allowlisted codes only (see languages.ts). */
   const [lang, setLang] = useState<WikiLanguage>(() => toWikiLanguage(language));
   const layerRef = useRef<HTMLDivElement | null>(null);
@@ -215,15 +222,16 @@ export function BurnDialog({
               <span id="burn-starters-label" className="burn-starters__label">
                 {tr('burn_starters')}
               </span>
-              {STARTER_TOPICS.map((topic) => (
+              {/* The chips follow the Wikipedia language below, and each topic reads in that language. */}
+              {STARTER_TOPICS_BY_LANGUAGE[lang].map((topic) => (
                 <BevelButton
-                  key={topic}
+                  key={`${lang}-${topic}`}
                   className="burn-starters__chip"
                   disabled={busy}
                   title={tr('pin_burnTitle', { topic })}
                   onClick={() => onStarter(topic)}
                 >
-                  {topic}
+                  <span {...discTextAttrs(lang, locale)}>{topic}</span>
                 </BevelButton>
               ))}
             </div>
@@ -244,6 +252,11 @@ export function BurnDialog({
               ))}
             </select>
           </div>
+          {onMountPack ? (
+            <Suspense fallback={null}>
+              <StarterPacks onMounted={onMountPack} disabled={busy} {...(fetchImpl ? { fetch: fetchImpl } : {})} />
+            </Suspense>
+          ) : null}
           {offline && !error ? <p role="status">{tr('burn_offline')}</p> : null}
           {busy ? <BurnProgress /> : null}
           <div role="alert" className="burn-error" hidden={!error}>

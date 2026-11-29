@@ -24,7 +24,7 @@ import { saveVisited } from './visited';
 
 /** Marks a storage as seeded. Bump the version when the seed changes, so old sessions reseed. */
 export const DEMO_SEED_KEY = 'disclore97.demoSeed';
-export const DEMO_SEED_VERSION = '2';
+export const DEMO_SEED_VERSION = '3';
 /** The disc Showcase Mode opens. */
 export const DEMO_DISC_ID = castlesDisc.disc_id;
 /** The article Showcase Mode opens, and Continue Studying points at. */
@@ -71,12 +71,14 @@ const DEMO_SOURCES: readonly ExtractedSource[] = [
  */
 const DEMO_ARABIC_SOURCE: ExtractedSource = {
   title: 'الأسطرلاب',
-  headings: ['ما هو الأسطرلاب', 'استخدامات الأسطرلاب'],
+  // Five headings and one paragraph each, so every paragraph sits under its own heading.
+  headings: ['ما هو الأسطرلاب', 'أجزاء الأسطرلاب', 'معرفة الوقت', 'الأسطرلاب في العالم الإسلامي', 'الأسطرلاب اليوم'],
   paragraphs: [
     'الأسطرلاب أداة فلكية قديمة تُستخدم لقياس ارتفاع الشمس والنجوم فوق الأفق.',
     'يتكوّن من قرص معدني تدور فوقه شبكة مثقّبة تُظهر مواقع النجوم اللامعة.',
     'استعمله الفلكيون لمعرفة الوقت في الليل والنهار ولتحديد مواقيت الصلاة.',
     'انتشر استخدامه في العالم الإسلامي في العصور الوسطى، ثم انتقل إلى أوروبا.',
+    'تُعرض اليوم أسطرلابات قديمة كثيرة في المتاحف بوصفها تحفًا علمية وفنية.',
   ],
   metadata: { kind: 'markdown', source: 'ملاحظات DiscLore التجريبية: الأسطرلاب' },
 };

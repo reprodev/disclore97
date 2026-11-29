@@ -1,3 +1,5 @@
+import { useLocale } from '../i18n/LocaleContext';
+import { discTextAttrs } from '../model/languages';
 import type { DiscManifest } from '../model/manifest';
 import { BevelButton } from './BevelButton';
 import { PixelIcon } from './PixelIcon';
@@ -17,14 +19,20 @@ export function DiscCover({ disc, onOpenArticle, onOpenDiagram, onOpenKeepMaze }
   const firstSection = disc.sections[0];
   const firstDiagram = disc.diagrams[0];
   const firstDungeon = disc.dungeons[0];
+  // The title and tagline are the disc's own text, in the disc's language and direction.
+  const discLang = discTextAttrs(disc.language, useLocale());
 
   return (
     <div className="disc-cover">
       <div className="disc-cover__frame">
         <PixelIcon name="cd" size={32} />
         <p className="disc-cover__kicker">Welcome to</p>
-        <h2 className="disc-cover__title">{disc.title}</h2>
-        <p className="disc-cover__tagline">{disc.tagline}</p>
+        <h2 className="disc-cover__title" {...discLang}>
+          {disc.title}
+        </h2>
+        <p className="disc-cover__tagline" {...discLang}>
+          {disc.tagline}
+        </p>
         <hr className="disc-cover__rule" />
         <p className="disc-cover__stats">
           {plural(disc.sections.length, 'article', 'articles')} &middot;{' '}

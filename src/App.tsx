@@ -483,6 +483,15 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
     playBurnComplete();
     setBurnOpen(false);
   };
+  /** Mounts a Language Starter Pack disc (already validated by loadDisc) like a mounted disc image. */
+  const onMountPack = (m: DiscManifest) => {
+    setBurned((b) => [...b.filter((x) => x.disc_id !== m.disc_id), m]);
+    const saved = library.save(m);
+    setSaveNotice(!saved.saved);
+    openDisc(m.disc_id);
+    playSpinUp();
+    setBurnOpen(false);
+  };
   /**
    * Refreshes an offline outline into the full disc from its saved source. On success the new disc
    * replaces the outline in place, under the same disc_id, so its notes, bookmarks, and Personal Best
@@ -1118,6 +1127,7 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
         {burnOpen ? (
           <BurnDialog
             onBurned={onBurned}
+            onMountPack={onMountPack}
             onClose={() => setBurnOpen(false)}
             language={toWikiLanguage(locale)}
             {...(burnSample ? { initialText: burnSample, autoStart: true } : {})}

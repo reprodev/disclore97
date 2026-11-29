@@ -163,6 +163,11 @@ describe('the Arabic demo disc', () => {
     expect(text).toMatch(/[\u0600-\u06FF]/);
     expect(text.replace(/DiscLore|Markdown/g, '')).not.toMatch(/[A-Za-z]/);
     expect(disc.sections[0]!.title).toBe('ما هو الأسطرلاب');
+    // Five headings, one paragraph each: the first paragraph is under the first heading, the last under the last.
+    expect(disc.sections).toHaveLength(5);
+    expect(disc.sections[0]!.paragraphs.join(' ')).toContain('الأسطرلاب أداة فلكية قديمة');
+    expect(disc.sections[4]!.title).toBe('الأسطرلاب اليوم');
+    expect(disc.sections[4]!.paragraphs.join(' ')).toContain('المتاحف');
     expect(new Set(demoBurnedDiscs().map((m) => m.disc_id)).size).toBe(3);
     for (const m of demoBurnedDiscs().filter((d) => d !== undefined && d.disc_id !== disc.disc_id)) expect(m.language).toBeUndefined();
     // The same disc every time.

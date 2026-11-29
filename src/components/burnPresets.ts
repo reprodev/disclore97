@@ -1,3 +1,4 @@
+import type { WikiLanguage } from '../model/languages';
 import { parseInput } from '../model/sourceInput';
 
 export type BurnPreset = {
@@ -44,3 +45,24 @@ export function presetsAreValid(): boolean {
 
 /** One-click Wikipedia starter topics, shown in the Burn dialog while the box is empty or holds a topic. */
 export const STARTER_TOPICS: readonly string[] = ['Lighthouse', 'Apollo 11', 'Alan Turing', 'Bioluminescence'];
+
+/**
+ * The starter topics for each Wikipedia language: well-known article titles on that Wikipedia, so a
+ * chip burns an article in the language the dialog is set to. English keeps its four chips.
+ */
+export const STARTER_TOPICS_BY_LANGUAGE: Readonly<Record<WikiLanguage, readonly string[]>> = {
+  en: STARTER_TOPICS,
+  fr: ['Phare', 'Apollo 11', 'Marie Curie'],
+  de: ['Leuchtturm', 'Apollo 11', 'Johannes Gutenberg'],
+  es: ['Faro', 'Apolo 11', 'Miguel de Cervantes'],
+  it: ['Faro', 'Apollo 11', 'Leonardo da Vinci'],
+  pt: ['Farol', 'Apollo 11', 'Santos Dumont'],
+  nl: ['Vuurtoren', 'Apollo 11', 'Vincent van Gogh'],
+  pl: ['Latarnia morska', 'Apollo 11', 'Maria Skłodowska-Curie'],
+  ja: ['灯台', 'アポロ11号', '葛飾北斎'],
+  ko: ['등대', '아폴로 11호', '세종대왕'],
+  zh: ['灯塔', '阿波罗11号', '万里长城'],
+  ar: ['منارة', 'أبولو 11', 'ابن سينا'],
+  sv: ['Fyr', 'Apollo 11', 'Carl von Linné'],
+  tr: ['Deniz feneri', 'Apollo 11', 'Mimar Sinan'],
+};

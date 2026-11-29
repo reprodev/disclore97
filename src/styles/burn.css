@@ -154,3 +154,38 @@
   font-size: 11px;
   line-height: 15px;
 }
+
+/* Language Starter Packs: a small group box under the language row. Flat, square, logical sides only. */
+.burn-dialog .burn-packs {
+  margin: 0;
+  padding-block: 2px 4px;
+  padding-inline: 8px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--color-ink);
+}
+
+.burn-packs__note {
+  margin: 0 0 4px;
+  line-height: 14px;
+}
+
+.burn-packs__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.burn-packs .bevel-button.burn-packs__mount {
+  padding: 1px 8px;
+  font-size: 11px;
+  line-height: 15px;
+}
+
+/* One fixed line, so the dialog does not jump when the status text comes and goes. */
+.burn-packs__status {
+  min-height: 14px;
+  margin: 4px 0 0;
+  line-height: 14px;
+}

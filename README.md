@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://disclore-97.reprodev.com"><img src="https://img.shields.io/badge/Live_Demo-disclore--97.reprodev.com-0B2E59?style=flat-square" alt="Live Demo" /></a>
+  <a href="https://disclore97.reprodev.com"><img src="https://img.shields.io/badge/Live_Demo-disclore97.reprodev.com-0B2E59?style=flat-square" alt="Live Demo" /></a>
   <a href="#how-it-was-built"><img src="https://img.shields.io/badge/Built_with-Kiro_Specs_%26_Hooks-7A1C24?style=flat-square" alt="Built with Kiro" /></a>
   <a href="#getting-started"><img src="https://img.shields.io/badge/Runtime-React_%2B_TypeScript-000080?style=flat-square" alt="React + TypeScript" /></a>
   <a href="#deploying-to-cloudflare-pages"><img src="https://img.shields.io/badge/Hosted_on-Cloudflare_Pages-C89B3C?style=flat-square&amp;labelColor=1F1B16" alt="Cloudflare Pages" /></a>
@@ -21,7 +21,7 @@
 
 # DiscLore '97
 
-> **Live demo:** [https://disclore-97.reprodev.com](https://disclore-97.reprodev.com) · **Source:** [github.com/reprodev/disclore-97](https://github.com/reprodev/disclore-97)
+> **Live demo:** [https://disclore97.reprodev.com](https://disclore97.reprodev.com) · **Source:** [github.com/reprodev/disclore97](https://github.com/reprodev/disclore97)
 
 Studying a subject on the web usually means a dozen tabs, sidebars, pop-ups, and autoplaying video, and nothing you can take with you when you close them. **DiscLore '97** turns a subject into a focused, self-contained study disc in the style of a 1990s CD-ROM encyclopedia. The source can be a Wikipedia topic, a GitHub repository, a web page, or your own Markdown. A disc holds one subject: short articles with Quick Facts and a chronology, an illustrated diagram, flashcards, a guided tour that can read itself aloud, and KeepMaze, a trivia dungeon that quizzes you on what you just read. Discs are compiled in the browser, checked by the same validator as the built-in ones, kept on your machine, and portable as a single `.json` disc image. The shell speaks 12 languages (Arabic right to left), Wikipedia discs can be burned in 14, and the app installs and keeps working offline.
 
@@ -31,11 +31,11 @@ Use a desktop browser window of 1280 x 720 or larger. Sound starts after your fi
 
 | Step | Action | Direct Jump |
 | --- | --- | --- |
-| **1. Burn a Wikipedia topic** | On Home, type `Lighthouse` into **Pinpointer** and pick **Burn CD-R for "Lighthouse" (Wikipedia)...** to compile a full disc with its own diagram, trivia, and dungeon. | [`?topic=Lighthouse`](https://disclore-97.reprodev.com/?topic=Lighthouse) |
-| **2. Play KeepMaze** | Press **KeepMaze** in the toolbar, click **Start**, and pick an exit. Answer illuminated **Q** questions (`A`–`D`) as rooms shift from gate to passage, library, tower, and hall. | [`?disc=castles&view=keepmaze`](https://disclore-97.reprodev.com/?disc=castles&view=keepmaze) |
-| **3. Tour or Flashcards** | Press **Tour → Play Show** for stop-by-stop narration, or **Flashcards** and flip cards with `Space`. | [`Tour`](https://disclore-97.reprodev.com/?disc=castles&view=tour) · [`Flashcards`](https://disclore-97.reprodev.com/?disc=halloween&view=flashcards) |
+| **1. Burn a Wikipedia topic** | On Home, type `Lighthouse` into **Pinpointer** and pick **Burn CD-R for "Lighthouse" (Wikipedia)...** to compile a full disc with its own diagram, trivia, and dungeon. | [`?topic=Lighthouse`](https://disclore97.reprodev.com/?topic=Lighthouse) |
+| **2. Play KeepMaze** | Press **KeepMaze** in the toolbar, click **Start**, and pick an exit. Answer illuminated **Q** questions (`A`–`D`) as rooms shift from gate to passage, library, tower, and hall. | [`?disc=castles&view=keepmaze`](https://disclore97.reprodev.com/?disc=castles&view=keepmaze) |
+| **3. Tour or Flashcards** | Press **Tour → Play Show** for stop-by-stop narration, or **Flashcards** and flip cards with `Space`. | [`Tour`](https://disclore97.reprodev.com/?disc=castles&view=tour) · [`Flashcards`](https://disclore97.reprodev.com/?disc=halloween&view=flashcards) |
 | **4. Switch Editions** | Open **Start > Edition Switcher** to switch between **Classic '97**, **Haunted Edition**, and **Christmas Edition**. Colours, artwork, lettering, and chimes all change. | *Taskbar → Start* |
-| **5. Take the Daily Challenge** | Open a challenge link to start today's seeded KeepMaze run at once. Win it, then press **Copy Challenge Link** on the certificate to dare a friend. | [`?disc=castles&view=keepmaze&daily=1`](https://disclore-97.reprodev.com/?disc=castles&view=keepmaze&daily=1) |
+| **5. Take the Daily Challenge** | Open a challenge link to start today's seeded KeepMaze run at once. Win it, then press **Copy Challenge Link** on the certificate to dare a friend. | [`?disc=castles&view=keepmaze&daily=1`](https://disclore97.reprodev.com/?disc=castles&view=keepmaze&daily=1) |
 
 The live site needs no account or key. It also works on a phone, with a stacked layout.
 
@@ -301,7 +301,7 @@ npx wrangler pages dev dist
 
 ## Deploying to Cloudflare Pages
 
-The app is a static site plus optional Pages Functions, live at the custom domain [https://disclore-97.reprodev.com](https://disclore-97.reprodev.com). The Cloudflare Pages project `disclore-97` also answers at its default `disclore-97.pages.dev` address. The source is pushed to the public GitHub repository [reprodev/disclore-97](https://github.com/reprodev/disclore-97). Use these settings:
+The app is a static site plus optional Pages Functions, live at the custom domain [https://disclore97.reprodev.com](https://disclore97.reprodev.com). The Cloudflare Pages project `disclore-97` also answers at its default `disclore-97.pages.dev` address. The source is pushed to the public GitHub repository [reprodev/disclore97](https://github.com/reprodev/disclore97). Use these settings:
 
 - **Build command:** `npm run build`
 - **Build output directory:** `dist`
@@ -324,7 +324,7 @@ It has no `account_id`, `zone_id`, routes, `vars`, bindings, or secrets. Because
 
 ### Privacy audit of the public repository
 
-The public repository [reprodev/disclore-97](https://github.com/reprodev/disclore-97) was audited across every tracked file and the full history of every ref when the site went live. The findings below describe that audit. Re-run it before relying on it for later commits.
+The public repository [reprodev/disclore97](https://github.com/reprodev/disclore97) was audited across every tracked file and the full history of every ref when the site went live. The findings below describe that audit. Re-run it before relying on it for later commits.
 
 - **Credentials and keys.** No API keys, tokens, private keys, passwords, `account_id`, or `zone_id` were found in any tracked file or in any line ever added. The check covered the common token formats (AWS, GitHub, Slack, Google, OpenAI-style, PEM private keys, and `key = "..."` assignments).
 - **Local files.** No `.env`, `.dev.vars`, key, or credential file was ever committed. `.gitignore` excludes `node_modules`, `dist`, `.env`, `.env.*`, `.wrangler`, and `*.tsbuildinfo`. One build cache, `tsconfig.tsbuildinfo`, was committed early and later untracked. It holds only relative paths.

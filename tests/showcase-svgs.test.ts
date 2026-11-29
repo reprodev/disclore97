@@ -35,7 +35,7 @@ describe.each(['disclore-97-thumbnail.svg', 'disclore-97-outro.svg'])('%s', (fil
   });
 
   it('carries the live address and the three edition badges', () => {
-    expect(words).toContain('https://disclore-97.reprodev.com');
+    expect(words).toContain('https://disclore97.reprodev.com');
     for (const edition of ['Classic \u201997', 'Haunted', 'Christmas']) expect(words).toContain(edition);
     expect(words).toContain('Editions: Classic \u201997 \u2022 Haunted \u2022 Christmas');
   });

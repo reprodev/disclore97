@@ -129,7 +129,7 @@
     <rect x="381" y="533" width="817" height="47" fill="#000000"/>
     <rect x="382" y="534" width="816" height="46" fill="#FFFFFF"/>
   <text x="398" y="565" font-family="Tahoma, 'MS Sans Serif', Arial, sans-serif" font-size="22" fill="#000000">Address:</text>
-  <text x="496" y="565" font-family="Tahoma, 'MS Sans Serif', Arial, sans-serif" font-size="22" font-weight="bold" fill="#0B2E59">https://disclore-97.reprodev.com</text>
+  <text x="496" y="565" font-family="Tahoma, 'MS Sans Serif', Arial, sans-serif" font-size="22" font-weight="bold" fill="#0B2E59">https://disclore97.reprodev.com</text>
   
   <g transform="translate(0, 672)">
     <rect x="10" y="0" width="330" height="36" fill="#C0C0C0"/>
@@ -151,6 +151,6 @@
     <rect x="860" y="0" width="2" height="35" fill="#808080"/>
     <rect x="860" y="34" width="410" height="2" fill="#FFFFFF"/>
     <rect x="1268" y="0" width="2" height="36" fill="#FFFFFF"/>
-    <text x="874" y="24" font-family="Tahoma, 'MS Sans Serif', Arial, sans-serif" font-size="17" fill="#000000">https://disclore-97.reprodev.com</text>
+    <text x="874" y="24" font-family="Tahoma, 'MS Sans Serif', Arial, sans-serif" font-size="17" fill="#000000">https://disclore97.reprodev.com</text>
   </g>
 </svg>

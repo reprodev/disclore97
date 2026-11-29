@@ -192,10 +192,100 @@
   }
 }
 
-/* From 768px up, the Home rail's scroll area ends above the bubble, so the bubble covers no control. */
-@media (min-width: 768px) {
-  .desktop__work:has(> .disc-assistant[data-placement="bottom"]) .home__side {
-    margin-block-end: 128px;
+/*
+ * Docked on Home: a compact panel in the flow of the left column, under Did You Know. It takes its
+ * height from the scrolling disc shelf only, so it covers nothing and the right column keeps its room.
+ */
+.disc-assistant[data-placement="docked"] {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  flex: 0 0 auto;
+  align-items: center;
+  max-width: none;
+  margin-block-start: 4px;
+}
+
+.disc-assistant[data-placement="docked"] .disc-assistant__sprite {
+  display: block;
+}
+
+.disc-assistant[data-placement="docked"] .disc-assistant__art {
+  width: 32px;
+  height: 44px;
+}
+
+.disc-assistant[data-placement="docked"] .disc-assistant__bubble {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  width: auto;
+  padding-block: 4px;
+  box-shadow: none;
+}
+
+.disc-assistant[data-placement="docked"] .disc-assistant__bubble::after {
+  display: block;
+  inset-block-end: auto;
+  inset-block-start: calc(50% - 5px);
+}
+
+/* The line wraps rather than being cut: a longer translation only takes a little more of the shelf. */
+.disc-assistant[data-placement="docked"] .disc-assistant__text {
+  flex: 1 1 180px;
+  min-width: 0;
+  margin: 0;
+  display: block;
+  overflow: visible;
+}
+
+/* The button keeps its whole label: it moves under the line when the column is narrow. */
+.disc-assistant[data-placement="docked"] .bevel-button.disc-assistant__action {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+/*
+ * Under 768px the Home window stacks and scrolls, so the docked assistant would sit below the fold.
+ * There it is pinned as the one-row bar above the taskbar instead, and the window stops above it.
+ */
+@media (max-width: 767px) {
+  .disc-assistant[data-placement="docked"] {
+    position: fixed;
+    inset-inline: 6px;
+    inset-block-end: 38px;
+    z-index: 10;
+    margin: 0;
+  }
+
+  .disc-assistant[data-placement="docked"] .disc-assistant__sprite,
+  .disc-assistant[data-placement="docked"] .disc-assistant__bubble::after {
+    display: none;
+  }
+
+  .disc-assistant[data-placement="docked"] .disc-assistant__bubble {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .disc-assistant[data-placement="docked"] .disc-assistant__text {
+    flex: 1 1 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .disc-assistant[data-placement="docked"] .bevel-button.disc-assistant__action {
+    flex: 0 1 auto;
+    max-width: 50%;
+  }
+
+  .desktop__work:has(.disc-assistant[data-placement="docked"]) .window.window--maximized {
+    inset-block-end: 56px;
+    height: auto;
   }
 }
 

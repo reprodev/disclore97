@@ -17,8 +17,11 @@ export interface DiscAssistantProps {
   onAction: () => void;
   /** Hides the assistant (the caller saves the choice). */
   onDismiss: () => void;
-  /** `top` keeps the bubble clear of a KeepMaze console strip at the bottom of the window. */
-  placement?: 'bottom' | 'top';
+  /**
+   * `bottom` floats in the desktop corner, `top` keeps the bubble clear of a KeepMaze console strip, and
+   * `docked` sits in the flow of the Home window's left column, so it covers nothing on Home.
+   */
+  placement?: 'bottom' | 'top' | 'docked';
 }
 
 const TIPS: Readonly<Record<AssistantTip, { text: MessageKey; action: MessageKey }>> = {
@@ -176,7 +179,8 @@ export function AssistantSprite({ edition }: { edition: Theme }) {
 }
 
 /**
- * The Disc Assistant: a small 1997 companion in the inline-end corner of the desktop. It shows one
+ * The Disc Assistant: a small 1997 companion. On Home it is docked inside the Home window under Did
+ * You Know; elsewhere it floats in the inline-end corner of the desktop. It shows one
  * short, playful line about where the reader is, always with one button for the next step. The close
  * button hides it until Help > Disc Assistant turns it back on.
  */

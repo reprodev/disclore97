@@ -888,6 +888,19 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
     }
   };
 
+  /** The Disc Assistant for the current tip, in a placement. */
+  const assistantNode = (placement: 'bottom' | 'top' | 'docked') =>
+    tip ? (
+      <DiscAssistant
+        edition={theme}
+        tip={tip}
+        query={pinNoMatch ?? ''}
+        onAction={runTip}
+        onDismiss={() => setAssistantOn(false)}
+        placement={placement}
+      />
+    ) : null;
+
   if (stage === 'splash') {
     return (
       <LocaleContext.Provider value={locale}>
@@ -958,6 +971,7 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
           assistantOn={assistantOn}
           onToggleAssistant={setAssistantOn}
           onPinpointerNoMatch={setPinNoMatch}
+          {...(tip && onHome ? { homeAssistant: assistantNode('docked') } : {})}
           bookmarks={marks}
           visited={visited}
           view={nav.view}
@@ -996,16 +1010,8 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
           onRefreshDisc={disc && removable.has(disc.disc_id) ? () => void onRefreshDisc(disc.disc_id) : undefined}
           refreshing={refreshingId !== null && refreshingId === disc?.disc_id}
         />
-        {tip ? (
-          <DiscAssistant
-            edition={theme}
-            tip={tip}
-            query={pinNoMatch ?? ''}
-            onAction={runTip}
-            onDismiss={() => setAssistantOn(false)}
-            placement={tip === 'wrongDoor' ? 'top' : 'bottom'}
-          />
-        ) : null}
+        {/* On Home the assistant is docked in the Home window (above); elsewhere it floats. */}
+        {tip && !onHome ? assistantNode(tip === 'wrongDoor' ? 'top' : 'bottom') : null}
         {notFound ? (
           <p role="alert" className="app-not-found">
             {notFound}

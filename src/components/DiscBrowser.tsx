@@ -59,6 +59,8 @@ export interface DiscBrowserProps {
   onToggleAssistant?: (on: boolean) => void;
   /** Told the Pinpointer text when no local article matches it (null otherwise). */
   onPinpointerNoMatch?: (query: string | null) => void;
+  /** The Disc Assistant to dock in the Home window. */
+  homeAssistant?: ReactNode;
   /** Section ids of the open disc that were already read. */
   visited?: readonly string[];
   /** Current view in the open disc. Drives the sidebar highlight, breadcrumb, and status bar. */
@@ -179,6 +181,7 @@ export function DiscBrowser({
   assistantOn = true,
   onToggleAssistant,
   onPinpointerNoMatch,
+  homeAssistant,
   visited,
   view = null,
   main,
@@ -434,6 +437,7 @@ export function DiscBrowser({
         continueTo={continueTo}
         onContinue={onContinue}
         onPinpointerNoMatch={onPinpointerNoMatch}
+        assistant={homeAssistant}
       />
     </div>
   );

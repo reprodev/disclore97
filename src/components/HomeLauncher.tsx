@@ -70,6 +70,8 @@ export interface HomeLauncherProps {
   onContinue?: () => void;
   /** Told the Pinpointer text when no local article matches it (null otherwise), for the Disc Assistant. */
   onPinpointerNoMatch?: (query: string | null) => void;
+  /** The Disc Assistant, docked under Did You Know in the left column. */
+  assistant?: ReactNode;
 }
 
 function Card({
@@ -152,6 +154,7 @@ export function HomeLauncher({
   continueTo,
   onContinue,
   onPinpointerNoMatch,
+  assistant,
 }: HomeLauncherProps) {
   const noDiscs = discs.length === 0;
   const canTurnOnDemo = onToggleDemoDiscs !== undefined && !demoDiscs;
@@ -273,8 +276,8 @@ export function HomeLauncher({
                 }
               />
             ) : null}
+            {assistant}
           </Group>
-
           <div className="home__side">
             <Group legend={tr('home_quickJump')} className="home-group--editorial">
               <div className="home__cards">

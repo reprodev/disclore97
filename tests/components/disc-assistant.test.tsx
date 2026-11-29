@@ -161,6 +161,15 @@ describe('Disc Assistant on Home', () => {
     expect((within(dialog).getByRole('textbox') as HTMLTextAreaElement | HTMLInputElement).value).toBe('zeppelin');
   });
 
+  it('docks inside the Home window under Did You Know, so it never floats over the status bar or the right column', () => {
+    render(<App sources={[castlesDisc]} storage={memoryStorage()} />);
+    const box = assistant()!;
+    expect(box.getAttribute('data-placement')).toBe('docked');
+    expect(box.closest('.home-group--packs')).not.toBeNull();
+    expect(box.closest('.home__side')).toBeNull();
+    expect(document.querySelectorAll('[data-demo="assistant"]')).toHaveLength(1);
+  });
+
   it('a search that matches goes back to the Home tip', async () => {
     const user = userEvent.setup();
     render(<App sources={[castlesDisc]} storage={memoryStorage()} />);
@@ -266,10 +275,13 @@ describe('languages and right to left', () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     expect(css).not.toMatch(/gradient\(/);
     for (const m of css.matchAll(/border-radius:\s*([^;]+);/g)) expect(m[1]!.trim()).toBe('0');
-    for (const m of css.matchAll(/box-shadow:\s*([^;]+);/g)) expect(m[1]!.trim().split(/\s+/)[2]).toBe('0');
+    for (const m of css.matchAll(/box-shadow:\s*([^;]+);/g)) if (m[1]!.trim() !== 'none') expect(m[1]!.trim().split(/\s+/)[2]).toBe('0');
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*animation: none/);
     expect(css).toMatch(/max-width: 260px/);
     expect(css).toMatch(/@media \(max-width: 767px\)/);
+    // Docked on Home it sits in the flow; the old reserve under the right column is gone.
+    expect(css).toMatch(/\.disc-assistant\[data-placement="docked"\]\s*\{[^}]*position: static/);
+    expect(css).not.toMatch(/\.home__side[^{]*\{[^}]*margin-block-end/);
   });
 });
 

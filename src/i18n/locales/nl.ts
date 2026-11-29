@@ -269,4 +269,5 @@ export const nl: TranslationTable = {
   km_copyChallenge: "Uitdagingslink kopiëren",
   km_challengeCopied: "Uitdagingslink gekopieerd! Stuur hem naar een rivaliserende geleerde.",
   km_challengeManual: "Het klembord is niet beschikbaar. Kopieer deze uitdagingslink met de hand:",
+  burn_starters: "Probeer een startonderwerp:",
 };

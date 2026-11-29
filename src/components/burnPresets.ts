@@ -41,3 +41,6 @@ export function presetsAreValid(): boolean {
     return r.ok && r.kind === p.kind;
   });
 }
+
+/** One-click Wikipedia starter topics, shown in the Burn dialog while the box is empty or holds a topic. */
+export const STARTER_TOPICS: readonly string[] = ['Lighthouse', 'Apollo 11', 'Alan Turing', 'Bioluminescence'];

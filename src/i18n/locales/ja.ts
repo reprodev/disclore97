@@ -269,4 +269,5 @@ export const ja: TranslationTable = {
   km_copyChallenge: "チャレンジのリンクをコピー",
   km_challengeCopied: "チャレンジのリンクをコピーしました。ライバルの学者に送りましょう。",
   km_challengeManual: "クリップボードを使えません。このチャレンジのリンクを手でコピーしてください：",
+  burn_starters: "おすすめのトピックで試す：",
 };

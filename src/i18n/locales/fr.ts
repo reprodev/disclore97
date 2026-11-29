@@ -269,4 +269,5 @@ export const fr: TranslationTable = {
   km_copyChallenge: "Copier le lien du défi",
   km_challengeCopied: "Lien du défi copié ! Envoyez-le à un érudit rival.",
   km_challengeManual: "Le presse-papiers n’est pas disponible. Copiez ce lien de défi à la main :",
+  burn_starters: "Essayez un sujet de départ :",
 };

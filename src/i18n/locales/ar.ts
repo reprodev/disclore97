@@ -269,4 +269,5 @@ export const ar: TranslationTable = {
   km_copyChallenge: "نسخ رابط التحدي",
   km_challengeCopied: "تم نسخ رابط التحدي! أرسله إلى باحث منافس.",
   km_challengeManual: "الحافظة غير متاحة. انسخ رابط التحدي هذا يدويًا:",
+  burn_starters: "جرّب موضوعًا للبدء:",
 };

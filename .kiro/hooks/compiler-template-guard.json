@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Compiler template guard on save",
+      "trigger": "PostFileSave",
+      "description": "When a file under src/model/compile/ is saved, run the localized compiler template tests: English discs must compile character for character as before, every one of the 14 Wikipedia languages must have complete template tables (trivia, rooms, diagram titles, and the section templates), and every language must compile the same disc structure. The matcher accepts both / and \\ path separators.",
+      "matcher": "(^|[\\\\/])src[\\\\/]model[\\\\/]compile[\\\\/]",
+      "action": {
+        "type": "command",
+        "command": "npx vitest --run tests/compiler/localized-templates.test.ts tests/compiler/localized-sections.test.ts",
+        "timeout": 120
+      }
+    }
+  ]
+}

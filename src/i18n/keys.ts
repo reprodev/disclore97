@@ -290,6 +290,8 @@ export const MESSAGE_KEYS = [
   'km_copyChallenge',
   'km_challengeCopied',
   'km_challengeManual',
+  // Burn dialog starter topics
+  'burn_starters',
 ] as const;
 
 export type MessageKey = (typeof MESSAGE_KEYS)[number];

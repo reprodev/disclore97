@@ -384,14 +384,20 @@ With the site live, a pass made it look finished from the outside, and a flaky t
 - **The link.** `parseDeepLink` reads `daily=1` (or `daily=true`) only together with `view=keepmaze`, and `challengeQuery(discId)` builds `?disc=<id>&view=keepmaze&daily=1`. Opening it starts today's seeded run at once. The seeded generator is in place before the first state is built, so no unseeded run ever flashes up first.
 - **Copy Challenge Link.** The daily Victory Certificate has a `BevelButton` that copies the address. When the clipboard refuses, a read-only, left-to-right address box appears for copying by hand. The certificate still has exactly one status line. The three strings are in all 12 dictionaries.
 
-## 41. Verification today
+## 41. A synced ReadMe, starter chips, and one more agent and hook
 
-The count in section 5 is where the project stood after the first spec. At this release-readiness pass:
+- **The in-app ReadMe caught up.** `README_TEXT` in `NotepadWindow.tsx` still said topics came from English Wikipedia only. It now covers the 14 burn languages, the 12-language shell, Display Properties, Study Mastery, the Daily Challenge and its link, the Jewel-Case Booklet, the Disc Assistant, Export and Import Study Progress, and working offline. A test checks each of those, checks that it names the same wallpapers as `WALLPAPERS`, and checks that it has no absolute URL.
+- **Starter topic chips.** The Burn dialog shows four one-click `BevelButton` chips (`STARTER_TOPICS` in `burnPresets.ts`) under the presets while the box is empty or holds a plain topic, and hides them for a URL or Markdown. A chip fills the box and burns at once. The label is in all 12 dictionaries.
+- **A seventh hook and a sixth agent.** `compiler-template-guard.json` runs the two localized compiler test files whenever `src/model/compile/` is saved. Its test checks that every file the command names exists. `pwa-and-offline-auditor` is read-only and reviews the service worker, the manifest, `src/pwa.ts`, and the progress backup.
 
-- **Tests:** `npm test` runs 126 test files and 1,671 tests, including 46 property-test files in `tests/properties/`.
+## 42. Verification today
+
+The count in section 5 is where the project stood after the first spec. At the latest pass:
+
+- **Tests:** `npm test` runs 127 test files and 1,683 tests, including 46 property-test files in `tests/properties/`.
 - **Gates:** `npx tsc --noEmit`, `npm run lint`, and `npm run build` are clean.
 - **Static scans:** `tests/static.test.ts` and `tests/dynamic-static.test.ts` run on every change and decide what may appear in `src/`: hex only in `tokens.css`, square corners, no gradients or blur, `AudioContext` only in `src/audio/`, and no absolute URL other than GitHub's.
-- **Kiro:** six hooks run the static scans, the property tests, the API and adapter guard, the i18n parity tests, the production build, and the type-check and lint gate. Five read-only agents review a change: `compliance-reviewer`, `security-ssrf-reviewer`, `a11y-and-viewport-auditor`, `i18n-and-rtl-reviewer`, and `bundle-and-perf-reviewer`.
+- **Kiro:** seven hooks run the static scans, the property tests, the API and adapter guard, the compiler template guard, the i18n parity tests, the production build, and the type-check and lint gate. Six read-only agents review a change: `compliance-reviewer`, `security-ssrf-reviewer`, `a11y-and-viewport-auditor`, `i18n-and-rtl-reviewer`, `bundle-and-perf-reviewer`, and `pwa-and-offline-auditor`.
 
 Run `npm test` for the current numbers.
 

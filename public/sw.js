@@ -100,13 +100,15 @@ async function servePage(request) {
   }
 }
 
+/** Build files and the favicon or manifest, kept under their path alone so a query string never adds an entry. */
 async function serveCached(request, refresh, kind) {
-  const cached = await caches.match(request);
+  const key = new URL(request.url).pathname;
+  const cached = await caches.match(key);
   if (cached) {
-    if (refresh) fetch(request).then((r) => keep(request, r, kind)).catch(() => {});
+    if (refresh) fetch(request).then((r) => keep(key, r, kind)).catch(() => {});
     return cached;
   }
-  return keep(request, await fetch(request), kind);
+  return keep(key, await fetch(request), kind);
 }
 
 /** Fetches one shell file and keeps it only if it passes the same check as any other write. */

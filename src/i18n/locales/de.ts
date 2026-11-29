@@ -269,4 +269,5 @@ export const de: TranslationTable = {
   km_copyChallenge: "Herausforderungslink kopieren",
   km_challengeCopied: "Herausforderungslink kopiert! Schick ihn einem rivalisierenden Gelehrten.",
   km_challengeManual: "Die Zwischenablage ist nicht verfügbar. Kopiere diesen Herausforderungslink von Hand:",
+  burn_starters: "Probier ein Starterthema:",
 };

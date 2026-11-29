@@ -105,7 +105,7 @@ Everything you save (burned discs, bookmarks, notes, progress, best scores, Dail
 
 The project was built with [Kiro](https://kiro.dev) using Spec-Driven Development. Each step feeds the next:
 
-1. `.kiro/steering`: project-wide guidance and conventions. Six hooks in `.kiro/hooks/` and five read-only custom agents in `.kiro/agents/` enforce them (see below).
+1. `.kiro/steering`: project-wide guidance and conventions. Seven hooks in `.kiro/hooks/` and six read-only custom agents in `.kiro/agents/` enforce them (see below).
 2. `requirements.md`: user stories and acceptance criteria.
 3. `design.md`: architecture and the correctness properties to test.
 4. `tasks.md`: an ordered, dependency-aware implementation plan, executed task by task.
@@ -120,7 +120,7 @@ The specs live in `.kiro/specs/`: `disclore-97-core` (the app and the built-in d
 
 ### Kiro hooks
 
-Six agent hooks in `.kiro/hooks/` run checks automatically. The file-save matchers accept both `/` and `\` path separators, so they work on Windows too.
+Seven agent hooks in `.kiro/hooks/` run checks automatically. The file-save matchers accept both `/` and `\` path separators, so they work on Windows too.
 
 | Hook file | Runs when | Command |
 | --- | --- | --- |
@@ -128,12 +128,13 @@ Six agent hooks in `.kiro/hooks/` run checks automatically. The file-save matche
 | `properties-on-model-or-discs-save.json` | a file under `src/model/` or `src/discs/` is saved | `npx vitest run tests/properties/` |
 | `api-extract-adapter-guard.json` | a file under `src/extract/`, `functions/api/`, or `src/adapters/` is saved, or `vite.config.ts` | `npx vitest --run tests/extract/ tests/adapters/ tests/dynamic-static.test.ts` |
 | `i18n-parity-on-locale-save.json` | a file under `src/i18n/` is saved | `npx vitest --run tests/i18n/` |
+| `compiler-template-guard.json` | a file under `src/model/compile/` is saved | `npx vitest --run tests/compiler/localized-templates.test.ts tests/compiler/localized-sections.test.ts` |
 | `build-check-on-config-save.json` | `vite.config.ts` or `wrangler.toml` is saved | `npm run build` |
 | `typecheck-lint-gate-on-stop.json` | the agent finishes a turn (`Stop`) | `npx tsc --noEmit && npm run lint` |
 
 ### Kiro custom agents
 
-Five read-only custom agents live in `.kiro/agents/`. Each uses only the `read` and `shell` tools, denies every file write, and may run only the checks it needs. Each one replies with a PASS or FAIL verdict and file-and-line findings.
+Six read-only custom agents live in `.kiro/agents/`. Each uses only the `read` and `shell` tools, denies every file write, and may run only the checks it needs. Each one replies with a PASS or FAIL verdict and file-and-line findings.
 
 | Agent | Audits |
 | --- | --- |
@@ -142,6 +143,7 @@ Five read-only custom agents live in `.kiro/agents/`. Each uses only the `read` 
 | `a11y-and-viewport-auditor` | keyboard navigation and focus, ARIA, right-to-left safety, contrast, and the 1280 x 720 and under-768px fit rules |
 | `i18n-and-rtl-reviewer` | the 12 shell dictionaries, the 14 compiler template tables, logical CSS for Arabic, and `lang`/`dir` isolation between the shell and a disc |
 | `bundle-and-perf-reviewer` | the Vite chunk budgets, `localStorage` payload caps, WebAudio cleanup, and unnecessary re-renders |
+| `pwa-and-offline-auditor` | `public/sw.js`, the manifest, `src/pwa.ts`, and Export/Import Study Progress: `/api/*` never cached, content-type checks on every cache write, and offline resilience |
 
 The first and best known is `compliance-reviewer`. `.kiro/agents/compliance-reviewer.md` is a project custom agent in Kiro's Markdown format: front matter for the configuration, and the body as the system prompt. It is a read-only verification specialist. Its tools are `read` and `shell`, and its permissions deny every file write and every command except the checks it needs (`npm test`, `npm run lint`, `npx tsc --noEmit`, `npx vitest --run ...`, and read-only `git status`, `git diff`, and `git log`). It loads both steering files and both static tests as context, audits a change against them, and replies with a PASS or FAIL verdict, findings with the file, line, and exact fix, and the exact result of each check. It audits:
 
@@ -156,7 +158,7 @@ Pick it with the agent selector in Kiro (or `/agent` in the CLI) and ask it to "
 
 Correctness properties from the design are tested as property-based tests with [Vitest](https://vitest.dev) and [fast-check](https://fast-check.dev). Unit and component tests cover specific examples and edge cases. Two static tests, `tests/static.test.ts` and `tests/dynamic-static.test.ts`, scan the repository for rule violations: hex colors outside `tokens.css`, nonzero `border-radius`, gradients, blurred shadows, `AudioContext` outside `src/audio/`, absolute URLs other than the GitHub ones in `src/`, and more.
 
-At the release-readiness pass, `npm test` ran **126 test files with 1,671 tests**, including 46 property-test files in `tests/properties/`. Run `npm test` for the current numbers, since they grow with the project. `npm run build`, `npm run lint`, and `npx tsc --noEmit` are the other gates.
+At the latest pass, `npm test` ran **127 test files with 1,683 tests**, including 46 property-test files in `tests/properties/`. Run `npm test` for the current numbers, since they grow with the project. `npm run build`, `npm run lint`, and `npx tsc --noEmit` are the other gates.
 
 ## Architecture
 
@@ -231,6 +233,8 @@ Four source kinds are supported:
 **Refreshing an outline.** Every offline outline remembers the GitHub address, web page, or topic it stands in for. Opening it shows a yellow banner with **Refresh Full Disc from Source...** (also **File > Refresh Disc from Source...**). When the source can be read, the full disc replaces the outline in the same place on the shelf, under the same disc ID, so its notes, bookmarks, and Personal Best stay. If the source still cannot be read, the outline is left as it was and a message box says why.
 
 **Pictures.** A disc can carry up to 8 pictures. Only public `https` image addresses are kept. The compiler and the validator reject `http`, `javascript:`, `data:`, localhost and private addresses, credentials, odd ports, and SVG files.
+
+**Starter topics.** While the box is empty or holds a plain topic, the Burn dialog shows **Try a starter topic:** with four one-click chips (Lighthouse, Apollo 11, Alan Turing, Bioluminescence). A chip fills the box and burns that topic at once.
 
 **Sample burns.** While the library has no burned discs, the empty **Burned CD-Rs** tab on the Home shelf offers three quick-start buttons: **Burn Sample: Halloween**, **Burn Sample: Gothic fiction**, and **Burn Sample: CD-ROM**. Each opens the Burn dialog and starts a Wikipedia topic burn for that topic (or the offline outline, if the lookup fails). The topics depend on the active edition: Haunted offers Halloween, Gothic fiction, and Ghostlore, and Christmas offers Christmas, A Christmas Carol, and Christmas tree.
 

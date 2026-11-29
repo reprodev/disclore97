@@ -14,6 +14,7 @@ import { topicFromUrl } from '../model/topicGuess';
 import { BevelButton } from './BevelButton';
 import { BurnProgress } from './BurnProgress';
 import { PresetList } from './PresetList';
+import { STARTER_TOPICS } from './burnPresets';
 import { useModalDialog } from './useModalDialog';
 import { Window } from './Window';
 import '../styles/burn.css';
@@ -165,6 +166,17 @@ export function BurnDialog({
     setError(null);
   };
 
+  /** A starter chip: fill the box with its topic and burn it at once. */
+  const onStarter = (topic: string) => {
+    if (busy) return;
+    setText(topic);
+    setError(null);
+    burnText(topic);
+  };
+  // The chips are offered while the box is empty or holds a plain topic, never over a URL or Markdown.
+  const typed = text.trim() === '' ? null : parseInput(text);
+  const showStarters = typed === null || (typed.ok && typed.kind === 'topic');
+
   const onPreset = (value: string) => {
     setText(value);
     setError(null);
@@ -198,6 +210,24 @@ export function BurnDialog({
             onChange={onChange}
           />
           <PresetList onSelect={onPreset} disabled={busy} />
+          {showStarters ? (
+            <div className="burn-starters" role="group" aria-labelledby="burn-starters-label">
+              <span id="burn-starters-label" className="burn-starters__label">
+                {tr('burn_starters')}
+              </span>
+              {STARTER_TOPICS.map((topic) => (
+                <BevelButton
+                  key={topic}
+                  className="burn-starters__chip"
+                  disabled={busy}
+                  title={tr('pin_burnTitle', { topic })}
+                  onClick={() => onStarter(topic)}
+                >
+                  {topic}
+                </BevelButton>
+              ))}
+            </div>
+          ) : null}
           <div className="burn-dialog__language">
             <label htmlFor="burn-language">{tr('burn_language')}</label>
             <select

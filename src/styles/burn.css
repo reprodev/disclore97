@@ -133,3 +133,24 @@
   font-family: var(--font-ui);
   font-size: 12px;
 }
+
+/* Starter topics: a small label and a row of compact chips that wrap onto a second line when narrow. */
+.burn-starters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--color-ink);
+}
+
+.burn-starters__label {
+  flex: 0 0 auto;
+}
+
+.burn-starters .bevel-button.burn-starters__chip {
+  padding: 1px 8px;
+  font-size: 11px;
+  line-height: 15px;
+}

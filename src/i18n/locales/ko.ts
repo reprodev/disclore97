@@ -269,4 +269,5 @@ export const ko: TranslationTable = {
   km_copyChallenge: "도전 링크 복사",
   km_challengeCopied: "도전 링크를 복사했어요! 라이벌 학자에게 보내 보세요.",
   km_challengeManual: "클립보드를 사용할 수 없습니다. 이 도전 링크를 직접 복사하세요:",
+  burn_starters: "시작 주제를 골라 보세요:",
 };

@@ -269,4 +269,5 @@ export const en: TranslationTable = {
   km_copyChallenge: "Copy Challenge Link",
   km_challengeCopied: "Challenge link copied! Send it to a rival scholar.",
   km_challengeManual: "The clipboard is not available. Copy this challenge link by hand:",
+  burn_starters: "Try a starter topic:",
 };

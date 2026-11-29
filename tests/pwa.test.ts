@@ -188,6 +188,14 @@ describe('service worker events', () => {
     expect(spa.puts).toEqual([]);
   });
 
+  it('build files and the favicon are kept under their path alone, whatever the query string', async () => {
+    const w = loadWorker();
+    await w.dispatchFetch('/favicon.svg?x=1', 'GET', 'no-cors');
+    await w.dispatchFetch('/favicon.svg?x=2', 'GET', 'no-cors');
+    await w.dispatchFetch('/assets/index-abc.js?v=9');
+    expect([...w.entries.keys()].sort()).toEqual(['/assets/index-abc.js', '/favicon.svg']);
+  });
+
   it('every page link is kept under the one /index.html key, however its query differs', async () => {
     const w = loadWorker({ pages: { '/': '<script src="/assets/index-a1.js"></script>' } });
     for (const q of ['/?disc=castles', '/?disc=castles&view=keepmaze&daily=1', '/?topic=Lighthouse', '/?notes=abc']) {

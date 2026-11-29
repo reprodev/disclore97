@@ -24,7 +24,7 @@ import { saveVisited } from './visited';
 
 /** Marks a storage as seeded. Bump the version when the seed changes, so old sessions reseed. */
 export const DEMO_SEED_KEY = 'disclore97.demoSeed';
-export const DEMO_SEED_VERSION = '1';
+export const DEMO_SEED_VERSION = '2';
 /** The disc Showcase Mode opens. */
 export const DEMO_DISC_ID = castlesDisc.disc_id;
 /** The article Showcase Mode opens, and Continue Studying points at. */
@@ -64,9 +64,32 @@ const DEMO_SOURCES: readonly ExtractedSource[] = [
   },
 ];
 
-/** The two burned demo discs, compiled from the fixed notes above. Pure: the same discs every time. */
+/**
+ * A short original study note written in Arabic, burned as an Arabic disc. It gives a demo in the
+ * Arabic shell an authentic right-to-left article that opens offline. It is only ever seeded in
+ * Showcase Mode, and no English disc is translated: this is its own disc in its own language.
+ */
+const DEMO_ARABIC_SOURCE: ExtractedSource = {
+  title: 'الأسطرلاب',
+  headings: ['ما هو الأسطرلاب', 'استخدامات الأسطرلاب'],
+  paragraphs: [
+    'الأسطرلاب أداة فلكية قديمة تُستخدم لقياس ارتفاع الشمس والنجوم فوق الأفق.',
+    'يتكوّن من قرص معدني تدور فوقه شبكة مثقّبة تُظهر مواقع النجوم اللامعة.',
+    'استعمله الفلكيون لمعرفة الوقت في الليل والنهار ولتحديد مواقيت الصلاة.',
+    'انتشر استخدامه في العالم الإسلامي في العصور الوسطى، ثم انتقل إلى أوروبا.',
+  ],
+  metadata: { kind: 'markdown', source: 'ملاحظات DiscLore التجريبية: الأسطرلاب' },
+};
+
+/** The disc language of the Arabic demo disc. */
+export const DEMO_ARABIC_LANGUAGE = 'ar';
+
+/**
+ * The three burned demo discs, compiled from the fixed notes above: two English notes and one Arabic
+ * note. Pure: the same discs every time.
+ */
 export function demoBurnedDiscs(): DiscManifest[] {
-  return DEMO_SOURCES.map((s) => compileDisc(s));
+  return [...DEMO_SOURCES.map((s) => compileDisc(s)), compileDisc(DEMO_ARABIC_SOURCE, { language: DEMO_ARABIC_LANGUAGE })];
 }
 
 /** Whether the storage already holds the current demo seed. Never throws. */
@@ -95,7 +118,7 @@ function clearDiscLore(storage: StorageLike): void {
 const ids = (d: DiscManifest, n: number) => d.sections.slice(0, n).map((s) => s.section_id);
 
 /**
- * Writes the demo seed: 2 burned discs, read articles on three discs (one fully read), bookmarks,
+ * Writes the demo seed: 3 burned discs (one of them in Arabic), read articles on three discs (one fully read), bookmarks,
  * mastered flashcards, KeepMaze victories and Personal Bests, a few days of Daily Challenge results,
  * a last visit for Continue Studying, and the Disc Assistant on. Skipped when the storage is already
  * seeded, unless `force` (Reset Demo) is set, which clears every disclore97.* key first.

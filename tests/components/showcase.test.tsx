@@ -11,7 +11,8 @@ import { loadBest } from '../../src/library/best';
 import { loadBookmarks } from '../../src/library/bookmarks';
 import { loadDailyBook } from '../../src/library/dailyChallenge';
 import { createDiscLibrary, type StorageLike } from '../../src/library/discLibrary';
-import { DEMO_DISC_ID, DEMO_SECTION_ID, DEMO_SEED_KEY, demoBurnedDiscs, isDemoSeeded, seedDemo } from '../../src/library/demoSeed';
+import { DEMO_DISC_ID, DEMO_SECTION_ID, DEMO_SEED_KEY, DEMO_SEED_VERSION, demoBurnedDiscs, isDemoSeeded, seedDemo } from '../../src/library/demoSeed';
+import { LOCALE_KEY } from '../../src/library/locale';
 import { loadLastVisit, loadMastered, loadVictories } from '../../src/library/progress';
 import { THEME_KEY } from '../../src/library/theme';
 import { loadVisited } from '../../src/library/visited';
@@ -96,11 +97,11 @@ describe('showcaseTarget', () => {
 });
 
 describe('seedDemo', () => {
-  it('writes rich progress: 2 burned discs, read articles, mastered cards, bookmarks, scores, and daily runs', () => {
+  it('writes rich progress: 3 burned discs, read articles, mastered cards, bookmarks, scores, and daily runs', () => {
     const s = memoryStorage();
     expect(seedDemo(s, { today: TODAY })).toBe(true);
     const burned = createDiscLibrary(s).load();
-    expect(burned).toHaveLength(2);
+    expect(burned).toHaveLength(3);
     for (const m of burned) expect(loadDisc(m, false).ok).toBe(true);
     expect(burned.map((m) => m.disc_id)).toEqual(demoBurnedDiscs().map((m) => m.disc_id));
     expect(loadVisited(s, 'halloween')).toHaveLength(halloweenDisc.sections.length);
@@ -149,6 +150,53 @@ describe('seedDemo', () => {
   });
 });
 
+describe('the Arabic demo disc', () => {
+  const arabic = () => demoBurnedDiscs().find((m) => m.language === 'ar')!;
+
+  it('is a valid Arabic disc of its own, with Arabic articles, and the English demo discs stay English', () => {
+    const disc = arabic();
+    expect(loadDisc(disc, false).ok).toBe(true);
+    expect(disc.title).toBe('الأسطرلاب');
+    expect(disc.sections.length).toBeGreaterThanOrEqual(2);
+    // Every article, the compiler's own wording included, is Arabic. Only brand words stay Latin.
+    const text = disc.sections.flatMap((s) => [s.title, ...s.paragraphs, ...(s.facts ?? [])]).join(' ');
+    expect(text).toMatch(/[\u0600-\u06FF]/);
+    expect(text.replace(/DiscLore|Markdown/g, '')).not.toMatch(/[A-Za-z]/);
+    expect(disc.sections[0]!.title).toBe('ما هو الأسطرلاب');
+    expect(new Set(demoBurnedDiscs().map((m) => m.disc_id)).size).toBe(3);
+    for (const m of demoBurnedDiscs().filter((d) => d !== undefined && d.disc_id !== disc.disc_id)) expect(m.language).toBeUndefined();
+    // The same disc every time.
+    expect(arabic()).toEqual(disc);
+  });
+
+  it('opens offline as a right-to-left article once the shell is switched to Arabic', async () => {
+    const user = userEvent.setup();
+    const disc = arabic();
+    const noNetwork = () => Promise.reject(new TypeError('offline'));
+    const { container } = render(
+      <App sources={[...prebakedDiscs]} storage={memoryStorage()} fetch={noNetwork} search={`?demo=1&disc=${disc.disc_id}&section=${disc.sections[0]!.section_id}`} />,
+    );
+    // The demo seed starts in English. Switch the shell the way a presenter would.
+    await user.click(demo('start-button')!);
+    await user.click(demo('open-language')!);
+    await user.click(demo('language-ar')!);
+    await user.click(demo('language-ok')!);
+    expect(container.querySelector('.desktop')!.getAttribute('dir')).toBe('rtl');
+    const article = document.querySelector('article.article-viewer')!;
+    expect(article.querySelector('h1')!.textContent).toBe(disc.sections[0]!.title);
+    expect(article.getAttribute('lang')).toBe('ar');
+    expect(article.getAttribute('dir')).toBe('rtl');
+    expect(article.textContent).toContain(disc.sections[0]!.paragraphs[0]!);
+  });
+
+  it('is never seeded on a normal visit', () => {
+    const storage = memoryStorage();
+    render(<App sources={[...prebakedDiscs]} storage={storage} />);
+    expect(screen.queryByText(arabic().title)).toBeNull();
+    expect([...storage.map.keys()].some((k) => k.startsWith('disclore97.disc.'))).toBe(false);
+  });
+});
+
 describe('?demo=1 in the app', () => {
   it('opens the demo disc at once, with the demo tray, and Home shows the seeded progress', async () => {
     const user = userEvent.setup();
@@ -158,12 +206,13 @@ describe('?demo=1 in the app', () => {
     const section = castlesDisc.sections.find((s) => s.section_id === DEMO_SECTION_ID)!;
     expect(document.querySelector('article.article-viewer h1')!.textContent).toBe(section.title);
     expect(demo('demo-tray')).not.toBeNull();
-    expect(storage.map.get(DEMO_SEED_KEY)).toBe('1');
+    expect(storage.map.get(DEMO_SEED_KEY)).toBe(DEMO_SEED_VERSION);
     // Close the disc to reach the Home launcher.
     await user.click(demo('start-button')!);
     await user.click(screen.getByRole('menuitem', { name: 'Close All Windows' }));
-    // Two burned CD-Rs on the shelf, progress badges, and a stamp on the cleared disc.
-    expect(screen.getByRole('tab', { name: /^Burned CD-Rs \(2\)/ })).toBeTruthy();
+    // Three burned CD-Rs on the shelf (one Arabic, with its language tag), progress badges, and a stamp on the cleared disc.
+    expect(screen.getByRole('tab', { name: /^Burned CD-Rs \(3\)/ })).toBeTruthy();
+    expect([...document.querySelectorAll('.pack-badge--lang')].map((e) => e.getAttribute('data-lang'))).toEqual(['ar']);
     const strip = document.querySelector('.home-mastery')!;
     expect(strip.textContent).toMatch(/[1-9]\d*\/\d+/);
     expect(document.querySelectorAll('.pack-progress__stamp').length).toBeGreaterThanOrEqual(2);
@@ -172,7 +221,7 @@ describe('?demo=1 in the app', () => {
 
   it('with no storage given, seeds sessionStorage and never touches localStorage', () => {
     render(<App search="?demo=1" />);
-    expect(sessionStorage.getItem(DEMO_SEED_KEY)).toBe('1');
+    expect(sessionStorage.getItem(DEMO_SEED_KEY)).toBe(DEMO_SEED_VERSION);
     const local = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).filter((k) => k?.startsWith('disclore97.'));
     expect(local).toEqual([]);
   });
@@ -203,6 +252,18 @@ describe('?demo=1 in the app', () => {
 
 describe('?open= and ?theme= links', () => {
   const open = (q: string, storage = memoryStorage()) => render(<App sources={[...prebakedDiscs]} storage={storage} search={q} />);
+
+  it('data-demo="language-ok" closes the Language dialog in any shell language', async () => {
+    const user = userEvent.setup();
+    open('?open=language&demo=1');
+    await user.click(demo('language-ar')!);
+    const ok = demo('language-ok')!;
+    expect(ok.closest('[role="dialog"]')).not.toBeNull();
+    expect(ok.textContent).toBe(TABLES.ar.dp_ok);
+    await user.click(ok);
+    expect(demo('language-ok')).toBeNull();
+    expect(screen.queryByRole('dialog', { name: TABLES.ar.lang_title })).toBeNull();
+  });
 
   it('open=display and open=language show their dialogs on load', () => {
     open('?open=display');

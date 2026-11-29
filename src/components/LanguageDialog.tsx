@@ -49,7 +49,9 @@ export function LanguageDialog({ locale, onChange, onClose }: LanguageDialogProp
           </fieldset>
           <p className="language-dialog__note">{tr('lang_note')}</p>
           <div className="display-properties__buttons language-dialog__buttons">
-            <BevelButton onClick={cancel}>{tr('dp_ok')}</BevelButton>
+            <BevelButton onClick={cancel} data-demo="language-ok">
+              {tr('dp_ok')}
+            </BevelButton>
           </div>
         </div>
       </Window>

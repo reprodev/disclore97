@@ -135,7 +135,7 @@
     <rect x="730" y="557" width="168" height="42" fill="#808080"/>
     <rect x="730" y="557" width="167" height="41" fill="#134A30"/>
     <text x="814" y="585" text-anchor="middle" font-family="Tahoma, 'MS Sans Serif', Arial, sans-serif" font-size="19" font-weight="bold" fill="#FFFFFF">Christmas</text>
-  <text x="640" y="638" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="20" font-style="italic" fill="#5C4D3C">Open source on GitHub • reprodev/disclore97 • Built with Kiro</text>
+  <text x="640" y="638" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="20" font-style="italic" fill="#5C4D3C">github.com/reprodev/disclore97 • Built with Kiro</text>
   
   <g transform="translate(0, 672)">
     <rect x="10" y="0" width="330" height="36" fill="#C0C0C0"/>

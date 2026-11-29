@@ -73,6 +73,7 @@ describe('Expansion Packs language tag', () => {
       ['\\.home \\.home-card__desc', '12px'],
       ['\\.home \\.home-group--editorial \\.groupbox__legend', '16px'],
       ['\\.home-hero__eyebrow', '11px'],
+      ['\\.home \\.home__note', '12px'],
     ] as const) {
       expect(home).toMatch(new RegExp(`${sel} \\{[^}]*line-height: ${lh}`));
     }

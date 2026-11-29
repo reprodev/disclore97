@@ -1024,6 +1024,7 @@
 .home .home__note {
   font-family: var(--font-serif);
   font-style: italic;
+  line-height: 12px;
 }
 
 /* Pinpointer: the last row offers to burn a Wikipedia disc for what was typed. */

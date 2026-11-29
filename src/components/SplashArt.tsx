@@ -1,4 +1,5 @@
 import { toTheme } from '../model/editions';
+import { useT } from '../i18n/LocaleContext';
 import type { Theme } from '../model/editions';
 import '../styles/splash.css';
 
@@ -47,13 +48,14 @@ function merlons(xs: number[], y: number, w: number, fill: string) {
  * and a CRT terminal on the right. Flat token colors only.
  */
 function ClassicHero() {
+  const tr = useT();
   return (
     <svg
       className="boot-hero__art"
       data-edition="classic"
       viewBox="0 0 200 80"
       role="img"
-      aria-label="A glowing CD-ROM disc in orbit rings between a castle keep and a CRT terminal"
+      aria-label={tr('art_classic')}
       shapeRendering="crispEdges"
       preserveAspectRatio="xMidYMid meet"
     >
@@ -288,13 +290,14 @@ const HAUNT_STARS: [number, number][] = [
 
 /** A haunted keep against a low amber crescent moon, with bats and a flickering lantern. */
 function HauntedHero() {
+  const tr = useT();
   return (
     <svg
       className="boot-hero__art"
       data-edition="haunted"
       viewBox="0 0 200 80"
       role="img"
-      aria-label="A haunted keep under an amber crescent moon, with bats and a flickering lantern"
+      aria-label={tr('art_haunted')}
       shapeRendering="crispEdges"
       preserveAspectRatio="xMidYMid meet"
     >
@@ -365,6 +368,7 @@ const SNOW: [number, number][] = [
 
 /** Snow-dusted evergreens under a starry winter night, a lit festive keep and cottage, and a golden star. */
 function ChristmasHero() {
+  const tr = useT();
   const pine = (x: number, base: number, h: number, key: string) => (
     <g key={key}>
       <rect x={x - 1} y={base - 3} width={2} height={4} fill={C.woodDark} />
@@ -382,7 +386,7 @@ function ChristmasHero() {
       data-edition="christmas"
       viewBox="0 0 200 80"
       role="img"
-      aria-label="Snow-dusted evergreens under a starry winter night, a lit festive keep and cottage with warm amber windows, and a golden star"
+      aria-label={tr('art_christmas')}
       shapeRendering="crispEdges"
       preserveAspectRatio="xMidYMid meet"
     >

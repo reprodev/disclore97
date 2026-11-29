@@ -1,3 +1,4 @@
+import type { MessageKey } from '../i18n';
 import type { DiscManifest } from '../model/manifest';
 
 /** Where a disc came from, for the tag on its Home card. */
@@ -23,6 +24,17 @@ export function discOrigin(disc: DiscManifest, builtIn: boolean): DiscOrigin {
   }
   return 'Disc Image';
 }
+
+/** The shell text for each origin tag. The origin itself stays English, as data for classes and tests. */
+export const ORIGIN_LABEL_KEYS: Readonly<Record<DiscOrigin, MessageKey>> = {
+  'Built-In': 'origin_builtin',
+  Wikipedia: 'origin_wikipedia',
+  GitHub: 'origin_github',
+  Web: 'origin_web',
+  Markdown: 'origin_markdown',
+  Outline: 'origin_outline',
+  'Disc Image': 'origin_image',
+};
 
 /** The badge class for an origin, for example `pack-badge--wikipedia`. */
 export function originClassName(origin: DiscOrigin): string {

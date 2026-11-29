@@ -1,4 +1,5 @@
 import type { HTMLAttributes } from 'react';
+import { useT } from '../i18n/LocaleContext';
 import { BevelButton } from './BevelButton';
 import '../styles/window.css';
 
@@ -73,6 +74,7 @@ export function TitleBar({
   maximized = false,
   barProps,
 }: TitleBarProps) {
+  const tr = useT();
   return (
     <div {...barProps} className="window-title-bar">
       <span id={titleId} className="window-title-text">
@@ -80,21 +82,21 @@ export function TitleBar({
       </span>
       <div className="window-controls">
         {onMinimize ? (
-          <BevelButton className="window-ctrl" aria-label="Minimize" onClick={() => onMinimize()}>
+          <BevelButton className="window-ctrl" aria-label={tr('win_minimize')} onClick={() => onMinimize()}>
             <Glyph kind="minimize" />
           </BevelButton>
         ) : null}
         {onToggleMaximize ? (
           <BevelButton
             className="window-ctrl"
-            aria-label={maximized ? 'Restore' : 'Maximize'}
+            aria-label={tr(maximized ? 'win_restore' : 'win_maximize')}
             onClick={() => onToggleMaximize()}
           >
             <Glyph kind={maximized ? 'restore' : 'maximize'} />
           </BevelButton>
         ) : null}
         {onClose ? (
-          <BevelButton className="window-close window-ctrl" aria-label="Close" onClick={() => onClose()}>
+          <BevelButton className="window-close window-ctrl" aria-label={tr('win_close')} onClick={() => onClose()}>
             <Glyph kind="close" />
           </BevelButton>
         ) : null}

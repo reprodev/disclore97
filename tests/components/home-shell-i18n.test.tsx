@@ -38,17 +38,17 @@ describe('Home shell strings', () => {
     for (const k of ['home_how1_term', 'home_how1_text', 'home_how2_term', 'home_how2_text', 'home_how3_term', 'home_how3_text'] as const) {
       expect(how).toContain(t('fr', k));
     }
-    const box = screen.getByRole('combobox', { name: /Pinpointer/ }) as HTMLInputElement;
+    const box = screen.getByRole('combobox', { name: new RegExp(t('fr', 'pin_label')) }) as HTMLInputElement;
     expect(box.placeholder).toBe('Rechercher dans tous les disques...');
-    expect(box.getAttribute('aria-label')).toBe('Pinpointer \u2014 Rechercher dans tous les disques...');
+    expect(box.getAttribute('aria-label')).toBe('Localisateur \u2014 Rechercher dans tous les disques...');
     expect(container.querySelector('.pack-card__meta')!.textContent).toMatch(/^\d+ sections \u2022 1 schéma \u2022 \d+ questions \u2022 1 donjon$/);
-    expect(screen.getByRole('group', { name: 'Home status bar' }).textContent).toContain('2 packs d’extension prêts');
+    expect(screen.getByRole('group', { name: t('fr', 'home_statusLabel') }).textContent).toContain('2 packs d’extension prêts');
   });
 
   it('the eyebrow follows the edition in the shell language', () => {
     const { container } = render(<App sources={[castlesDisc]} storage={memoryStorage({ [LOCALE_KEY]: 'de', 'disclore97.theme': 'haunted' })} />);
     expect(container.querySelector('.home-hero__eyebrow')!.textContent).toBe('Multimedia-Lexikon \u2022 Spukausgabe');
-    expect(screen.getByRole('group', { name: 'Home status bar' }).textContent).toContain('1 Erweiterungspaket bereit');
+    expect(screen.getByRole('group', { name: t('de', 'home_statusLabel') }).textContent).toContain('1 Erweiterungspaket bereit');
   });
 
   it('translates Save .json and Eject on a burned disc card, with their tooltips', () => {

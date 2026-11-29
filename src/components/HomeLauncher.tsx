@@ -219,7 +219,7 @@ export function HomeLauncher({
               <BevelButton
                 className="home-mastery__continue"
                 disabled={!onContinue}
-                title={continueTo ? `Continue: ${continueTo.label}` : 'Open a disc to start; this button brings you back to it.'}
+                title={continueTo ? tr('home_continueTo', { label: continueTo.label }) : tr('home_continueNone')}
                 onClick={() => onContinue?.()}
               >
                 {tr('mastery_continue')}
@@ -263,11 +263,11 @@ export function HomeLauncher({
                 empty={
                   noDiscs ? (
                     <>
-                      <p className="spotlight__fact">No facts yet: every fact here comes from a mounted disc.</p>
+                      <p className="spotlight__fact">{tr('home_dykEmpty')}</p>
                       {canTurnOnDemo ? (
                         <div className="spotlight__buttons">
                           <BevelButton className="spotlight__button" onClick={() => onToggleDemoDiscs!(true)}>
-                            Turn On Demo Discs
+                            {tr('pack_turnOnDemo')}
                           </BevelButton>
                         </div>
                       ) : null}
@@ -284,28 +284,28 @@ export function HomeLauncher({
                 <Card
                   icon="diagram"
                   title={tr('home_diagrams')}
-                  text="find and jump straight to pin diagrams"
+                  text={tr('home_descDiagrams')}
                   disabled={!hasDiagrams}
                   onClick={onQuickJump ? () => onQuickJump('diagram') : undefined}
                 />
                 <Card
                   icon="torch"
                   title={tr('home_keepmaze')}
-                  text="explore the trivia dungeon"
+                  text={tr('home_descKeepmaze')}
                   disabled={!hasDungeons}
                   onClick={onQuickJump ? () => onQuickJump('keepmaze') : undefined}
                 />
                 <Card
                   icon="castle"
                   title={tr('start_tour')}
-                  text="a guided walk through a disc, stop by stop"
+                  text={tr('home_descTour')}
                   disabled={!hasSections}
                   onClick={onQuickJump ? () => onQuickJump('tour') : undefined}
                 />
                 <Card
                   icon="key"
                   title={tr('start_flashcards')}
-                  text="drill trivia and Quick Facts as index cards"
+                  text={tr('home_descFlashcards')}
                   disabled={!hasSections}
                   onClick={onQuickJump ? () => onQuickJump('flashcards') : undefined}
                 />
@@ -313,18 +313,14 @@ export function HomeLauncher({
                   <Card
                     icon="book"
                     title={tr('home_surprise')}
-                    text={noDiscs ? 'needs a mounted disc' : 'open a random article from any disc'}
+                    text={noDiscs ? tr('home_descNeedsDisc') : tr('home_descSurprise')}
                     disabled={!hasSections}
                     onClick={surprise}
                   />
                 ) : null}
               </div>
               <p className="home__note">
-                {noDiscs
-                  ? canTurnOnDemo
-                    ? 'No discs are mounted. Burn or mount a disc, or turn on the Demo Discs, to use these.'
-                    : 'No discs are mounted. Burn or mount a disc to use these.'
-                  : 'Uses the last disc you opened, or the first one.'}
+                {noDiscs ? tr(canTurnOnDemo ? 'home_noteNoDiscsDemo' : 'home_noteNoDiscs') : tr('home_note')}
               </p>
             </Group>
 
@@ -333,14 +329,14 @@ export function HomeLauncher({
                 <Card
                   icon="cd"
                   title={tr('start_burn')}
-                  text="burn a Wikipedia topic, GitHub repo, or web page"
+                  text={tr('home_descBurn')}
                   onClick={onBurnNew}
                 />
                 {onMountImage ? (
                   <Card
                     icon="cd"
                     title={tr('start_mount')}
-                    text="open a disc image saved on this computer"
+                    text={tr('home_descMount')}
                     onClick={onMountImage}
                   />
                 ) : null}
@@ -348,7 +344,7 @@ export function HomeLauncher({
                   <Card
                     icon="book"
                     title={tr('start_dictionary')}
-                    text="look up a word on every mounted disc"
+                    text={tr('home_descDictionary')}
                     onClick={() => onOpenDictionary()}
                   />
                 ) : null}
@@ -356,28 +352,28 @@ export function HomeLauncher({
                   <Card
                     icon="notepad"
                     title={tr('menu_notebook')}
-                    text="your study notes for a disc"
+                    text={tr('home_descNotebook')}
                     onClick={() => onOpenNotebook()}
                   />
                 ) : null}
                 {onCycleTheme ? (
                   <Card
                     icon="torch"
-                    title={`Edition: ${edition.name}`}
-                    text="switch between Classic, Haunted, and Christmas"
+                    title={tr('menu_edition', { name: edition.name })}
+                    text={tr('home_descEdition')}
                     onClick={onCycleTheme}
                   />
                 ) : null}
                 <Card
                   icon="notepad"
                   title={tr('start_readme')}
-                  text="what DiscLore '97 and KeepMaze are"
+                  text={tr('home_descReadme')}
                   onClick={onOpenReadMe}
                 />
                 <Card
                   icon="key"
                   title={tr('start_replay')}
-                  text="watch the boot screen again"
+                  text={tr('home_descReplay')}
                   onClick={onReplaySplash}
                 />
               </div>
@@ -402,11 +398,11 @@ export function HomeLauncher({
           </div>
         </div>
 
-        <div className="status-bar home-status" role="group" aria-label="Home status bar">
-          <div className="status-bar__panel status-bar__panel--disc">DiscLore '97 Home</div>
+        <div className="status-bar home-status" role="group" aria-label={tr('home_statusLabel')}>
+          <div className="status-bar__panel status-bar__panel--disc">{tr('home_title')}</div>
           <div className="status-bar__panel status-bar__panel--view">{packs}</div>
           {archiveKey ? (
-            <div className="status-bar__panel status-bar__panel--stamp" title="You found the Archive Key.">
+            <div className="status-bar__panel status-bar__panel--stamp" title={tr('home_archiveKeyTitle')}>
               {ARCHIVE_KEY_STAMP}
             </div>
           ) : null}

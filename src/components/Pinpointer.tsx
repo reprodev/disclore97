@@ -1,9 +1,10 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { playModemChirp } from '../audio/audio';
-import { discOrigin, originClassName } from '../library/discOrigin';
-import { useT } from '../i18n/LocaleContext';
+import { discOrigin, ORIGIN_LABEL_KEYS, originClassName } from '../library/discOrigin';
+import { useLocale, useT } from '../i18n/LocaleContext';
 import { MODEM_WHISPER_ID, pinpointerWhisper } from '../model/easterEggs';
+import { discTextAttrs } from '../model/languages';
 import type { DiscManifest } from '../model/manifest';
 import { MIN_QUERY_CHARS, searchSections } from '../model/discSearch';
 import type { SectionRef } from '../model/discSearch';
@@ -36,6 +37,7 @@ export interface PinpointerProps {
  */
 export function Pinpointer({ discs, removableIds, onOpenSection, onBurnTopic, onNoMatches }: PinpointerProps) {
   const tr = useT();
+  const locale = useLocale();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -112,7 +114,7 @@ export function Pinpointer({ discs, removableIds, onOpenSection, onBurnTopic, on
   return (
     <div className="pinpointer">
       <label className="pinpointer__label" htmlFor={`${uid}-input`}>
-        Pinpointer
+        {tr('pin_label')}
       </label>
       <div className="pinpointer__field">
         <input
@@ -123,7 +125,7 @@ export function Pinpointer({ discs, removableIds, onOpenSection, onBurnTopic, on
           autoComplete="off"
           spellCheck={false}
           placeholder={tr('pin_placeholder')}
-          aria-label={`Pinpointer \u2014 ${tr('pin_placeholder')}`}
+          aria-label={`${tr('pin_label')} \u2014 ${tr('pin_placeholder')}`}
           aria-expanded={showList}
           aria-controls={listId}
           aria-autocomplete="list"
@@ -162,10 +164,15 @@ export function Pinpointer({ discs, removableIds, onOpenSection, onBurnTopic, on
                       onMouseEnter={() => setActive(i)}
                       onClick={() => choose(hit)}
                     >
-                      <span className="pinpointer__title">{hit.sectionTitle}</span>
-                      <span className="pinpointer__disc">{hit.discTitle}</span>
+                      {/* The article and disc titles are disc text, in the disc's own language and direction. */}
+                      <span className="pinpointer__title" {...discTextAttrs(disc?.language, locale)}>
+                        {hit.sectionTitle}
+                      </span>
+                      <span className="pinpointer__disc" {...discTextAttrs(disc?.language, locale)}>
+                        {hit.discTitle}
+                      </span>
                       <span className={`pack-badge ${originClassName(origin)}`} data-origin={origin}>
-                        {origin}
+                        {tr(ORIGIN_LABEL_KEYS[origin])}
                       </span>
                     </li>
                   );

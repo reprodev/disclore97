@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { playClick } from '../audio/audio';
-import { discOrigin, originClassName } from '../library/discOrigin';
+import { discOrigin, ORIGIN_LABEL_KEYS, originClassName } from '../library/discOrigin';
 import type { DiscManifest } from '../model/manifest';
 import type { DiscProgress } from '../model/mastery';
 import { useLocale, useT } from '../i18n/LocaleContext';
@@ -85,9 +85,9 @@ export function PackShelf({
     burned: burnedCount,
   };
   const labels: Record<PackFilter, string> = {
-    all: `All (${counts.all})`,
-    builtin: `Built-In (${counts.builtin})`,
-    burned: `Burned CD-Rs (${counts.burned})`,
+    all: tr('pack_tabAll', { n: counts.all }),
+    builtin: tr('pack_tabBuiltIn', { n: counts.builtin }),
+    burned: tr('pack_tabBurned', { n: counts.burned }),
   };
 
   const shown = discs.filter((d) => (filter === 'all' ? true : filter === 'burned' ? isBurned(d) : !isBurned(d)));
@@ -110,14 +110,14 @@ export function PackShelf({
   const turnOnDemo =
     onToggleDemoDiscs && !demoDiscs ? (
       <BevelButton className="pack-sample" onClick={() => onToggleDemoDiscs(true)}>
-        Turn On Demo Discs
+        {tr('pack_turnOnDemo')}
       </BevelButton>
     ) : null;
 
   return (
     <div className="pack-tabs-area">
       <div className="pack-tabs-bar">
-        <div className="pack-tabs" role="tablist" aria-label="Expansion Pack filter">
+        <div className="pack-tabs" role="tablist" aria-label={tr('pack_tabsLabel')}>
           {TABS.map((t, i) => (
             <button
               key={t}
@@ -137,7 +137,7 @@ export function PackShelf({
           ))}
         </div>
         {onToggleDemoDiscs ? (
-          <label className="win95-check pack-demo" title="Show or hide the built-in demo discs. Your burned and mounted discs stay.">
+          <label className="win95-check pack-demo" title={tr('pack_demoTitle')}>
             <input
               type="checkbox"
               className="win95-check__box"
@@ -147,7 +147,7 @@ export function PackShelf({
                 onToggleDemoDiscs(e.target.checked);
               }}
             />
-            <span className="win95-check__label">{`Demo Discs (${DEMO_DISC_COUNT} Built-In)`}</span>
+            <span className="win95-check__label">{tr('pack_demoToggle', { n: DEMO_DISC_COUNT })}</span>
           </label>
         ) : null}
       </div>
@@ -156,49 +156,47 @@ export function PackShelf({
           <div className="pack-shelf__empty">
             <p className="home__empty pack-shelf__message">
               {filter === 'burned'
-                ? 'No burned CD-Rs yet. Burn a new disc, or mount a saved disc image.'
+                ? tr('pack_emptyBurned')
                 : filter === 'builtin' && !demoDiscs
-                  ? 'The Demo Discs are turned off.'
-                  : 'No discs are available.'}
+                  ? tr('pack_emptyDemoOff')
+                  : tr('pack_emptyNone')}
             </p>
             {filter !== 'burned' && discs.length === 0 && (onBurnNew || onMountImage || turnOnDemo) ? (
               <>
                 <p className="home__empty pack-shelf__message">
-                  {turnOnDemo
-                    ? 'Burn a new disc, mount a saved disc image, or turn the Demo Discs back on.'
-                    : 'Burn a new disc, or mount a saved disc image.'}
+                  {turnOnDemo ? tr('pack_emptyHintDemo') : tr('pack_emptyHint')}
                 </p>
-                <div className="pack-samples" role="group" aria-label="Get started">
+                <div className="pack-samples" role="group" aria-label={tr('pack_getStarted')}>
                   {onBurnNew ? (
                     <BevelButton className="pack-sample" onClick={onBurnNew}>
-                      Burn New CD-R Disc...
+                      {tr('start_burn')}
                     </BevelButton>
                   ) : null}
                   {onMountImage ? (
                     <BevelButton className="pack-sample" onClick={onMountImage}>
-                      Mount Disc Image (.json)...
+                      {tr('start_mount')}
                     </BevelButton>
                   ) : null}
                   {turnOnDemo}
                 </div>
               </>
             ) : filter === 'builtin' && turnOnDemo ? (
-              <div className="pack-samples" role="group" aria-label="Demo Discs">
+              <div className="pack-samples" role="group" aria-label={tr('pack_demoGroup')}>
                 {turnOnDemo}
               </div>
             ) : null}
             {filter === 'burned' && onBurnSample ? (
-              <div className="pack-samples" role="group" aria-label="Sample burns">
+              <div className="pack-samples" role="group" aria-label={tr('pack_samplesLabel')}>
                 {sampleBurns.map((s) => (
                   <BevelButton key={s.topic} className="pack-sample" onClick={() => onBurnSample(s.topic)}>
-                    {s.label}
+                    {tr('pack_sampleBurn', { topic: s.topic })}
                   </BevelButton>
                 ))}
               </div>
             ) : null}
           </div>
         ) : (
-          <ul className="pack-grid" aria-label="Discs">
+          <ul className="pack-grid" aria-label={tr('pack_listLabel')}>
             {shown.map((disc) => {
               const burned = isBurned(disc);
               const origin = discOrigin(disc, !burned);
@@ -223,7 +221,7 @@ export function PackShelf({
                   <div className="pack-tile__foot">
                     <span className="pack-tile__tags">
                       <span className={`pack-badge ${originClassName(origin)}`} data-origin={origin}>
-                        {origin}
+                        {tr(ORIGIN_LABEL_KEYS[origin])}
                       </span>
                       {language !== locale ? (
                         <span className="pack-badge pack-badge--lang" data-lang={language} title={tr('pack_langTitle', { language: LANGUAGE_NAMES[language] })}>

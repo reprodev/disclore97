@@ -48,7 +48,7 @@ describe('multi-language shell', () => {
     expect(screen.getByRole('dialog', { name: 'Langue' })).toBeTruthy();
     await user.keyboard('{Escape}');
     expect(screen.getByText('Accès rapides')).toBeTruthy();
-    expect(screen.getByRole('group', { name: 'Home status bar' }).textContent).toContain('CD-ROM : exécution automatique prête');
+    expect(screen.getByRole('group', { name: 'Barre d’état de l’accueil' }).textContent).toContain('CD-ROM : exécution automatique prête');
   });
 
   it('Arabic sets dir="rtl" on the shell and translates the Start menu', async () => {

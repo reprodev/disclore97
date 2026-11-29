@@ -90,6 +90,7 @@ The article screenshot shows text from the English Wikipedia article [Apollo 11]
 - **A clean desktop and Display Properties.** The desktop holds only Burn CD-R, Dictionary, ReadMe.txt, pinned notes, and a Recycle Bin, with a right-click menu and a tray clock. **Display Properties / Change Wallpaper...** offers 6 wallpapers: Edition Default, Classic Teal, Midnight Slate, 1997 Crosshatch Tile, Parchment Desk, and Blueprint Grid.
 - **12-language shell.** **Start > Language...** switches every menu, dialog, and label between English, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Japanese, Korean, Chinese, and Arabic, which runs right to left. A disc keeps its own language and direction inside any shell.
 - **14-language Wikipedia burns.** The Burn dialog's **Wikipedia Language** list adds Swedish and Turkish to the 12. The compiler writes the generated wording (filler articles, trivia, room names, the diagram title) in the disc's language, while the disc's structure stays the same in every language.
+- **Multilingual starters.** In a non-English shell, the Burn dialog's starter chips are Wikipedia topics in that language, and **Language Starter Packs** mounts a short offline study disc in any of the 11 non-English shell languages. See [Language Starter Packs](#language-starter-packs).
 - **The 1997 Disc Assistant.** A small pixel companion (a CD-ROM buddy, a glowing ghost, or a festive elf, by edition), who wears a graduation mortarboard cap with a gold tassel in all three editions. On Home he sits inside the Home window under Did You Know, so he covers nothing. In a disc window he floats in the corner, and on a phone he folds into a slim bar above the taskbar. He gives one playful line and one button for the next step: burn a first disc, continue studying, burn a search that found nothing, or open the article a wrong KeepMaze door cited. Hide or restore him four ways: the **×** on the widget, **Start > Disc Assistant** (works from anywhere, including Home), **Display Properties > Show the Disc Assistant**, or **Help > Disc Assistant** inside a disc window. The choice is saved.
 - **Installable and offline.** A Web App Manifest and a small service worker make the site installable. After one visit the app shell is cached, so built-in discs and discs burned into `localStorage` can be studied with no connection. `/api/*` is never cached.
 - **Easter eggs.** A few 1997 secrets hide around the desktop and the Pinpointer, from liner notes to a Starfield screensaver.
@@ -188,10 +189,12 @@ src/
   audio/       The only code that touches AudioContext (effects and ambience), plus Web Speech narration.
   components/  Win95 components: windows, viewers, MediaReel, Picture Viewer, KeepMaze UI.
   discs/       The four built-in discs and the loader.
+  packs/       Source notes for the 11 Language Starter Packs. Not imported by the app; npm run packs compiles them.
   i18n/        The 12 shell dictionaries, the key list, and the locale context.
   styles/      CSS, with all colors defined once in tokens.css.
   pwa.ts       Registers the service worker in production builds.
-public/        favicon.svg, manifest.webmanifest, and sw.js (the offline app shell).
+public/        favicon.svg, manifest.webmanifest, sw.js (the offline app shell), and packs/ (the 11
+               Language Starter Pack discs, fetched only on Mount).
 functions/api/ Cloudflare Pages Functions: extract.ts, topic.ts and define.ts.
 ```
 
@@ -236,7 +239,7 @@ Four source kinds are supported:
 
 **Pictures.** A disc can carry up to 8 pictures. Only public `https` image addresses are kept. The compiler and the validator reject `http`, `javascript:`, `data:`, localhost and private addresses, credentials, odd ports, and SVG files.
 
-**Starter topics.** While the box is empty or holds a plain topic, the Burn dialog shows **Try a starter topic:** with four one-click chips (Lighthouse, Apollo 11, Alan Turing, Bioluminescence). A chip fills the box and burns that topic at once.
+**Starter topics.** While the box is empty or holds a plain topic, the Burn dialog shows **Try a starter topic:** with one-click chips. A chip fills the box and burns that topic at once. The chips follow the **Wikipedia Language** list, which starts on the shell language. English keeps its four chips (Lighthouse, Apollo 11, Alan Turing, Bioluminescence). The other 13 Wikipedia languages get three well-known article titles each, for example *Phare, Apollo 11, Marie Curie* in French or *灯台, アポロ11号, 葛飾北斎* in Japanese. Each chip label carries its language's `lang` and `dir`, so Arabic topics read right to left in any shell.
 
 **Sample burns.** While the library has no burned discs, the empty **Burned CD-Rs** tab on the Home shelf offers three quick-start buttons: **Burn Sample: Halloween**, **Burn Sample: Gothic fiction**, and **Burn Sample: CD-ROM**. Each opens the Burn dialog and starts a Wikipedia topic burn for that topic (or the offline outline, if the lookup fails). The topics depend on the active edition: Haunted offers Halloween, Gothic fiction, and Ghostlore, and Christmas offers Christmas, A Christmas Carol, and Christmas tree.
 
@@ -248,6 +251,15 @@ Any disc can be exported and shared as a plain `.json` file.
 - **File > Mount Disc Image (.json)...**, or the **Mount Disc Image** card under Utilities on the Home window, opens a file picker. The file goes through `JSON.parse` and then `loadDisc(parsed, false)`, the same validator and BFS solver every burned disc passes, including the safe-media rules. A file that is not JSON, not a disc, too large (over 5 MB), reuses a built-in disc's ID, or fails validation is rejected with a Win95 message box that lists the first problems, and nothing is mounted. A valid disc opens and is added to the `localStorage` library.
 
 Because a disc image is just the manifest, it works offline and can be edited by hand. The validator is the only gatekeeper, so treat images from other people like any other downloaded file.
+
+### Language Starter Packs
+
+The Burn dialog has a **Language Starter Packs** group: pick a language and press **Mount Starter Disc** to add a short, pre-compiled study disc in that language. There is one pack for each non-English shell language (French, German, Spanish, Italian, Portuguese, Dutch, Polish, Japanese, Korean, Chinese, and Arabic), each an original five-article note about lighthouses. A non-English shell starts the list on its own language.
+
+- **Nothing in the first load.** The packs are static files in `public/packs/<code>.json` (about 12 to 15 KB each). The picker is a lazy chunk that loads when the Burn dialog opens, and a pack file is fetched only on Mount, so the 4 built-in discs and the initial bundle are unchanged.
+- **Same gate as a disc image.** A pack is fetched from the site itself, refused if the reply is HTML (a missing file), and then goes through `JSON.parse` and `loadDisc(manifest, false)`. It must also be in the language it was asked for. A pack that fails shows a message in the dialog, and nothing is mounted.
+- **Offline after one download.** A mounted pack is saved to the `localStorage` library like any burned disc, shows under **Burned CD-Rs**, and carries its language tag (`FR`, `DE`, `AR`, and so on) on the Home shelf.
+- **Built from source.** The notes are in `src/packs/sources.ts`, which the app never imports. `npm run packs` compiles each note with `compileDisc(source, { language })` and writes the JSON files. A normal `npm test` fails if a committed pack no longer matches its note, and checks that every paragraph sits under its own heading.
 
 ### The server functions
 
@@ -288,6 +300,7 @@ npm run dev        # start the Vite dev server
 npm test           # run the test suite once
 npm run lint       # run ESLint
 npm run build      # type-check and build to dist/
+npm run packs      # rebuild public/packs/*.json from src/packs/sources.ts
 ```
 
 `npm run dev` also serves `/api/extract`, `/api/topic` and `/api/define`, through a small Vite middleware plugin in `vite.config.ts`. It calls the same handlers as the Pages Functions. It applies only to the dev server (`apply: 'serve'`), so it is not part of `npm run build` or the deployed site. Burning web pages and topics, and Dictionary definitions, work in dev with no extra setup.

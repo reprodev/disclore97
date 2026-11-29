@@ -45,12 +45,14 @@ function devExtractApi(): Plugin {
 
 /**
  * Splits the production bundle so no chunk passes Vite's 500 kB warning: React and React DOM in one
- * vendor chunk, and the four built-in discs (pure data) in another. Build-only: Vitest does not bundle.
+ * vendor chunk, the four built-in discs (pure data) in another, and the twelve shell dictionaries (also
+ * pure data) in a third. Build-only: Vitest does not bundle.
  */
 function manualChunks(id: string): string | undefined {
   const path = id.replace(/\\/g, '/');
   if (/\/node_modules\/(react|react-dom|scheduler)\//.test(path)) return 'react-vendor';
   if (path.includes('/src/discs/')) return 'discs';
+  if (path.includes('/src/i18n/locales/')) return 'i18n';
   return undefined;
 }
 

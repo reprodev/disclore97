@@ -53,6 +53,12 @@ export interface DiscBrowserProps {
   onOpenDictionary?: (word?: string) => void;
   /** Opens the Keyboard Shortcuts dialog. Omit to hide the Help menu. */
   onOpenShortcuts?: () => void;
+  /** Whether the Disc Assistant is on, for its check mark in the Help menu. */
+  assistantOn?: boolean;
+  /** Turns the Disc Assistant on or off. Omit to leave it out of the Help menu. */
+  onToggleAssistant?: (on: boolean) => void;
+  /** Told the Pinpointer text when no local article matches it (null otherwise). */
+  onPinpointerNoMatch?: (query: string | null) => void;
   /** Section ids of the open disc that were already read. */
   visited?: readonly string[];
   /** Current view in the open disc. Drives the sidebar highlight, breadcrumb, and status bar. */
@@ -170,6 +176,9 @@ export function DiscBrowser({
   onOpenNotebook,
   onOpenDictionary,
   onOpenShortcuts,
+  assistantOn = true,
+  onToggleAssistant,
+  onPinpointerNoMatch,
   visited,
   view = null,
   main,
@@ -294,7 +303,19 @@ export function DiscBrowser({
                     : []),
                 ],
               },
-              ...(onOpenShortcuts ? [{ label: tr('menu_help'), items: [{ label: tr('menu_shortcuts'), onSelect: onOpenShortcuts }] }] : []),
+              ...(onOpenShortcuts
+                ? [
+                    {
+                      label: tr('menu_help'),
+                      items: [
+                        { label: tr('menu_shortcuts'), onSelect: onOpenShortcuts },
+                        ...(onToggleAssistant
+                          ? [{ label: tr('asst_title'), checked: assistantOn, onSelect: () => onToggleAssistant(!assistantOn) }]
+                          : []),
+                      ],
+                    },
+                  ]
+                : []),
             ]}
           />
         }
@@ -412,6 +433,7 @@ export function DiscBrowser({
         discProgress={discProgress}
         continueTo={continueTo}
         onContinue={onContinue}
+        onPinpointerNoMatch={onPinpointerNoMatch}
       />
     </div>
   );

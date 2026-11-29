@@ -21,6 +21,11 @@ export interface PinpointerProps {
    * `Burn CD-R for "..." (Wikipedia)...` row, even when no article matches.
    */
   onBurnTopic?: (topic: string) => void;
+  /**
+   * Told the search text whenever it is long enough to search and no local article matches, and
+   * null otherwise (and when the Pinpointer goes away). The Disc Assistant offers to burn it.
+   */
+  onNoMatches?: (query: string | null) => void;
 }
 
 /**
@@ -29,7 +34,7 @@ export interface PinpointerProps {
  * The last row offers to burn a Wikipedia disc for what was typed. Escape, or emptying the
  * box, closes the list.
  */
-export function Pinpointer({ discs, removableIds, onOpenSection, onBurnTopic }: PinpointerProps) {
+export function Pinpointer({ discs, removableIds, onOpenSection, onBurnTopic, onNoMatches }: PinpointerProps) {
   const tr = useT();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -42,6 +47,15 @@ export function Pinpointer({ discs, removableIds, onOpenSection, onBurnTopic }: 
   const hits = useMemo(() => searchSections(discs, query), [discs, query]);
   const showList = open && searching;
   const byId = useMemo(() => new Map(discs.map((d) => [d.disc_id, d])), [discs]);
+
+  // It follows the typed text, not the open list, so clicking elsewhere does not change the answer.
+  const noMatch = searching && hits.length === 0 ? topic : null;
+  const noMatchRef = useRef(onNoMatches);
+  noMatchRef.current = onNoMatches;
+  useEffect(() => {
+    noMatchRef.current?.(noMatch);
+  }, [noMatch]);
+  useEffect(() => () => noMatchRef.current?.(null), []);
 
   // Easter egg: a few old words get a quiet one-line whisper under the results. It is not a row,
   // so the results and the Burn CD-R row work exactly as they always do.
@@ -128,9 +142,12 @@ export function Pinpointer({ discs, removableIds, onOpenSection, onBurnTopic }: 
           // Mouse presses must not take focus from the input, or the list would close before the click lands.
           <div className="pinpointer__results" onMouseDown={(e) => e.preventDefault()}>
             {rowCount === 0 && !whisper ? (
-              <p className="pinpointer__empty">No matching articles.</p>
+              <>
+                <p className="pinpointer__empty">{tr('pin_empty')}</p>
+                <p className="pinpointer__empty-hint">{tr('pin_emptyHint')}</p>
+              </>
             ) : rowCount === 0 ? null : (
-              <ul id={listId} role="listbox" aria-label="Matching articles" className="pinpointer__list">
+              <ul id={listId} role="listbox" aria-label={tr('pin_listLabel')} className="pinpointer__list">
                 {hits.map((hit, i) => {
                   const disc = byId.get(hit.discId);
                   const origin = disc ? discOrigin(disc, !(removableIds?.has(hit.discId) ?? false)) : 'Disc Image';
@@ -160,11 +177,11 @@ export function Pinpointer({ discs, removableIds, onOpenSection, onBurnTopic }: 
                     aria-selected={current === hits.length}
                     data-active={current === hits.length ? 'true' : 'false'}
                     className="pinpointer__hit pinpointer__burn"
-                    title={`Burn a CD-R about "${topic}" from Wikipedia`}
+                    title={tr('pin_burnTitle', { topic })}
                     onMouseEnter={() => setActive(hits.length)}
                     onClick={burn}
                   >
-                    <span className="pinpointer__title">{`Burn CD-R for "${topic}" (Wikipedia)...`}</span>
+                    <span className="pinpointer__title">{tr('pin_burnRow', { topic })}</span>
                   </li>
                 ) : null}
               </ul>

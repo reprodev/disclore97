@@ -27,6 +27,8 @@ export interface KeepMazeUIProps {
   dungeon: Dungeon;
   /** Opens a section in the Article_Viewer. */
   onOpenSection: (sectionId: string) => void;
+  /** Told the cited section id while a wrong-door notice is showing, and null when it goes away. */
+  onWrongDoor?: (sectionId: string | null) => void;
   /** Where the disc's Personal Best is kept. Without it, no best is recorded or shown. */
   storage?: StorageLike;
   /** Injected for tests; defaults to Math.random. */
@@ -54,6 +56,7 @@ export function KeepMazeUI({
   disc,
   dungeon,
   onOpenSection,
+  onWrongDoor,
   storage,
   rng = Math.random,
   today = () => new Date(),
@@ -73,6 +76,14 @@ export function KeepMazeUI({
     initGame(dungeon, questions, rng),
   );
   const [started, setStarted] = useState(false);
+  // The Disc Assistant follows the wrong-door notice: on while it shows, off when it goes or the maze closes.
+  const wrongDoorRef = useRef(onWrongDoor);
+  wrongDoorRef.current = onWrongDoor;
+  const wrongSectionId = state.lastWrong?.section_id ?? null;
+  useEffect(() => {
+    wrongDoorRef.current?.(wrongSectionId);
+  }, [wrongSectionId]);
+  useEffect(() => () => wrongDoorRef.current?.(null), []);
   /**
    * Daily Challenge: today's date (fixed when the view opens) seeds the question order, so every run
    * of the day on this dungeon asks the same questions in the same order. The run is timed, and the

@@ -5,6 +5,7 @@ import type { BurnResult } from '../adapters/burn';
 import { ERROR_MESSAGES } from '../adapters/errors';
 import type { BurnError, FetchLike } from '../adapters/types';
 import { useT } from '../i18n/LocaleContext';
+import type { MessageKey } from '../i18n';
 import { LANGUAGE_NAMES, toWikiLanguage, WIKI_LANGUAGES } from '../model/languages';
 import type { WikiLanguage } from '../model/languages';
 import type { DiscManifest } from '../model/manifest';
@@ -178,6 +179,9 @@ export function BurnDialog({
   // Typing clears the error, so the box still holds the address that failed.
   const failedInput = error && !isOfflineNotice && WIKI_FALLBACK_CODES.has(error.code) ? parseInput(text) : undefined;
   const wikiTopic = failedInput?.ok && failedInput.kind === 'webpage' ? topicFromUrl(failedInput.url) : undefined;
+  // The quip points at the button that is really there: Burn offline, then Try as Wikipedia topic, then Burn.
+  const quipKey: MessageKey =
+    error?.code === 'empty-input' ? 'burn_quipEmpty' : offlineTopic ? 'burn_quipOffline' : wikiTopic ? 'burn_quipWiki' : 'burn_quipRetry';
 
   return (
     <div ref={layerRef} className="modal-layer">
@@ -216,6 +220,8 @@ export function BurnDialog({
             {error ? (
               <>
                 <p>{message}</p>
+                {/* A 1997 aside that always names the exact button to press next. */}
+                <p className="burn-error__quip">{tr(quipKey)}</p>
                 {error.code === 'validation-failed' && error.validation && error.validation.length > 0 ? (
                   <ul>
                     {error.validation.map((v, i) => (
@@ -229,17 +235,17 @@ export function BurnDialog({
                   <div className="burn-error__actions">
                     {offlineTopic ? (
                       <BevelButton disabled={busy} onClick={() => onBurnOffline(offlineTopic)}>
-                        {`Burn offline from "${offlineTopic}"`}
+                        {tr('burn_offlineFrom', { topic: offlineTopic })}
                       </BevelButton>
                     ) : null}
                     {wikiTopic ? (
                       <BevelButton
                         className="burn-error__wiki"
                         disabled={busy}
-                        title={`Burn "${wikiTopic}" from English Wikipedia instead of the page`}
+                        title={tr('burn_tryWikiTitle', { topic: wikiTopic })}
                         onClick={() => onTryTopic(wikiTopic)}
                       >
-                        {`Try as Wikipedia topic: "${wikiTopic}"`}
+                        {tr('burn_tryWiki', { topic: wikiTopic })}
                       </BevelButton>
                     ) : null}
                   </div>

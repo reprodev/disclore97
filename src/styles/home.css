@@ -785,6 +785,14 @@
   color: var(--color-bevel-shadow);
 }
 
+/* The joke and the next step under an empty result, in ink so it reads at small size. */
+.pinpointer__empty-hint {
+  margin: 0;
+  padding: 0 6px 6px;
+  font-size: 11px;
+  color: var(--color-ink);
+}
+
 /* Did You Know?: an ivory box with a gold double rule and a burgundy serif heading. */
 .spotlight {
   flex: 0 0 auto;

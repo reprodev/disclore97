@@ -68,6 +68,8 @@ export interface HomeLauncherProps {
   continueTo?: ContinueTarget;
   /** Jumps back to the last disc and article. Omit to dim the button. */
   onContinue?: () => void;
+  /** Told the Pinpointer text when no local article matches it (null otherwise), for the Disc Assistant. */
+  onPinpointerNoMatch?: (query: string | null) => void;
 }
 
 function Card({
@@ -149,6 +151,7 @@ export function HomeLauncher({
   discProgress,
   continueTo,
   onContinue,
+  onPinpointerNoMatch,
 }: HomeLauncherProps) {
   const noDiscs = discs.length === 0;
   const canTurnOnDemo = onToggleDemoDiscs !== undefined && !demoDiscs;
@@ -231,6 +234,7 @@ export function HomeLauncher({
                 removableIds={removableIds}
                 onOpenSection={onOpenSection}
                 onBurnTopic={onBurnSample}
+                onNoMatches={onPinpointerNoMatch}
               />
             ) : null}
             <PackShelf

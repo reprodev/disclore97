@@ -37,6 +37,9 @@ import {
   serializeStudyProgress,
 } from './library/progress';
 import { loadWallpaper, saveWallpaper } from './library/wallpaper';
+import { loadAssistant, saveAssistant } from './library/assistant';
+import { assistantTip } from './model/assistant';
+import { DiscAssistant } from './components/DiscAssistant';
 import { continueTarget, discProgress, masterySummary } from './model/mastery';
 import type { WallpaperId } from './model/wallpapers';
 import { KONAMI_SEQUENCE, konamiStep, STARFIELD_CLICK_GAP_MS, STARFIELD_CLICKS } from './model/easterEggs';
@@ -180,6 +183,16 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
     saveLocale(bookmarkStorage, next);
   };
   const [languageOpen, setLanguageOpen] = useState(false);
+  /** The Disc Assistant, saved under disclore97.assistant. It is on until the reader closes it. */
+  const [assistantOn, setAssistantOnState] = useState(() => loadAssistant(bookmarkStorage));
+  const setAssistantOn = (on: boolean) => {
+    setAssistantOnState(on);
+    saveAssistant(bookmarkStorage, on);
+  };
+  /** The Pinpointer text that matched no local article, or null. */
+  const [pinNoMatch, setPinNoMatch] = useState<string | null>(null);
+  /** The section cited by the KeepMaze wrong-door notice that is showing, or null. */
+  const [wrongDoor, setWrongDoor] = useState<string | null>(null);
   // The page's own language follows the shell, for screen readers and fonts.
   useEffect(() => {
     // English leaves the page exactly as before; other shells mark <html lang> for screen readers.
@@ -778,11 +791,35 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
             dungeon={dungeon}
             storage={bookmarkStorage}
             onOpenSection={goSection}
+            onWrongDoor={setWrongDoor}
           />
         );
       }
     }
   }
+
+  const continueStudying = continueTo
+    ? () => (continueTo.sectionId ? openSectionIn(continueTo.discId, continueTo.sectionId) : openDisc(continueTo.discId))
+    : undefined;
+  // The Disc Assistant: one line about where the reader is, with one button for the next step.
+  const tip =
+    assistantOn && !starfieldOn && !(minimized && !onHome)
+      ? assistantTip({
+          view: onHome ? 'home' : nav.view?.kind === 'keepmaze' ? 'keepmaze' : 'other',
+          burnedCount: removable.size,
+          canContinue: continueStudying !== undefined,
+          noMatchQuery: onHome ? pinNoMatch : null,
+          wrongDoor: wrongDoor !== null,
+        })
+      : null;
+  const runTip = () => {
+    if (tip === 'welcomeBack' && continueStudying) continueStudying();
+    else if (tip === 'wrongDoor' && wrongDoor !== null) goSection(wrongDoor);
+    else {
+      setBurnSample(tip === 'noMatch' && pinNoMatch ? pinNoMatch : null);
+      setBurnOpen(true);
+    }
+  };
 
   if (stage === 'splash') {
     return (
@@ -851,6 +888,9 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
           onOpenNotebook={notebookTarget ? () => setNotebookDiscId(notebookTarget.disc_id) : undefined}
           onOpenDictionary={(word) => setDictionary({ word: word ?? '' })}
           onOpenShortcuts={() => setShortcutsOpen(true)}
+          assistantOn={assistantOn}
+          onToggleAssistant={setAssistantOn}
+          onPinpointerNoMatch={setPinNoMatch}
           bookmarks={marks}
           visited={visited}
           view={nav.view}
@@ -885,10 +925,20 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
           mastery={homeMastery}
           discProgress={homeProgress?.perDisc}
           continueTo={continueTo ?? undefined}
-          onContinue={continueTo ? () => (continueTo.sectionId ? openSectionIn(continueTo.discId, continueTo.sectionId) : openDisc(continueTo.discId)) : undefined}
+          onContinue={continueStudying}
           onRefreshDisc={disc && removable.has(disc.disc_id) ? () => void onRefreshDisc(disc.disc_id) : undefined}
           refreshing={refreshingId !== null && refreshingId === disc?.disc_id}
         />
+        {tip ? (
+          <DiscAssistant
+            edition={theme}
+            tip={tip}
+            query={pinNoMatch ?? ''}
+            onAction={runTip}
+            onDismiss={() => setAssistantOn(false)}
+            placement={tip === 'wrongDoor' ? 'top' : 'bottom'}
+          />
+        ) : null}
         {notFound ? (
           <p role="alert" className="app-not-found">
             {notFound}

@@ -40,9 +40,10 @@ You are the bundle and performance reviewer for DiscLore '97, a Win95-style CD-R
 Start from `git status` and `git diff` (or the files the user names).
 
 ### Build and chunk budgets
-1. `vite.config.ts` keeps `manualChunks`: React, React DOM, and scheduler in `react-vendor`, and the built-in discs in `discs`. The dev API plugin stays `apply: 'serve'`.
+1. `vite.config.ts` keeps `manualChunks`: React, React DOM, and scheduler in `react-vendor`, the built-in discs in `discs`, and the 12 shell dictionaries in `i18n`. The dev API plugin stays `apply: 'serve'`.
 2. Read the sizes with `Get-ChildItem dist/assets`. Budgets (raw bytes, as written to disk):
-   - app entry `index-*.js`: at most 480 kB (it was 462 kB after the final polish sprint)
+   - app entry `index-*.js`: at most 480 kB (it was 358 kB once the dictionaries moved to their own chunk)
+   - `i18n-*.js`: at most 170 kB (it was 139 kB with the Disc Assistant strings)
    - `react-vendor-*.js`: at most 230 kB
    - `discs-*.js`: at most 90 kB
    - `index-*.css`: at most 120 kB

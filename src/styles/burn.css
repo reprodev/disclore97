@@ -98,6 +98,14 @@
   display: none;
 }
 
+/* The 1997 aside under an error: ink on the surface, so the joke and the next button read clearly. */
+.burn-error__quip {
+  margin: 4px 0 0;
+  font-size: 11px;
+  font-style: italic;
+  color: var(--color-ink);
+}
+
 .burn-dialog button:focus-visible {
   outline: 1px dotted var(--color-bevel-edge);
   outline-offset: -4px;

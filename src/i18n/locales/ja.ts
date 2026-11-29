@@ -173,6 +173,7 @@ export const ja: TranslationTable = {
   pack_eject: "取り出す",
   pack_saveTitle: "「{title}」を .json ディスク イメージとして保存",
   pack_ejectTitle: "「{title}」をライブラリから取り出す",
+  pack_langTitle: "ディスクの言語: {language}",
   dyk_title: "ご存じですか?",
   dyk_next: "次の豆知識",
   dyk_open: "記事を開く",

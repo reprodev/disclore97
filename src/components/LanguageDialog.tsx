@@ -35,7 +35,7 @@ export function LanguageDialog({ locale, onChange, onClose }: LanguageDialogProp
                   type="radio"
                   name={name}
                   value={code}
-              data-demo={`language-${code}`}
+                  data-demo={`language-${code}`}
                   checked={code === locale}
                   onChange={() => {
                     playClick();

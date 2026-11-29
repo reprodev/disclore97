@@ -173,6 +173,7 @@ export const ko: TranslationTable = {
   pack_eject: "꺼내기",
   pack_saveTitle: "“{title}”을(를) .json 디스크 이미지로 저장",
   pack_ejectTitle: "“{title}”을(를) 라이브러리에서 꺼내기",
+  pack_langTitle: "디스크 언어: {language}",
   dyk_title: "알고 계셨나요?",
   dyk_next: "다음 상식",
   dyk_open: "문서 열기",

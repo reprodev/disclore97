@@ -173,6 +173,7 @@ export const ar: TranslationTable = {
   pack_eject: "إخراج",
   pack_saveTitle: "حفظ «{title}» كصورة قرص .json",
   pack_ejectTitle: "إخراج «{title}» من المكتبة",
+  pack_langTitle: "لغة القرص: {language}",
   dyk_title: "هل تعلم؟",
   dyk_next: "الحقيقة التالية",
   dyk_open: "فتح المقالة",

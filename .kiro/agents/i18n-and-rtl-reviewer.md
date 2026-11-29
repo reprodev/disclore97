@@ -72,9 +72,10 @@ Run these one at a time and report the exact result lines:
 
 1. `npx vitest --run tests/i18n/`
 2. `npx vitest --run tests/compiler/`
-3. `npx vitest --run tests/components/multilang-booklet.test.tsx tests/components/home-shell-i18n.test.tsx tests/components/mastery-progress.test.tsx`
-4. `npx tsc --noEmit`
-5. `npm run lint`
+3. `npx vitest --run tests/components/multilang-booklet.test.tsx tests/components/home-shell-i18n.test.tsx tests/components/mastery-progress.test.tsx tests/components/pack-language-badge.test.tsx`
+4. `npx vitest --run tests/components/start-links-editions.test.tsx` (the Did You Know shell-language priority, `?open=language`, and the `data-demo="language-<code>"` hooks)
+5. `npx tsc --noEmit`
+6. `npm run lint`
 
 Do not run `npm run build`, because it writes `dist/`. Real RTL layout needs a browser. If none was provided, say which checks you could only review in CSS.
 

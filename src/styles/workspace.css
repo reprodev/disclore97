@@ -300,6 +300,8 @@
 .status-bar__panel {
   min-width: 0;
   padding: 1px 6px;
+  /* A fixed line box, so CJK and Arabic fonts keep the one-line Win95 status bar height. */
+  line-height: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

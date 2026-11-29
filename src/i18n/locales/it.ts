@@ -173,6 +173,7 @@ export const it: TranslationTable = {
   pack_eject: "Espelli",
   pack_saveTitle: "Salva «{title}» come immagine disco .json",
   pack_ejectTitle: "Espelli «{title}» dalla libreria",
+  pack_langTitle: "Lingua del disco: {language}",
   dyk_title: "Lo sapevi?",
   dyk_next: "Curiosità successiva",
   dyk_open: "Apri voce",

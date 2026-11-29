@@ -173,6 +173,7 @@ export const nl: TranslationTable = {
   pack_eject: "Uitwerpen",
   pack_saveTitle: "‘{title}’ opslaan als .json-schijfkopie",
   pack_ejectTitle: "‘{title}’ uit de bibliotheek werpen",
+  pack_langTitle: "Taal van de disc: {language}",
   dyk_title: "Wist je dat?",
   dyk_next: "Volgend feit",
   dyk_open: "Artikel openen",

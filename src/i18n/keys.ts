@@ -190,6 +190,7 @@ export const MESSAGE_KEYS = [
   'pack_eject',
   'pack_saveTitle',
   'pack_ejectTitle',
+  'pack_langTitle',
   'dyk_title',
   'dyk_next',
   'dyk_open',

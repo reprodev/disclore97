@@ -4,7 +4,8 @@ import { playClick } from '../audio/audio';
 import { discOrigin, originClassName } from '../library/discOrigin';
 import type { DiscManifest } from '../model/manifest';
 import type { DiscProgress } from '../model/mastery';
-import { useT } from '../i18n/LocaleContext';
+import { useLocale, useT } from '../i18n/LocaleContext';
+import { discTextAttrs, LANGUAGE_NAMES, toWikiLanguage } from '../model/languages';
 import { BevelButton } from './BevelButton';
 import { discMeta } from './ExpansionPackList';
 import { PixelIcon } from './PixelIcon';
@@ -72,6 +73,7 @@ export function PackShelf({
   progress,
 }: PackShelfProps) {
   const tr = useT();
+  const locale = useLocale();
   const [filter, setFilter] = useState<PackFilter>('all');
   const uid = useId();
   const isBurned = (d: DiscManifest) => removableIds?.has(d.disc_id) ?? false;
@@ -202,13 +204,15 @@ export function PackShelf({
               const origin = discOrigin(disc, !burned);
               const meta = discMeta(disc, tr);
               const done = progress?.get(disc.disc_id);
+              // A disc in another language than the shell gets a code tag, so a mixed shelf reads at a glance.
+              const language = toWikiLanguage(disc.language);
               return (
                 <li key={disc.disc_id} className="pack-tile" data-origin={origin}>
                   <BevelButton className="pack-tile__open" onClick={() => onPick(disc.disc_id)}>
                     <span className="pack-card__emblem">
                       <PixelIcon name={emblemFor(disc.disc_id)} size={32} />
                     </span>
-                    <span className="disc-text">
+                    <span className="disc-text" {...discTextAttrs(disc.language, locale)}>
                       <span className="disc-title">{disc.title}</span>
                       <span className="disc-tagline">{disc.tagline}</span>
                       <span className="pack-card__meta" title={meta}>
@@ -221,6 +225,12 @@ export function PackShelf({
                       <span className={`pack-badge ${originClassName(origin)}`} data-origin={origin}>
                         {origin}
                       </span>
+                      {language !== locale ? (
+                        <span className="pack-badge pack-badge--lang" data-lang={language} title={tr('pack_langTitle', { language: LANGUAGE_NAMES[language] })}>
+                          <span aria-hidden="true">{language.toUpperCase()}</span>
+                          <span className="pack-badge__name">{tr('pack_langTitle', { language: LANGUAGE_NAMES[language] })}</span>
+                        </span>
+                      ) : null}
                       {done ? (
                         <span className="pack-progress" title={tr('badge_label')}>
                           <span className="pack-progress__read" data-complete={done.total > 0 && done.read >= done.total ? 'true' : 'false'}>

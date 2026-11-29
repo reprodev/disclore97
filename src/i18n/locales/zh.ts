@@ -173,6 +173,7 @@ export const zh: TranslationTable = {
   pack_eject: "弹出",
   pack_saveTitle: "将“{title}”保存为 .json 光盘映像",
   pack_ejectTitle: "从库中弹出“{title}”",
+  pack_langTitle: "光盘语言：{language}",
   dyk_title: "你知道吗？",
   dyk_next: "下一条",
   dyk_open: "打开条目",

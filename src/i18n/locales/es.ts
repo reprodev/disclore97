@@ -173,6 +173,7 @@ export const es: TranslationTable = {
   pack_eject: "Expulsar",
   pack_saveTitle: "Guardar «{title}» como imagen de disco .json",
   pack_ejectTitle: "Expulsar «{title}» de la biblioteca",
+  pack_langTitle: "Idioma del disco: {language}",
   dyk_title: "¿Sabías que...?",
   dyk_next: "Siguiente dato",
   dyk_open: "Abrir artículo",

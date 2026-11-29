@@ -22,6 +22,8 @@
 
 .window-title-text {
   overflow: hidden;
+  /* A fixed line box, equal to the English one: CJK fallback fonts drew a taller `normal` title bar. */
+  line-height: 18px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

@@ -11,7 +11,8 @@ import { __setContextFactory, setMuted } from '../../src/audio/audio';
 import { BootSplash } from '../../src/components/BootSplash';
 import { DidYouKnow } from '../../src/components/DidYouKnow';
 import { Taskbar } from '../../src/components/Taskbar';
-import { t } from '../../src/i18n';
+import { LOCALES, t } from '../../src/i18n';
+import { LOCALE_KEY } from '../../src/library/locale';
 import type { Locale } from '../../src/i18n';
 import { LocaleContext } from '../../src/i18n/LocaleContext';
 import type { StorageLike } from '../../src/library/discLibrary';
@@ -685,6 +686,36 @@ describe('edition copy and content', () => {
         seen.add(fact());
       }
       expect(seen).toEqual(new Set(['Les douves sont des fossés remplis d’eau.', 'Moats are ditches of water.', 'Keeps were built of stone.', 'Samhain is celebrated on 31 October.']));
+    });
+
+    it('?open=language offers every language-<code> hook, and picking one moves Did You Know to that language', async () => {
+      const user = userEvent.setup();
+      vi.spyOn(Math, 'random').mockReturnValue(0);
+      const burg: DiscManifest = {
+        ...bare,
+        disc_id: 'burg',
+        title: 'Burgen',
+        language: 'de',
+        sections: [{ section_id: 'graben', title: 'Der Graben', paragraphs: ['Der Graben umgibt die Burg.'], facts: ['Ein Burggraben ist mit Wasser gefüllt.'] }],
+      };
+      const storage = memoryStorage();
+      const { container } = render(<App sources={[castles, burg]} storage={storage} search="?open=language" />);
+      const dialog = screen.getByRole('dialog', { name: 'Language' });
+      const hooks = LOCALES.map((code) => dialog.querySelector<HTMLInputElement>(`[data-demo="language-${code}"]`));
+      expect(hooks.every((h) => h !== null)).toBe(true);
+      expect(hooks.filter((h) => h!.checked).map((h) => h!.value)).toEqual(['en']);
+      const fact = () => container.querySelector('.spotlight__fact')!.textContent;
+      expect(fact()).toBe('Moats are ditches of water.');
+
+      await user.click(hooks[LOCALES.indexOf('de')]!);
+      expect(storage.map.get(LOCALE_KEY)).toBe('de');
+      expect(fact()).toBe('Ein Burggraben ist mit Wasser gefüllt.');
+
+      await user.click(container.querySelector<HTMLInputElement>('[data-demo="language-ar"]')!);
+      expect(container.querySelector('.desktop')!.getAttribute('dir')).toBe('rtl');
+      // No Arabic disc: back to the first fact of any disc.
+      expect(fact()).toBe('Moats are ditches of water.');
+      vi.restoreAllMocks();
     });
 
     it('prefersDisc matches built-in ids and burned discs by title', () => {

@@ -67,6 +67,7 @@
   margin: 0;
   font-family: var(--font-ui);
   font-size: 10px;
+  line-height: 11px;
   font-weight: bold;
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -104,12 +105,14 @@
   margin: 0;
   font-family: var(--font-serif);
   font-size: 13px;
+  line-height: 15px;
   letter-spacing: 0.55em;
   color: var(--color-crimson-dark);
 }
 
 .home-hero__badge {
-  margin: 0 0 0 auto;
+  margin: 0;
+  margin-inline-start: auto;
   padding: 5px 10px;
   font-family: var(--font-ui);
   font-size: 11px;
@@ -602,6 +605,23 @@
   border-style: dashed;
   border-color: var(--color-paper);
 }
+
+/* Disc language tag (DE, JA...) for a disc in another language than the shell: flat paper with a black edge. */
+.pack-badge.pack-badge--lang {
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border-color: var(--color-bevel-edge);
+}
+
+/* The full language name, read aloud and shown as the tooltip, but kept out of the tiny tag. */
+.pack-badge__name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 /* ---- Compact right column ---- */
 .home .home-card {
   padding: 4px 8px;
@@ -628,6 +648,7 @@
   margin: 0 0 4px;
   padding-bottom: 2px;
   font-size: 13px;
+  line-height: 15px;
   border-bottom-width: 2px;
 }
 
@@ -652,6 +673,7 @@
 .home-info__row dt {
   flex: 0 0 auto;
   font-size: 12px;
+  line-height: 14px;
 }
 
 .home-info__row dd {
@@ -672,6 +694,7 @@
 .home .home-group--editorial .groupbox__legend {
   font-family: var(--font-serif);
   font-size: 14px;
+  line-height: 16px;
   color: var(--color-crimson);
 }
 
@@ -968,10 +991,16 @@
   gap: 1px;
 }
 
+/*
+ * Home's one-line labels use fixed line boxes, equal to what English draws with `normal`. Japanese and
+ * Arabic fall back to fonts with a taller `normal`, which made every row grow and the right column
+ * scroll at 1280 x 720. The same pins sit on the legends, the How box, and the masthead eyebrow and tag.
+ */
 .home .home-card__title {
   overflow: hidden;
   font-family: var(--font-ui);
   font-size: 12px;
+  line-height: 14px;
   font-weight: bold;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -981,6 +1010,7 @@
   overflow: hidden;
   font-family: var(--font-serif);
   font-size: 11px;
+  line-height: 12px;
   font-style: italic;
   color: var(--color-wood-dark);
   text-overflow: ellipsis;
@@ -1218,8 +1248,11 @@
   font-size: 11px;
   white-space: nowrap;
 }
+/* Beside the strip, a long translated badge wraps inside itself instead of taking a second masthead row. */
 .home-mastery + .home-hero__badge {
   margin-inline-start: 0;
+  flex: 1 1 0;
+  max-width: max-content;
 }
 .display-properties__status {
   margin: 0;

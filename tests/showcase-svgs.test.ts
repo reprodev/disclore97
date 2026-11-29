@@ -51,6 +51,6 @@ describe.each(['disclore-97-thumbnail.svg', 'disclore-97-outro.svg'])('%s', (fil
 describe('the outro end card', () => {
   it('has the call to action', () => {
     const words = parse(read('disclore-97-outro.svg')).documentElement.textContent ?? '';
-    expect(words).toContain('Try Live \u2022 Burn Your Own Study Disc \u2022 Offline Ready');
+    expect(words).toContain('Try Live \u2022 Build Your Own Study Library \u2022 Offline Ready');
   });
 });

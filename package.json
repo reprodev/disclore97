@@ -1,6 +1,7 @@
 {
   "name": "disclore-97",
   "version": "0.1.0",
+  "description": "Resurrects 1990s CD-ROM multimedia encyclopedias to build your own distraction-free study library: burn Wikipedia topics, GitHub repos, web pages, or Markdown notes into offline study discs.",
   "private": true,
   "type": "module",
   "license": "MIT",

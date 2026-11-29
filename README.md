@@ -165,7 +165,7 @@ Pick it with the agent selector in Kiro (or `/agent` in the CLI) and ask it to "
 
 Correctness properties from the design are tested as property-based tests with [Vitest](https://vitest.dev) and [fast-check](https://fast-check.dev). Unit and component tests cover specific examples and edge cases. Two static tests, `tests/static.test.ts` and `tests/dynamic-static.test.ts`, scan the repository for rule violations: hex colors outside `tokens.css`, nonzero `border-radius`, gradients, blurred shadows, `AudioContext` outside `src/audio/`, absolute URLs other than the GitHub ones in `src/`, and more.
 
-At the latest pass, `npm test` ran **127 test files with 1,683 tests**, including 46 property-test files in `tests/properties/`. Run `npm test` for the current numbers, since they grow with the project. `npm run build`, `npm run lint`, and `npx tsc --noEmit` are the other gates.
+At the latest pass, `npm test` ran **135 test files with 1,832 tests**, including 46 property-test files in `tests/properties/`. Run `npm test` for the current numbers, since they grow with the project. `npm run build`, `npm run lint`, and `npx tsc --noEmit` are the other gates.
 
 ## Architecture
 

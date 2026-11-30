@@ -45,6 +45,8 @@ export interface DiscBrowserProps {
   onCycleTheme?: () => void;
   /** Copies a link that reopens the current disc and view. Omit to hide View > Copy Share Link. */
   onCopyShareLink?: () => void;
+  /** Opens the Share dialog for the open disc. Omit to hide View > Share... and the Share tool. */
+  onShare?: () => void;
   /** Opens Take a Tour. Omit to hide the Tour button and View menu item. */
   onSelectTour?: () => void;
   /** Opens the Research Notebook. Omit to hide the Notebook button, View menu item, and Home card. */
@@ -174,6 +176,7 @@ export function DiscBrowser({
   theme = 'classic',
   onCycleTheme,
   onCopyShareLink,
+  onShare,
   onSelectTour,
   onOpenNotebook,
   onOpenDictionary,
@@ -301,6 +304,7 @@ export function DiscBrowser({
                   ...(goNotebook ? [{ label: tr('menu_notebook'), onSelect: () => goNotebook() }] : []),
                   ...(onCycleTheme ? [{ label: tr('menu_edition', { name: editionOf(theme).name }), demo: 'theme-cycle', onSelect: onCycleTheme }] : []),
                   ...(onCopyShareLink ? [{ label: tr('menu_copyLink'), onSelect: onCopyShareLink }] : []),
+                  ...(onShare ? [{ label: tr('menu_share'), demo: 'open-share', onSelect: onShare }] : []),
                   ...(onToggleDemoDiscs
                     ? [{ label: tr('start_demo'), checked: demoDiscs, onSelect: () => onToggleDemoDiscs(!demoDiscs) }]
                     : []),
@@ -338,6 +342,7 @@ export function DiscBrowser({
           onNotebook={goNotebook}
           onGallery={goGallery}
           onDictionary={goDictionary}
+          onShare={onShare}
         />
         <Breadcrumb discTitle={disc.title} trail={trail} onHome={goHome} />
         <SpinUpBar key={disc.disc_id} />

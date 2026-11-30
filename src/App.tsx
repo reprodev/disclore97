@@ -23,6 +23,8 @@ import { loadDailyBook } from './library/dailyChallenge';
 import { loadLocale, saveLocale } from './library/locale';
 import { dateKey } from './model/daily';
 import { toWikiLanguage } from './model/languages';
+import type { WikiLanguage } from './model/languages';
+import { canonicalShareUrl } from './model/share';
 import {
   addMastered,
   exportStudyProgress,
@@ -48,6 +50,8 @@ import type { WallpaperId } from './model/wallpapers';
 import { KONAMI_SEQUENCE, konamiStep, STARFIELD_CLICK_GAP_MS, STARFIELD_CLICKS } from './model/easterEggs';
 import { refreshDisc } from './adapters/burn';
 import { BurnDialog } from './components/BurnDialog';
+import { ShareDialog } from './components/ShareDialog';
+import { useInstallPrompt } from './components/useInstallPrompt';
 import { ArticleViewer } from './components/ArticleViewer';
 import { BootSplash } from './components/BootSplash';
 import { DesktopIcons } from './components/DesktopIcons';
@@ -250,6 +254,15 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
   const [burnOpen, setBurnOpen] = useState(false);
   /** A sample topic to burn at once when the Burn dialog opens, or null for a normal, empty dialog. */
   const [burnSample, setBurnSample] = useState<string | null>(null);
+  /** The Wikipedia a ?topic=...&lang= link asked for. Cleared when the Burn dialog closes. */
+  const [burnLang, setBurnLang] = useState<WikiLanguage | null>(null);
+  useEffect(() => {
+    if (!burnOpen) setBurnLang(null);
+  }, [burnOpen]);
+  /** View > Share... for the open disc. */
+  const [shareOpen, setShareOpen] = useState(false);
+  /** The browser's install offer, for Start > Install DiscLore '97. */
+  const installPrompt = useInstallPrompt();
   const [saveNotice, setSaveNotice] = useState(false);
   /** Id of the outline disc being refreshed from its source, or null. */
   const [refreshingId, setRefreshingId] = useState<string | null>(null);
@@ -282,6 +295,11 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
   }, [discSources, burned]);
 
   const disc = discs.find((d) => d.disc_id === nav.discId);
+  // The Share dialog belongs to the open disc, so it closes when the disc changes.
+  const shareDiscId = disc?.disc_id;
+  useEffect(() => {
+    setShareOpen(false);
+  }, [shareDiscId]);
 
   // Study Mastery and Continue Studying on Home, read fresh from storage each time Home comes back.
   const onHome = nav.discId === null;
@@ -736,6 +754,7 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
     // A notes link shows its dialog; a topic in the same link would open a second modal, so it waits.
     if (link.topic !== undefined && link.notes === undefined) {
       setBurnSample(link.topic);
+      setBurnLang(link.lang ?? null);
       setBurnOpen(true);
       return;
     }
@@ -974,6 +993,7 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
           theme={theme}
           onCycleTheme={cycleTheme}
           onCopyShareLink={() => void copyShareLink()}
+          onShare={() => setShareOpen(true)}
           onOpenNotebook={notebookTarget ? () => setNotebookDiscId(notebookTarget.disc_id) : undefined}
           onOpenDictionary={(word) => setDictionary({ word: word ?? '' })}
           onOpenShortcuts={() => setShortcutsOpen(true)}
@@ -1124,12 +1144,20 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
             {...(fetchImpl ? { fetch: fetchImpl } : {})}
           />
         ) : null}
+        {shareOpen && disc ? (
+          <ShareDialog
+            discTitle={disc.title}
+            {...(disc.language ? { discLanguage: disc.language } : {})}
+            url={canonicalShareUrl(window.location.href, disc, nav.view, !removable.has(disc.disc_id))}
+            onClose={() => setShareOpen(false)}
+          />
+        ) : null}
         {burnOpen ? (
           <BurnDialog
             onBurned={onBurned}
             onMountPack={onMountPack}
             onClose={() => setBurnOpen(false)}
-            language={toWikiLanguage(locale)}
+            language={burnLang ?? toWikiLanguage(locale)}
             {...(burnSample ? { initialText: burnSample, autoStart: true } : {})}
             {...(fetchImpl ? { fetch: fetchImpl } : {})}
           />
@@ -1154,6 +1182,7 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
             setBurnOpen(true);
           },
           onMountImage: openImagePicker,
+          ...(installPrompt.install ? { onInstallApp: installPrompt.install } : {}),
           onExportProgress: exportProgress,
           onImportProgress: openProgressPicker,
           onOpenDictionary: () => setDictionary({ word: '' }),

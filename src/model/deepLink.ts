@@ -6,11 +6,14 @@
  *   ?disc=<disc_id>&view=diagram|timeline|keepmaze|tour|flashcards|gallery
  *   ?disc=<disc_id>&view=keepmaze&daily=1   (opens KeepMaze straight into today's Daily Challenge)
  *   ?topic=<query>
+ *   ?topic=<query>&lang=<code>   (burn the topic from that Wikipedia; English when left out)
  *   ?notes=<encoded>   (shared Research Notebook notes, see noteShare.ts)
  *
  * Parsing and resolving are pure and never throw. Anything unknown or malformed is ignored.
  * No React and no DOM.
  */
+import { isWikiLanguage } from './languages';
+import type { WikiLanguage } from './languages';
 import type { DiscManifest } from './manifest';
 import type { View } from './nav';
 import { MAX_SHARE_ENCODED } from './noteShare';
@@ -24,6 +27,8 @@ export interface DeepLink {
   section?: string;
   view?: DeepView;
   topic?: string;
+  /** With ?topic=: the Wikipedia to burn it from, one of WIKI_LANGUAGES. */
+  lang?: WikiLanguage;
   /** The raw ?notes= value. It is only checked for its alphabet and length here: decodeNotes() does the rest. */
   notes?: string;
   /** `daily=1` with `view=keepmaze`: start the Daily Challenge at once. */
@@ -64,6 +69,8 @@ export function parseDeepLink(search: string): DeepLink {
   if (section) out.section = section;
   if (view && (DEEP_VIEWS as readonly string[]).includes(view)) out.view = view as DeepView;
   if (t) out.topic = t;
+  const lang = params.get('lang')?.trim().toLowerCase();
+  if (t && isWikiLanguage(lang)) out.lang = lang;
   if (n && n.length <= MAX_SHARE_ENCODED && /^[A-Za-z0-9_-]+$/.test(n)) out.notes = n;
   const daily = params.get('daily')?.trim().toLowerCase();
   if (out.view === 'keepmaze' && (daily === '1' || daily === 'true')) out.daily = true;
@@ -128,9 +135,10 @@ export function challengeQuery(discId: string): string {
   return `?${p.toString()}`;
 }
 
-/** The query string for a topic burn. */
-export function topicQuery(query: string): string {
+/** The query string for a topic burn. A language other than English adds `&lang=`, so English links stay as before. */
+export function topicQuery(query: string, language?: WikiLanguage): string {
   const p = new URLSearchParams();
   p.set('topic', query);
+  if (language && language !== 'en' && isWikiLanguage(language)) p.set('lang', language);
   return `?${p.toString()}`;
 }

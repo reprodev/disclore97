@@ -28,6 +28,8 @@ export interface NavToolbarProps {
   onGallery?: () => void;
   /** Opens the Dictionary dialog. */
   onDictionary?: () => void;
+  /** Opens the Share dialog. Omit to leave the Share tool out. */
+  onShare?: () => void;
 }
 
 function Tool({
@@ -68,6 +70,7 @@ export function NavToolbar({
   onNotebook,
   onGallery,
   onDictionary,
+  onShare,
 }: NavToolbarProps) {
   const tr = useT();
   return (
@@ -87,6 +90,7 @@ export function NavToolbar({
       <Tool icon="cd" label={tr('menu_gallery')} disabled={!onGallery} onClick={onGallery} />
       <Tool icon="book" label={tr('tool_dictionary')} disabled={!onDictionary} onClick={onDictionary} />
       <Tool icon="notepad" label={tr('tool_notebook')} disabled={!onNotebook} onClick={onNotebook} />
+      {onShare ? <Tool icon="computer" label={tr('tool_share')} demo="share-tool" onClick={onShare} /> : null}
     </div>
   );
 }

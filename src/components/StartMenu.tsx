@@ -37,6 +37,8 @@ export interface StartMenuActions {
   assistantOn?: boolean;
   /** Turns the Disc Assistant on or off. Omit to hide the item. */
   onToggleAssistant?: (on: boolean) => void;
+  /** Shows the browser's install prompt. Given only while the browser offers one, so the item hides once installed. */
+  onInstallApp?: () => void;
 }
 
 export interface StartMenuProps extends StartMenuActions {
@@ -76,6 +78,7 @@ export function StartMenu({
   onLanguage,
   assistantOn = true,
   onToggleAssistant,
+  onInstallApp,
 }: StartMenuProps) {
   const tr = useT();
   const [sub, setSub] = useState<Submenu>(null);
@@ -219,6 +222,7 @@ export function StartMenu({
         {item(tr('start_flashcards'), 'key', onFlashcards)}
         {item(tr('start_display'), 'computer', onDisplayProperties, undefined, 'open-display')}
         {item(tr('start_language'), 'book', onLanguage, undefined, 'open-language')}
+        {onInstallApp ? item(tr('start_install'), 'computer', onInstallApp, tr('start_installTitle'), 'install-app') : null}
         <button
           type="button"
           role="menuitem"

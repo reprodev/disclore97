@@ -16,6 +16,7 @@ import type { DiscManifest, Dungeon } from '../model/manifest';
 import { useLocale, useT } from '../i18n/LocaleContext';
 import { discTextAttrs } from '../model/languages';
 import { BevelButton } from './BevelButton';
+import { SharePanel } from './SharePanel';
 import { DungeonViewport, roomVariant } from './DungeonViewport';
 import { MiniMap } from './MiniMap';
 import { PixelIcon } from './PixelIcon';
@@ -453,6 +454,16 @@ export function KeepMazeUI({
               </>
             ) : null}
           </div>
+          {daily && challengeUrl ? (
+            <div className="certificate__share">
+              <SharePanel
+                url={challengeUrl}
+                copy={false}
+                title={disc.title}
+                text={tr('share_dailyText', { title: disc.title, score: state.score })}
+              />
+            </div>
+          ) : null}
           {daily && challengeUrl && challenge === 'manual' ? (
             <p className="certificate__challenge-manual">
               <label htmlFor="km-challenge-url">{tr('km_challengeManual')}</label>

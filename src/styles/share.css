@@ -1,0 +1,81 @@
+/* Share: a sunken link box with Copy Link, then the share sheet button and three plain Win95 hyperlinks. */
+.share-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--color-ink);
+}
+
+.share-panel__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.share-panel__label {
+  flex: 0 0 auto;
+}
+
+/* The address reads left to right in every shell language. */
+.share-panel__url {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 2px 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border: var(--bevel-w) solid;
+  border-color: var(--color-bevel-shadow) var(--color-bevel-hi) var(--color-bevel-hi) var(--color-bevel-shadow);
+  border-radius: 0;
+}
+
+.share-panel__status {
+  min-height: 14px;
+  margin: 0;
+  line-height: 14px;
+}
+
+.share-panel__link {
+  color: var(--color-title-bg);
+  text-decoration: underline;
+}
+
+.share-panel__link:focus-visible {
+  outline: 1px dotted var(--color-ink);
+  outline-offset: 1px;
+}
+
+/* The share dialog: a fixed-width Win95 box, with OK at the end. */
+.share-dialog .share-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(440px, calc(100vw - 48px));
+  padding: 10px 12px;
+  box-sizing: border-box;
+  background: var(--color-surface);
+}
+
+.share-dialog__intro {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+
+.share-dialog__buttons {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* On the KeepMaze certificate, the share row sits centred under Copy Challenge Link. */
+.certificate__share {
+  margin-block-start: 6px;
+}
+
+.certificate__share .share-panel__row {
+  justify-content: center;
+}

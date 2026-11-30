@@ -352,4 +352,5 @@ export const fr: TranslationTable = {
   demo_reset: "Réinitialiser la démo",
   asst_show: "Afficher l’Assistant Disque",
   asst_closeTitle: "Masquer l’Assistant Disque. Faites-le revenir avec Assistant Disque dans le menu Démarrer.",
+  asst_nameplate: "Copain Disque · '97",
 };

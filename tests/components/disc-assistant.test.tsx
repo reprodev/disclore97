@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../../src/App';
-import { AssistantSprite, DiscAssistant, SPRITES } from '../../src/components/DiscAssistant';
+import { AssistantSprite, DiscAssistant } from '../../src/components/DiscAssistant';
 import { castlesDisc } from '../../src/discs/castles';
 import { LOCALES, t, TABLES } from '../../src/i18n';
 import type { MessageKey } from '../../src/i18n';
@@ -35,7 +35,7 @@ function memoryStorage(init: Record<string, string> = {}): StorageLike & { map: 
 afterEach(cleanup);
 
 const assistant = () => screen.queryByRole('complementary', { name: 'Disc Assistant' });
-const KEYS: MessageKey[] = ['asst_title', 'asst_close', 'asst_burnFirst', 'asst_burnMore', 'asst_burnAction', 'asst_welcomeBack', 'asst_noMatch', 'asst_noMatchAction', 'asst_wrongDoor', 'asst_wrongDoorAction'];
+const KEYS: MessageKey[] = ['asst_title', 'asst_nameplate', 'asst_close', 'asst_burnFirst', 'asst_burnMore', 'asst_burnAction', 'asst_welcomeBack', 'asst_noMatch', 'asst_noMatchAction', 'asst_wrongDoor', 'asst_wrongDoorAction'];
 
 describe('assistantTip (model)', () => {
   const base = { view: 'home' as const, burnedCount: 0, canContinue: false, noMatchQuery: null, wrongDoor: false };
@@ -88,25 +88,54 @@ describe('disclore97.assistant storage', () => {
 });
 
 describe('Disc Assistant artwork', () => {
-  it('draws a different flat 16 x 16 pixel sprite for each edition, colored only by tokens', () => {
+  it('draws a different 56 x 56 vector companion for each edition, painted only with tokens', () => {
     const drawn = THEMES.map((edition) => {
       const { container, unmount } = render(<AssistantSprite edition={edition} />);
       const svg = container.querySelector('svg')!;
       expect(svg.getAttribute('data-sprite')).toBe(edition);
-      expect(svg.getAttribute('shape-rendering')).toBe('crispEdges');
+      expect(svg.getAttribute('viewBox')).toBe('0 0 56 56');
       expect(svg.getAttribute('aria-hidden')).toBe('true');
-      const rects = Array.from(svg.querySelectorAll('rect'));
-      for (const r of rects) expect(r.getAttribute('fill')).toMatch(/^var\(--color-[a-z-]+\)$/);
-      expect(svg.querySelectorAll('path, circle, ellipse, linearGradient, radialGradient, filter')).toHaveLength(0);
-      const out = rects.map((r) => `${r.getAttribute('x')},${r.getAttribute('y')}`).join(' ');
+      for (const el of Array.from(svg.querySelectorAll('*'))) {
+        for (const a of ['fill', 'stroke']) {
+          const v = el.getAttribute(a);
+          if (v !== null) expect(v, `${edition} ${el.tagName} ${a}`).toMatch(/^(var\(--color-[a-z-]+\)|none)$/);
+        }
+      }
+      expect(svg.querySelectorAll('linearGradient, radialGradient, filter, image')).toHaveLength(0);
+      // A crisp outline in the bevel edge colour, and expressive eyes that can blink.
+      expect(svg.querySelector('[stroke="var(--color-bevel-edge)"]'), edition).not.toBeNull();
+      expect(svg.querySelectorAll('.disc-assistant__eyes ellipse'), edition).toHaveLength(2);
+      const out = svg.innerHTML;
       unmount();
       return out;
     });
     expect(new Set(drawn).size).toBe(THEMES.length);
-    for (const e of THEMES) {
-      expect(SPRITES[e]).toHaveLength(16);
-      for (const row of SPRITES[e]) expect(row).toHaveLength(16);
-    }
+  });
+
+  it('each edition carries its own props', () => {
+    const parts = (edition: (typeof THEMES)[number]) => {
+      const { container, unmount } = render(<AssistantSprite edition={edition} />);
+      const found = Array.from(container.querySelectorAll('[data-part]')).map((e) => e.getAttribute('data-part'));
+      unmount();
+      return found;
+    };
+    expect(parts('classic')).toEqual(expect.arrayContaining(['body', 'eyes', 'magnifier', 'mortarboard', 'tassel']));
+    expect(parts('haunted')).toEqual(expect.arrayContaining(['body', 'eyes', 'lantern', 'mortarboard', 'tassel']));
+    expect(parts('christmas')).toEqual(expect.arrayContaining(['body', 'eyes', 'scarf', 'candy-cane', 'holly', 'mortarboard', 'tassel']));
+    expect(parts('classic')).not.toContain('lantern');
+    expect(parts('haunted')).not.toContain('magnifier');
+  });
+
+  it('wears a Win95 nameplate in the bubble, in the shell language', () => {
+    render(<DiscAssistant edition="classic" tip="burnFirst" onAction={() => {}} onDismiss={() => {}} />);
+    expect(document.querySelector('.disc-assistant__nameplate')!.textContent).toBe(t('en', 'asst_nameplate'));
+    cleanup();
+    render(
+      <LocaleContext.Provider value="ar">
+        <DiscAssistant edition="haunted" tip="burnFirst" onAction={() => {}} onDismiss={() => {}} />
+      </LocaleContext.Provider>,
+    );
+    expect(document.querySelector('.disc-assistant__nameplate')!.textContent).toBe(t('ar', 'asst_nameplate'));
   });
 
   it('only the Haunted ghost glows, and the App follows the active edition', () => {
@@ -277,6 +306,18 @@ describe('languages and right to left', () => {
     for (const m of css.matchAll(/border-radius:\s*([^;]+);/g)) expect(m[1]!.trim()).toBe('0');
     for (const m of css.matchAll(/box-shadow:\s*([^;]+);/g)) if (m[1]!.trim() !== 'none') expect(m[1]!.trim().split(/\s+/)[2]).toBe('0');
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*animation: none/);
+    // Reduced motion stops all the idle life: the bob, the glow, the blink, and the tassel sway.
+    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    for (const sel of ['.disc-assistant__art', '.disc-assistant__glow', '.disc-assistant__eyes', '.disc-assistant__tassel']) {
+      expect(reduced, sel).toContain(sel);
+    }
+    expect(css).toMatch(/\.disc-assistant__eyes \{[^}]*animation: disc-assistant-blink/);
+    expect(css).toMatch(/\.disc-assistant__tassel \{[^}]*animation: disc-assistant-sway/);
+    // The artwork names its colours only through tokens, and the companion is never a tribute product.
+    const art = readFileSync(resolve(__dirname, '../../src/components/DiscAssistant.tsx'), 'utf8');
+    expect(art).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    expect(art).not.toMatch(/Encarta|MindMaze|Clippy/i);
+    expect(css).toMatch(/\.disc-assistant__nameplate \{[^}]*background: var\(--color-title-bg\)/);
     expect(css).toMatch(/max-width: 260px/);
     expect(css).toMatch(/@media \(max-width: 767px\)/);
     // Docked on Home it sits in the flow; the old reserve under the right column is gone.

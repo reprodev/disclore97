@@ -352,4 +352,5 @@ export const zh: TranslationTable = {
   demo_reset: "重置演示",
   asst_show: "显示光盘助手",
   asst_closeTitle: "隐藏光盘助手。可通过“开始”菜单中的“光盘助手”让他回来。",
+  asst_nameplate: "光盘伙伴 · '97",
 };

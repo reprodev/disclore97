@@ -352,4 +352,5 @@ export const de: TranslationTable = {
   demo_reset: "Demo zurücksetzen",
   asst_show: "Disc-Assistent anzeigen",
   asst_closeTitle: "Disc-Assistent ausblenden. Mit Disc-Assistent im Startmenü holst du ihn zurück.",
+  asst_nameplate: "Disc-Kumpel · '97",
 };

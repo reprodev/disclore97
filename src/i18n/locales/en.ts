@@ -352,4 +352,5 @@ export const en: TranslationTable = {
   demo_reset: "Reset Demo",
   asst_show: "Show the Disc Assistant",
   asst_closeTitle: "Hide the Disc Assistant. Bring him back with Disc Assistant in the Start menu.",
+  asst_nameplate: "Disc Buddy · '97",
 };

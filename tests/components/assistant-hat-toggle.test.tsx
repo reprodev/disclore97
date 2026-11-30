@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../../src/App';
-import { AssistantSprite, HAT_TOP, MORTARBOARD, SPRITES } from '../../src/components/DiscAssistant';
+import { ASSISTANT_VIEWBOX, AssistantSprite, CAP_BASE, HEAD_TOP } from '../../src/components/DiscAssistant';
 import { castlesDisc } from '../../src/discs/castles';
 import { LOCALES, TABLES } from '../../src/i18n';
 import { ASSISTANT_KEY } from '../../src/library/assistant';
@@ -33,37 +33,42 @@ const assistant = () => document.querySelector('[data-demo="assistant"]');
 const demo = (sel: string) => document.querySelectorAll(`[data-demo="${sel}"]`);
 
 describe('the mortarboard', () => {
-  it('every edition wears it: a crisp pixel cap with a black outline, navy board, ink band, and gold tassel', () => {
+  it('every edition wears it: a navy board, an ink band, a black outline, and a gold tassel that can sway', () => {
     for (const edition of THEMES) {
       const { container, unmount } = render(<AssistantSprite edition={edition} />);
       const svg = container.querySelector('svg')!;
-      expect(svg.getAttribute('shape-rendering')).toBe('crispEdges');
-      expect(svg.getAttribute('viewBox')).toBe('0 -6 16 22');
+      expect(svg.getAttribute('viewBox')).toBe(ASSISTANT_VIEWBOX);
       const hat = svg.querySelector('g[data-part="mortarboard"]')!;
       expect(hat, edition).not.toBeNull();
-      const fills = new Set(Array.from(hat.querySelectorAll('rect')).map((r) => r.getAttribute('fill')));
-      for (const t of CAP_TOKENS) expect(fills, `${edition} ${t}`).toContain(`var(${t})`);
-      expect(hat.querySelectorAll('.disc-assistant__tassel').length, edition).toBeGreaterThanOrEqual(6);
-      // Only whole-pixel squares: no curves, gradients, filters, or rounded corners.
-      for (const r of Array.from(svg.querySelectorAll('rect'))) {
-        expect(r.getAttribute('width')).toBe('1');
-        expect(r.getAttribute('height')).toBe('1');
-        expect(r.getAttribute('rx')).toBeNull();
-      }
-      expect(svg.querySelectorAll('path, circle, ellipse, linearGradient, radialGradient, filter')).toHaveLength(0);
+      const paint = new Set(Array.from(hat.querySelectorAll('*')).flatMap((e) => [e.getAttribute('fill'), e.getAttribute('stroke')]));
+      for (const t of CAP_TOKENS) expect(paint, `${edition} ${t}`).toContain(`var(${t})`);
+      const tassel = hat.querySelector('.disc-assistant__tassel')!;
+      expect(tassel, edition).not.toBeNull();
+      expect(tassel.querySelectorAll('line, polygon').length, edition).toBeGreaterThanOrEqual(2);
+      // Vector art, but flat: no gradients, filters, images, or rounded rectangles.
+      expect(svg.querySelectorAll('linearGradient, radialGradient, filter, image, use, pattern')).toHaveLength(0);
+      for (const r of Array.from(svg.querySelectorAll('rect'))) expect(r.getAttribute('rx')).toBeNull();
       unmount();
     }
   });
 
-  it('sits on each character\u2019s head: the cap band rests on the first row of the sprite', () => {
+  it('sits on each character\u2019s head: the cap band ends at CAP_BASE, just below where the head starts', () => {
+    expect(CAP_BASE - HEAD_TOP).toBe(1);
     for (const edition of THEMES) {
-      const bandBottom = HAT_TOP[edition] + MORTARBOARD.length - 1;
-      const headTop = SPRITES[edition].findIndex((row) => /[^.g]/.test(row));
-      expect(headTop - bandBottom, edition).toBe(1);
-      // The hat fits the canvas.
-      expect(HAT_TOP[edition], edition).toBeGreaterThanOrEqual(-6);
+      const { container, unmount } = render(<AssistantSprite edition={edition} />);
+      const band = container.querySelector('g[data-part="mortarboard"] polygon')!;
+      const ys = band.getAttribute('points')!.split(' ').map((p) => Number(p.split(',')[1]));
+      expect(Math.max(...ys), edition).toBe(CAP_BASE);
+      const body = container.querySelector('[data-part="body"]')!;
+      const top = body.tagName.toLowerCase() === 'circle'
+        ? Number(body.getAttribute('cy')) - Number(body.getAttribute('r'))
+        : (() => {
+            const m = /M[\d.]+ ([\d.]+) A([\d.]+)/.exec(body.getAttribute('d')!)!;
+            return Number(m[1]) - Number(m[2]);
+          })();
+      expect(top, edition).toBe(HEAD_TOP);
+      unmount();
     }
-    expect(MORTARBOARD.every((row) => row.length === 16)).toBe(true);
   });
 
   it('its colours are defined once in :root, so the cap looks the same in every edition', () => {

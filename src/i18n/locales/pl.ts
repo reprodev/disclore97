@@ -352,4 +352,5 @@ export const pl: TranslationTable = {
   demo_reset: "Resetuj demo",
   asst_show: "Pokaż asystenta płyt",
   asst_closeTitle: "Ukryj asystenta płyt. Przywrócisz go poleceniem Asystent płyt w menu Start.",
+  asst_nameplate: "Płytowy Kumpel · '97",
 };

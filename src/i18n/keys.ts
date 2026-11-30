@@ -376,6 +376,7 @@ export const MESSAGE_KEYS = [
   // Disc Assistant on/off
   'asst_show',
   'asst_closeTitle',
+  'asst_nameplate',
 ] as const;
 
 export type MessageKey = (typeof MESSAGE_KEYS)[number];

@@ -352,4 +352,5 @@ export const it: TranslationTable = {
   demo_reset: "Reimposta demo",
   asst_show: "Mostra l’assistente disco",
   asst_closeTitle: "Nascondi l’assistente disco. Richiamalo con Assistente disco nel menu Start.",
+  asst_nameplate: "Amico Disco · '97",
 };

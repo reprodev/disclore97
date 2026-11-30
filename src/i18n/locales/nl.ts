@@ -352,4 +352,5 @@ export const nl: TranslationTable = {
   demo_reset: "Demo herstellen",
   asst_show: "Schijfassistent tonen",
   asst_closeTitle: "Schijfassistent verbergen. Haal hem terug met Schijfassistent in het menu Start.",
+  asst_nameplate: "Schijfmaatje · '97",
 };

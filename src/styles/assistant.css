@@ -39,11 +39,48 @@
 
 .disc-assistant__art {
   display: block;
-  image-rendering: pixelated;
+  width: 56px;
+  height: 56px;
+  overflow: visible;
   animation: disc-assistant-bob 2.4s steps(2, end) infinite;
 }
 
-/* The ghost's glow pixels blink on and off: a flat halo, never a blur. */
+/* Idle life, kept small: a blink every few seconds, and the tassel swinging a few degrees from its knot. */
+.disc-assistant__eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: disc-assistant-blink 5.2s steps(1, end) infinite;
+}
+
+.disc-assistant__tassel {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: disc-assistant-sway 3.6s ease-in-out infinite alternate;
+}
+
+@keyframes disc-assistant-blink {
+  0%,
+  94% {
+    transform: none;
+  }
+  95% {
+    transform: scaleY(0.15);
+  }
+  97% {
+    transform: none;
+  }
+}
+
+@keyframes disc-assistant-sway {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+/* The ghost's halo and lantern blink on and off: a flat glow, never a blur. */
 .disc-assistant__glow {
   animation: disc-assistant-glow 1.6s steps(1, end) infinite;
 }
@@ -89,6 +126,23 @@
 .disc-assistant[data-placement="top"] .disc-assistant__bubble::after {
   inset-block-start: 10px;
   inset-block-end: auto;
+}
+
+/* A Win95 title-bar style nameplate: a small navy strip with white bold lettering. */
+.disc-assistant__nameplate {
+  display: inline-block;
+  margin: 0 0 4px;
+  padding-inline: 4px;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: bold;
+  line-height: 14px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--color-title-text);
+  background: var(--color-title-bg);
+  border: 1px solid var(--color-bevel-edge);
+  border-radius: 0;
 }
 
 .disc-assistant__text {
@@ -152,7 +206,8 @@
   }
 
   .disc-assistant__sprite,
-  .disc-assistant__bubble::after {
+  .disc-assistant__bubble::after,
+  .disc-assistant__nameplate {
     display: none;
   }
 
@@ -211,8 +266,14 @@
 }
 
 .disc-assistant[data-placement="docked"] .disc-assistant__art {
-  width: 32px;
+  width: 44px;
   height: 44px;
+}
+
+/* Docked, the nameplate sits at the start of the bubble's row, beside the line. */
+.disc-assistant[data-placement="docked"] .disc-assistant__nameplate {
+  flex: 0 0 auto;
+  margin: 0;
 }
 
 .disc-assistant[data-placement="docked"] .disc-assistant__bubble {
@@ -260,7 +321,8 @@
   }
 
   .disc-assistant[data-placement="docked"] .disc-assistant__sprite,
-  .disc-assistant[data-placement="docked"] .disc-assistant__bubble::after {
+  .disc-assistant[data-placement="docked"] .disc-assistant__bubble::after,
+  .disc-assistant[data-placement="docked"] .disc-assistant__nameplate {
     display: none;
   }
 
@@ -291,7 +353,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .disc-assistant__art,
-  .disc-assistant__glow {
+  .disc-assistant__glow,
+  .disc-assistant__eyes,
+  .disc-assistant__tassel {
     animation: none;
   }
 }

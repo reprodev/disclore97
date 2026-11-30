@@ -352,4 +352,5 @@ export const ar: TranslationTable = {
   demo_reset: "إعادة ضبط العرض",
   asst_show: "إظهار مساعد الأقراص",
   asst_closeTitle: "إخفاء مساعد الأقراص. أعده من مساعد الأقراص في قائمة ابدأ.",
+  asst_nameplate: "رفيق القرص · '97",
 };

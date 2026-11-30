@@ -352,4 +352,5 @@ export const ja: TranslationTable = {
   demo_reset: "デモをリセット",
   asst_show: "ディスク アシスタントを表示",
   asst_closeTitle: "ディスク アシスタントを隠します。［スタート］メニューの［ディスク アシスタント］で戻せます。",
+  asst_nameplate: "ディスク バディ · '97",
 };

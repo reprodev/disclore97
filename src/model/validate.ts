@@ -9,7 +9,7 @@ import type {
   ValidationResult,
 } from './manifest';
 import { isWikiLanguage } from './languages';
-import { isValidCaption, MAX_MEDIA, safeMediaUrl } from './media';
+import { isValidCaption, isVideo, MAX_MEDIA, MAX_VIDEOS, safeImageUrl, safeVideoUrl } from './media';
 import { solveDungeon } from './solver';
 
 type Obj = Record<string, unknown>;
@@ -178,6 +178,10 @@ export function validateManifest(input: unknown): ValidationResult {
       items(arrayOf(root, 'media', '$'), '$.media', (it, p) => {
         field(it, 'url', p, 'string');
         field(it, 'caption', p, 'string');
+        if ('kind' in it && it.kind !== undefined && it.kind !== 'image' && it.kind !== 'video') {
+          err(`${p}.kind`, 'wrong-type', `Media kind must be "image" or "video" at ${p}.kind`);
+        }
+        if ('poster' in it && it.poster !== undefined) field(it, 'poster', p, 'string');
       });
     }
 
@@ -279,10 +283,23 @@ export function validateManifest(input: unknown): ValidationResult {
       if (m.media.length > MAX_MEDIA) {
         err('$.media', 'unsafe-media', `At most ${MAX_MEDIA} media items are allowed`);
       }
+      if (m.media.filter(isVideo).length > MAX_VIDEOS) {
+        err('$.media', 'unsafe-media', `At most ${MAX_VIDEOS} video clips are allowed`);
+      }
       m.media.forEach((it, i) => {
         const p = `$.media[${i}]`;
-        if (safeMediaUrl(it.url) === null) {
+        if (isVideo(it)) {
+          if (safeVideoUrl(it.url) === null) {
+            err(`${p}.url`, 'unsafe-media', `Video url must be a public https .webm or .mp4 address at ${p}.url`);
+          }
+          if (it.poster !== undefined && safeImageUrl(it.poster) === null) {
+            err(`${p}.poster`, 'unsafe-media', `Video poster must be a public https image address at ${p}.poster`);
+          }
+        } else if (safeImageUrl(it.url) === null) {
           err(`${p}.url`, 'unsafe-media', `Media url must be a public https image address at ${p}.url`);
+        }
+        if (it.poster !== undefined && !isVideo(it)) {
+          err(`${p}.poster`, 'unsafe-media', `Only a video can have a poster at ${p}.poster`);
         }
         if (!isValidCaption(it.caption)) {
           err(`${p}.caption`, 'unsafe-media', `Media caption must be plain, non-empty text at ${p}.caption`);

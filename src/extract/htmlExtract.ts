@@ -3,7 +3,7 @@
  * Pure, linear scanner with no DOM. Also lists safe picture URLs (extractImages).
  */
 
-import { safeMediaUrl } from '../model/media';
+import { MAX_VIDEOS, safeImageUrl, safeMediaUrl, safeVideoUrl } from '../model/media';
 
 export interface Extracted {
   title: string;
@@ -370,3 +370,119 @@ export function extractImages(html: string, base: string): ImageCandidate[] {
   }
   return out;
 }
+
+export interface VideoCandidate {
+  url: string;
+  caption: string;
+  kind: 'video';
+  poster?: string;
+}
+
+const META_VIDEO_KEYS = new Set(['og:video', 'og:video:url', 'og:video:secure_url']);
+/** A <source> type that is not WebM or MP4 (Ogg, QuickTime, ...) is skipped without a fetch. */
+const VIDEO_TYPE = /^video\/(webm|mp4)\b/i;
+
+/** "/media/Fresnel_lens_demo.webm" becomes "Fresnel lens demo". */
+function captionFromPath(url: string): string {
+  try {
+    const last = decodeURIComponent(new URL(url).pathname.split('/').pop() ?? '');
+    return last.replace(/\.[A-Za-z0-9]{2,5}$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Lists safe https video clips from <video src>, <video><source src type>, and og:video, in page
+ * order. Only WebM and MP4 are kept (no Ogg, which Safari and iOS cannot play). A <video poster>,
+ * or the page's og:image for an og:video, becomes the clip's poster when it is a safe picture.
+ * Returns at most MAX_VIDEOS. Pure, linear, and never throws.
+ */
+export function extractVideos(html: string, base: string): VideoCandidate[] {
+  const out: VideoCandidate[] = [];
+  try {
+    const src = typeof html === 'string' ? html : '';
+    let baseUrl: URL;
+    try {
+      baseUrl = new URL(base);
+    } catch {
+      return out;
+    }
+    const resolve = (raw: string | undefined): string | null => {
+      const t = (raw ?? '').trim();
+      if (t === '' || /^(data|blob):/i.test(t)) return null;
+      try {
+        return new URL(t, baseUrl).href;
+      } catch {
+        return null;
+      }
+    };
+    const seen = new Set<string>();
+    const take = (rawUrl: string | undefined, caption: string, rawPoster: string | undefined): void => {
+      const abs = resolve(rawUrl);
+      const url = abs === null ? null : safeVideoUrl(abs);
+      if (url === null || seen.has(url)) return;
+      seen.add(url);
+      const posterAbs = resolve(rawPoster);
+      const poster = posterAbs === null ? null : safeImageUrl(posterAbs);
+      const text = clean(caption).slice(0, 200) || captionFromPath(url).slice(0, 200);
+      out.push({ url, caption: text, kind: 'video', ...(poster !== null ? { poster } : {}) });
+    };
+    const n = src.length;
+    let scanned = 0;
+    let i = 0;
+    /** The open <video>: its poster and caption, for the <source> tags inside it. */
+    let open: { poster?: string; caption: string } | null = null;
+    let ogImage: string | undefined;
+    while (i < n && out.length < MAX_VIDEOS && scanned < MAX_TAGS_SCANNED) {
+      const lt = src.indexOf('<', i);
+      if (lt === -1) break;
+      i = lt + 1;
+      const head = src.slice(lt + 1, lt + 8).toLowerCase();
+      if (head.startsWith('/video')) {
+        open = null;
+        continue;
+      }
+      const name = head.startsWith('meta') ? 'meta' : head.startsWith('video') ? 'video' : head.startsWith('source') ? 'source' : '';
+      if (name === '' || !/[\s/>]/.test(head.charAt(name.length))) continue;
+      scanned++;
+      let end = -1;
+      const limit = Math.min(n, lt + MAX_TAG_LENGTH);
+      let quote = '';
+      for (let j = lt + 1 + name.length; j < limit; j++) {
+        const ch = src.charAt(j);
+        if (quote) {
+          if (ch === quote) quote = '';
+        } else if (ch === '"' || ch === "'") {
+          quote = ch;
+        } else if (ch === '>') {
+          end = j;
+          break;
+        }
+      }
+      if (end === -1) continue;
+      i = end + 1;
+      const attrs = parseAttrs(src.slice(lt + 1 + name.length, end));
+      if (name === 'meta') {
+        const key = (attrs.get('property') ?? attrs.get('name') ?? '').toLowerCase();
+        const content = attrs.get('content');
+        if (!content) continue;
+        if (META_IMAGE_KEYS.has(key) && ogImage === undefined) ogImage = content;
+        else if (META_VIDEO_KEYS.has(key)) take(content, '', ogImage);
+      } else if (name === 'video') {
+        const caption = attrs.get('title') ?? attrs.get('aria-label') ?? '';
+        open = { caption, ...(attrs.has('poster') ? { poster: attrs.get('poster') } : {}) };
+        if (attrs.get('src')) take(attrs.get('src'), caption, open.poster);
+        if (src.slice(lt, end + 1).endsWith('/>')) open = null;
+      } else if (open !== null) {
+        const type = attrs.get('type');
+        if (type !== undefined && type !== '' && !VIDEO_TYPE.test(type)) continue;
+        take(attrs.get('src'), open.caption, open.poster);
+      }
+    }
+  } catch {
+    // never throw; return what was gathered
+  }
+  return out;
+}
+

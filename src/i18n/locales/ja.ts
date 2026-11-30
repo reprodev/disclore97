@@ -353,4 +353,7 @@ export const ja: TranslationTable = {
   asst_show: "ディスク アシスタントを表示",
   asst_closeTitle: "ディスク アシスタントを隠します。［スタート］メニューの［ディスク アシスタント］で戻せます。",
   asst_nameplate: "ディスク バディ · '97",
+  media_videoBadge: "動画",
+  media_videoLabel: "動画: {caption}",
+  media_videoLoading: "動画を読み込み中...",
 };

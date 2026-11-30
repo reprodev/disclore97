@@ -353,4 +353,7 @@ export const ar: TranslationTable = {
   asst_show: "إظهار مساعد الأقراص",
   asst_closeTitle: "إخفاء مساعد الأقراص. أعده من مساعد الأقراص في قائمة ابدأ.",
   asst_nameplate: "رفيق القرص · '97",
+  media_videoBadge: "فيديو",
+  media_videoLabel: "فيديو: {caption}",
+  media_videoLoading: "جارٍ تحميل الفيديو...",
 };

@@ -377,6 +377,9 @@ export const MESSAGE_KEYS = [
   'asst_show',
   'asst_closeTitle',
   'asst_nameplate',
+  'media_videoBadge',
+  'media_videoLabel',
+  'media_videoLoading',
 ] as const;
 
 export type MessageKey = (typeof MESSAGE_KEYS)[number];

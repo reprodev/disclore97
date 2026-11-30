@@ -353,4 +353,7 @@ export const pt: TranslationTable = {
   asst_show: "Mostrar o assistente de disco",
   asst_closeTitle: "Ocultar o assistente de disco. Traga-o de volta com Assistente de disco no menu Iniciar.",
   asst_nameplate: "Parceiro Disco · '97",
+  media_videoBadge: "VÍDEO",
+  media_videoLabel: "Vídeo: {caption}",
+  media_videoLoading: "Carregando o vídeo...",
 };

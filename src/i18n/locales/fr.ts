@@ -353,4 +353,7 @@ export const fr: TranslationTable = {
   asst_show: "Afficher l’Assistant Disque",
   asst_closeTitle: "Masquer l’Assistant Disque. Faites-le revenir avec Assistant Disque dans le menu Démarrer.",
   asst_nameplate: "Copain Disque · '97",
+  media_videoBadge: "VIDÉO",
+  media_videoLabel: "Vidéo : {caption}",
+  media_videoLoading: "Chargement de la vidéo...",
 };

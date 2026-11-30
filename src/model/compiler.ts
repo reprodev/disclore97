@@ -152,8 +152,8 @@ export function compileDisc(source: ExtractedSource, options: CompileOptions = {
 
   // Pictures never change the seed, so discs without media compile exactly as before.
   const media = (src.media ?? []).map((m, i) => ({
-    url: m.url,
-    caption: m.caption !== '' ? m.caption : sanitizeLine(`${planned.title}, picture ${i + 1}`, MAX_CAPTION),
+    ...m,
+    caption: m.caption !== '' ? m.caption : sanitizeLine(`${planned.title}, ${m.kind === 'video' ? 'video' : 'picture'} ${i + 1}`, MAX_CAPTION),
   }));
 
   return {

@@ -353,4 +353,7 @@ export const de: TranslationTable = {
   asst_show: "Disc-Assistent anzeigen",
   asst_closeTitle: "Disc-Assistent ausblenden. Mit Disc-Assistent im Startmenü holst du ihn zurück.",
   asst_nameplate: "Disc-Kumpel · '97",
+  media_videoBadge: "VIDEO",
+  media_videoLabel: "Video: {caption}",
+  media_videoLoading: "Video wird geladen...",
 };

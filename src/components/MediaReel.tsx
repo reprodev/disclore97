@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { playSlideClick } from '../audio/audio';
+import { useT } from '../i18n/LocaleContext';
 import type { MediaItem } from '../model/manifest';
+import { isVideo } from '../model/media';
 import { BevelButton } from './BevelButton';
+import { VideoStill } from './VideoThumb';
 import { MediaViewerModal, SLIDESHOW_INTERVAL_MS } from './MediaViewerModal';
 import '../styles/article.css';
 
@@ -26,6 +29,7 @@ export interface MediaReelProps {
  * this reel's frame and is the only place the slideshow plays.
  */
 export function MediaReel({ media, fallback, intervalMs = REEL_INTERVAL_MS, title = 'Multimedia Reel' }: MediaReelProps) {
+  const tr = useT();
   const count = media.length;
   const [index, setIndex] = useState(0);
   const [viewerOpen, setViewerOpen] = useState(false);
@@ -50,8 +54,10 @@ export function MediaReel({ media, fallback, intervalMs = REEL_INTERVAL_MS, titl
   if (count === 0) return null;
   const at = Math.min(index, count - 1);
   const item = media[at];
+  const video = isVideo(item);
   const failed = broken.has(item.url);
-  const loading = !failed && !loaded.has(item.url);
+  // A clip's still is ready at once (poster or filmstrip), so only a picture shows the loading note.
+  const loading = !video && !failed && !loaded.has(item.url);
 
   const markBroken = (url: string) => setBroken((b) => (b.has(url) ? b : new Set(b).add(url)));
   const markLoaded = (url: string) => setLoaded((l) => (l.has(url) ? l : new Set(l).add(url)));
@@ -73,9 +79,12 @@ export function MediaReel({ media, fallback, intervalMs = REEL_INTERVAL_MS, titl
           <button
             type="button"
             className="media-frame__zoom"
-            aria-label={`View larger: ${item.caption}`}
+            aria-label={`View larger: ${video ? tr('media_videoLabel', { caption: item.caption }) : item.caption}`}
             onClick={enlarge}
           >
+            {video ? (
+              <VideoStill item={item} broken={broken} onPosterError={markBroken} imgClassName="media-frame__img" />
+            ) : (
             <img
               key={item.url}
               className="media-frame__img"
@@ -86,6 +95,7 @@ export function MediaReel({ media, fallback, intervalMs = REEL_INTERVAL_MS, titl
               onLoad={() => markLoaded(item.url)}
               onError={() => markBroken(item.url)}
             />
+            )}
           </button>
         )}
         {loading ? (

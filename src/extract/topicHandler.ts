@@ -10,7 +10,7 @@
 
 import { DEFAULT_LANGUAGE, isWikiLanguage, toWikiLanguage, WIKI_LANGUAGES } from '../model/languages';
 import type { WikiLanguage } from '../model/languages';
-import { MAX_CAPTION, MAX_MEDIA, pickMedia } from '../model/media';
+import { MAX_CAPTION, MAX_MEDIA, MAX_VIDEOS, pickMedia } from '../model/media';
 import type { MediaItem } from '../model/manifest';
 import type { ExtractedSource } from '../model/source';
 
@@ -103,6 +103,8 @@ const SKIP_SECTIONS = new Set([
   'وصلات خارجية',
 ]);
 const IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+/** Clip formats kept from Wikimedia Commons. Ogg video (.ogv) is left out because Safari and iOS cannot play it. */
+const VIDEO_MIMES = new Set(['video/webm', 'video/mp4']);
 /** File names of site furniture, maps of flags, and other non-illustrative images. */
 const JUNK_FILE =
   /(?:^|[^a-z])(?:icons?|logos?|flags?|symbols?|commons|wikimedia|wikidata|wikiquote|disambig|stub|ambox|padlock|portal|question|edit|oojs|ooui|nuvola|crystal|blank)(?![a-z])/i;
@@ -221,21 +223,31 @@ function captionFromFile(fileTitle: string): string {
     .trim();
 }
 
-function articleImages(data: unknown): MediaItem[] {
+/**
+ * The article's pictures and clips from an imageinfo reply. A picture uses its thumbnail. A clip uses
+ * the original WebM or MP4 file, and Commons' still frame of it (the thumbnail) as its poster.
+ */
+function articleMedia(data: unknown): { images: MediaItem[]; videos: MediaItem[] } {
   const pages = isObj(data) && isObj(data.query) && Array.isArray(data.query.pages) ? data.query.pages : [];
-  const out: MediaItem[] = [];
+  const images: MediaItem[] = [];
+  const videos: MediaItem[] = [];
   for (const page of pages) {
     if (!isObj(page) || typeof page.title !== 'string' || JUNK_FILE.test(page.title)) continue;
     if (/\.svg$/i.test(page.title)) continue;
     const info = Array.isArray(page.imageinfo) && isObj(page.imageinfo[0]) ? page.imageinfo[0] : undefined;
-    if (!info || typeof info.mime !== 'string' || !IMAGE_MIMES.has(info.mime)) continue;
+    if (!info || typeof info.mime !== 'string') continue;
     const w = typeof info.width === 'number' ? info.width : 0;
     const h = typeof info.height === 'number' ? info.height : 0;
     if (w < MIN_IMAGE_WIDTH || h < MIN_IMAGE_HEIGHT) continue;
-    const url = typeof info.thumburl === 'string' ? info.thumburl : typeof info.url === 'string' ? info.url : '';
-    out.push({ url, caption: captionFromFile(page.title) });
+    const thumb = typeof info.thumburl === 'string' ? info.thumburl : '';
+    const original = typeof info.url === 'string' ? info.url : '';
+    if (IMAGE_MIMES.has(info.mime)) {
+      images.push({ url: thumb || original, caption: captionFromFile(page.title) });
+    } else if (VIDEO_MIMES.has(info.mime) && original !== '') {
+      videos.push({ url: original, caption: captionFromFile(page.title), kind: 'video', ...(thumb ? { poster: thumb } : {}) });
+    }
   }
-  return out;
+  return { images, videos };
 }
 
 async function lookup(
@@ -271,6 +283,7 @@ async function lookup(
   if (paragraphs.length === 0 || DISAMBIGUATION.test(firstLine.trim())) throw fail(404, 'not-found');
 
   const candidates: MediaItem[] = [];
+  const clips: MediaItem[] = [];
   const lead = isObj(page.thumbnail) && typeof page.thumbnail.source === 'string' ? page.thumbnail.source : '';
   if (lead !== '') candidates.push({ url: lead, caption: page.title });
   try {
@@ -287,12 +300,16 @@ async function lookup(
       signal,
       timedOut,
     );
-    candidates.push(...articleImages(more));
+    const found = articleMedia(more);
+    candidates.push(...found.images);
+    clips.push(...found.videos);
   } catch (e) {
     // Pictures are a bonus. The article text is still worth returning.
     if (e instanceof Failure && e.response.status === 504) throw e;
   }
-  const media = pickMedia(candidates, (c) => c.slice(0, MAX_CAPTION), MAX_MEDIA);
+  // Clips claim their (at most 3) places first, so the pictures never crowd them out; pictures lead the reel.
+  const videos = pickMedia(clips, (c) => c.slice(0, MAX_CAPTION), MAX_VIDEOS);
+  const media = [...pickMedia(candidates, (c) => c.slice(0, MAX_CAPTION), MAX_MEDIA - videos.length), ...videos];
 
   const body: ExtractedSource = {
     title: page.title,

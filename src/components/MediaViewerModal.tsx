@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { playSlideClick } from '../audio/audio';
+import { isMuted, playSlideClick, subscribeMuted } from '../audio/audio';
+import { useT } from '../i18n/LocaleContext';
 import type { MediaItem } from '../model/manifest';
+import { isVideo } from '../model/media';
 import { BevelButton } from './BevelButton';
+import { VideoStill } from './VideoThumb';
 import { useModalDialog } from './useModalDialog';
 import { Window } from './Window';
 import '../styles/article.css';
+import '../styles/video.css';
 
 export const SLIDESHOW_INTERVAL_MS = 4000;
 export const VIEWER_HINT = 'Space: Play \u2022 \u2190/\u2192: Step \u2022 Esc: Close';
@@ -51,9 +55,14 @@ export function MediaViewerModal({
   onClose,
   intervalMs = SLIDESHOW_INTERVAL_MS,
 }: MediaViewerModalProps) {
+  const tr = useT();
   const layerRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const [playing, setPlaying] = useState(false);
+  // A clip follows the global Sound button: muted while the program is muted.
+  const [muted, setMutedState] = useState(() => isMuted());
+  useEffect(() => subscribeMuted(setMutedState), []);
   const stepRef = useRef(onStep);
   stepRef.current = onStep;
   const close = useCallback(() => onClose(), [onClose]);
@@ -67,15 +76,27 @@ export function MediaViewerModal({
     stageRef.current?.focus();
   }, []);
 
+  const at = Math.min(index, count - 1);
+  const current = media[at];
+  const onVideo = current !== undefined && isVideo(current);
+
   // The slideshow lives only here: the timer ends with the window, so closing always pauses.
+  // It never runs over a clip: reaching one pauses the show, so the clip is not cut off.
   useEffect(() => {
-    if (!playing || !multi) return;
+    if (!playing || !multi || onVideo) return;
     const id = window.setInterval(() => stepRef.current(1), intervalMs);
     return () => window.clearInterval(id);
-  }, [playing, multi, intervalMs]);
+  }, [playing, multi, intervalMs, onVideo]);
+  useEffect(() => {
+    if (onVideo && playing) setPlaying(false);
+  }, [onVideo, at, playing]);
 
-  const at = Math.min(index, count - 1);
-  const item = media[at];
+  // React does not keep the muted attribute in step, so the element's property is set directly.
+  useEffect(() => {
+    if (videoRef.current) videoRef.current.muted = muted;
+  }, [muted, at]);
+
+  const item = current;
   if (!item) return null;
   const failed = broken.has(item.url);
   const loading = !failed && !loaded.has(item.url);
@@ -115,6 +136,23 @@ export function MediaViewerModal({
           >
             {failed ? (
               <div className="picture-viewer__fallback">{fallback(item.caption)}</div>
+            ) : isVideo(item) ? (
+              <span className="picture-viewer__video-frame" data-kind="video">
+                {/* A clip that cannot play (offline, or a bad file) falls back to the plate above. */}
+                <video
+                  key={item.url}
+                  ref={videoRef}
+                  className="picture-viewer__video"
+                  src={item.url}
+                  {...(item.poster ? { poster: item.poster } : {})}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  aria-label={tr('media_videoLabel', { caption: item.caption })}
+                  onLoadedMetadata={() => onLoad(item.url)}
+                  onError={() => onError(item.url)}
+                />
+              </span>
             ) : (
               <img
                 key={item.url}
@@ -128,7 +166,7 @@ export function MediaViewerModal({
             )}
             {loading ? (
               <span className="media-loading" role="status">
-                Loading picture...
+                {isVideo(item) ? tr('media_videoLoading') : 'Loading picture...'}
               </span>
             ) : null}
           </div>
@@ -142,7 +180,7 @@ export function MediaViewerModal({
               className="media-reel__button article-tools__toggle"
               aria-pressed={playing}
               onClick={() => setPlaying((p) => !p)}
-              disabled={!multi}
+              disabled={!multi || onVideo}
             >
               {playing ? 'Pause' : 'Play'}
             </BevelButton>
@@ -162,14 +200,16 @@ export function MediaViewerModal({
                     type="button"
                     className="picture-viewer__thumb"
                     data-active={i === at ? 'true' : 'false'}
-                    aria-label={`Frame ${i + 1}: ${m.caption}`}
+                    aria-label={`Frame ${i + 1}: ${isVideo(m) ? tr('media_videoLabel', { caption: m.caption }) : m.caption}`}
                     aria-current={i === at ? 'true' : undefined}
                     onClick={() => {
                       playSlideClick();
                       onSelect(i);
                     }}
                   >
-                    {broken.has(m.url) ? (
+                    {isVideo(m) ? (
+                      <VideoStill item={m} broken={broken} onPosterError={onError} />
+                    ) : broken.has(m.url) ? (
                       <span className="picture-viewer__thumb-miss" aria-hidden="true">
                         {i + 1}
                       </span>

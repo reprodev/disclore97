@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { playSlideClick } from '../audio/audio';
+import { useT } from '../i18n/LocaleContext';
 import type { DiscManifest } from '../model/manifest';
+import { isVideo } from '../model/media';
 import { MediaViewerModal } from './MediaViewerModal';
+import { VideoStill } from './VideoThumb';
 import { Plate, PlateImage } from './Plate';
 import '../styles/dictionary.css';
 
@@ -18,6 +21,7 @@ export interface MediaGalleryProps {
  * that article.
  */
 export function MediaGallery({ disc, onOpenSection }: MediaGalleryProps) {
+  const tr = useT();
   const media = disc.media ?? [];
   const [viewerAt, setViewerAt] = useState<number | null>(null);
   const [index, setIndex] = useState(0);
@@ -50,14 +54,16 @@ export function MediaGallery({ disc, onOpenSection }: MediaGalleryProps) {
                 <button
                   type="button"
                   className="media-gallery__card"
-                  aria-label={`Open picture ${i + 1}: ${m.caption}`}
+                  aria-label={`Open picture ${i + 1}: ${isVideo(m) ? tr('media_videoLabel', { caption: m.caption }) : m.caption}`}
                   onClick={() => {
                     playSlideClick();
                     setIndex(i);
                     setViewerAt(i);
                   }}
                 >
-                  {broken.has(m.url) ? (
+                  {isVideo(m) ? (
+                    <VideoStill item={m} broken={broken} onPosterError={markBroken} />
+                  ) : broken.has(m.url) ? (
                     <span className="media-gallery__broken" aria-hidden="true">
                       <PlateImage kind={fallbackKind} label="" />
                     </span>

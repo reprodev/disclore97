@@ -353,4 +353,7 @@ export const nl: TranslationTable = {
   asst_show: "Schijfassistent tonen",
   asst_closeTitle: "Schijfassistent verbergen. Haal hem terug met Schijfassistent in het menu Start.",
   asst_nameplate: "Schijfmaatje · '97",
+  media_videoBadge: "VIDEO",
+  media_videoLabel: "Video: {caption}",
+  media_videoLoading: "Video laden...",
 };

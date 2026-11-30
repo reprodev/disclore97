@@ -4,6 +4,7 @@
  */
 import type { DiscManifest, MediaItem } from './manifest';
 import { firstFact } from './discSearch';
+import { stillOf } from './media';
 
 export interface TourStop {
   section_id: string;
@@ -20,7 +21,11 @@ export interface TourStop {
 
 /** One stop per section, in the disc's order. */
 export function buildTour(disc: DiscManifest): TourStop[] {
-  const media = disc.media ?? [];
+  // A tour card shows a still: a picture, or a clip's poster. A clip with no poster is left out.
+  const media = (disc.media ?? []).flatMap((m): MediaItem[] => {
+    const still = stillOf(m);
+    return still === null ? [] : [{ url: still, caption: m.caption }];
+  });
   return disc.sections.map((section, i) => {
     const fact = firstFact(section).trim();
     const first = section.timeline?.find((t) => t.when.trim() !== '' || t.event.trim() !== '');

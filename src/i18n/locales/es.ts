@@ -353,4 +353,7 @@ export const es: TranslationTable = {
   asst_show: "Mostrar el asistente de disco",
   asst_closeTitle: "Ocultar el asistente de disco. Vuelve a mostrarlo con Asistente de disco en el menú Inicio.",
   asst_nameplate: "Compi Disco · '97",
+  media_videoBadge: "VÍDEO",
+  media_videoLabel: "Vídeo: {caption}",
+  media_videoLoading: "Cargando el vídeo...",
 };

@@ -353,4 +353,7 @@ export const ko: TranslationTable = {
   asst_show: "디스크 도우미 표시",
   asst_closeTitle: "디스크 도우미를 숨깁니다. [시작] 메뉴의 [디스크 도우미]로 다시 켤 수 있어요.",
   asst_nameplate: "디스크 버디 · '97",
+  media_videoBadge: "동영상",
+  media_videoLabel: "동영상: {caption}",
+  media_videoLoading: "동영상을 불러오는 중...",
 };

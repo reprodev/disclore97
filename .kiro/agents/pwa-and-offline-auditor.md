@@ -48,12 +48,13 @@ Start from `git status` and `git diff` (or the files the user names).
 5. **It fails safe.** Install, activate, and every fetch fall back to the plain network on any error, so the worker can never stop the app from loading. No `importScripts`, no imports, no absolute URLs, no secrets.
 
 ### Manifest and registration
-6. **`public/manifest.webmanifest`** is valid JSON with `name`, `short_name`, `start_url: "/"`, `scope: "/"`, and `display: "standalone"`. Its only icon is `/favicon.svg` (no binary icons), and it has no hex colours (CSS colour names that equal `tokens.css` values are allowed). `index.html` links it.
+6. **`public/manifest.webmanifest`** is valid JSON with `name`, `short_name`, `start_url: "/"`, `scope: "/"`, and `display: "standalone"`. Its icons are `/favicon.svg` plus `/icon-192.png` (192x192) and `/icon-512.png` (512x512), each a real file of its stated size, and it has no hex colours (CSS colour names that equal `tokens.css` values are allowed). `index.html` links it.
 7. **`src/pwa.ts`** registers `/sw.js` with scope `/` only when `prod` is true and `'serviceWorker' in navigator`, inside try/catch, and never throws. `src/main.tsx` calls it only behind `import.meta.env.PROD`, after the window `load` event.
 
 ### Offline resilience of study data
 8. **Export/Import Study Progress (`src/library/progress.ts`).** The size is checked before `JSON.parse` (`MAX_PROGRESS_BYTES`). The parser accepts only the exact schema: a known kind and version, no unknown fields, safe IDs with `__proto__`, `constructor`, and `prototype` rejected, and capped lists. A rejected file writes nothing, a restore that storage refuses part-way tries to put the old values back, and nothing throws when storage is missing or refusing.
 9. **Offline flows.** Built-in discs and `localStorage` discs need no network. A topic burn offline falls back to the outline, and web-page and GitHub burns report that they need a connection, never a cached answer.
+10. **Video clips.** The `<video>` in `MediaViewerModal` uses `preload="metadata"`, never `auto`, and never `autoplay`, so opening the Picture Viewer fetches no more than a clip's header. `public/sw.js` never caches clips or posters: they come from other origins, which `routeFor` bypasses, `SHELL` names no media, and no route, `SHELL` entry, or cache check names a `.webm` or `.mp4` file or a `video/` content type (a grep for `webm` also hits `manifest.webmanifest`, which is the manifest, not a clip). When a clip cannot play (offline, or a bad file), its `onError` marks it broken and the viewer draws the existing `fallback(caption)` `Plate` in its place. In the reel, the gallery, and the viewer strip, a clip whose poster fails to load shows the filmstrip plate, so every media view still renders offline.
 
 ## How to verify
 

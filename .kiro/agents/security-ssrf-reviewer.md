@@ -10,6 +10,7 @@ resources:
   - file://src/extract/topicHandler.ts
   - file://src/model/languages.ts
   - file://src/model/validate.ts
+  - file://src/model/media.ts
 permissions:
   rules:
     - capability: fs_read
@@ -50,23 +51,24 @@ Start from `git status` and `git diff`, then read every file under `functions/ap
 
 6. There is no `innerHTML`, `dangerouslySetInnerHTML`, `eval`, `new Function`, `document.write`, or `data:image/svg+xml` anywhere in `src/`. Text from Wikipedia, web pages, GitHub, disc images, and share links reaches the page only as React text.
 7. Every picture address passes `safeMediaUrl` (public `https` only; no `http`, `javascript:`, `data:`, `blob:`, private hosts, credentials, odd ports, whitespace, or `.svg`). Images use `referrerPolicy="no-referrer"`.
-8. Untrusted text is cleaned in the compiler (`sanitizeLine`, `sanitizeParagraph`) even when an adapter also cleans it.
+8. Every video clip (`kind: 'video'`) passes `safeVideoUrl` in `src/model/media.ts`: the same `safeMediaUrl` and `checkTarget` rules (public `https` only, no private, loopback, or reserved hosts, no credentials, no odd ports), plus a path ending in `.webm` or `.mp4`. `.ogv`, `.ogg`, `.mov`, and any other format are rejected. A clip's `poster`, and every picture, passes `safeImageUrl`, which also refuses video files. This holds in every layer: `pickMedia` (used by the compiler and every adapter), `validateManifest` (at most `MAX_VIDEOS` clips, `kind` only `image` or `video`, a `poster` only on a clip), `extractVideos` in `src/extract/htmlExtract.ts`, and `articleMedia` in `src/extract/topicHandler.ts` (MIME `video/webm` or `video/mp4` only). Every `<img src>` that can show disc media (`MediaReel`, `MediaGallery`, the Picture Viewer strip, `VideoThumb`, `TourView` through `buildTour`) gets its address from `stillOf()` or a picture item, so an `<img>` never receives a video address. The only place a clip address is rendered is the `<video src>` in `MediaViewerModal`.
+9. Untrusted text is cleaned in the compiler (`sanitizeLine`, `sanitizeParagraph`) even when an adapter also cleans it.
 
 ### Validation and parsers
 
-9. `loadDisc(manifest, false)` gates every disc that did not ship in the repo: burned, refreshed, loaded from `localStorage`, or mounted from a `.json` image. `validateManifest` checks the optional fields too, such as `media`, `outline` (kind allowlist, plain bounded input), and `language` (only `WIKI_LANGUAGES` codes).
-10. Every `localStorage` reader under `src/library/` uses a `disclore97.*` key, wraps the read in try/catch, checks the shape and type of every field, bounds lengths and counts, rejects unexpected ids, and falls back safely. Nothing parsed from storage is used as HTML, a URL host, or a code path.
-11. Deep links and share links (`src/model/deepLink.ts`, `src/model/noteShare.ts`) are treated as untrusted input and never throw.
+10. `loadDisc(manifest, false)` gates every disc that did not ship in the repo: burned, refreshed, loaded from `localStorage`, or mounted from a `.json` image. `validateManifest` checks the optional fields too, such as `media`, `outline` (kind allowlist, plain bounded input), and `language` (only `WIKI_LANGUAGES` codes).
+11. Every `localStorage` reader under `src/library/` uses a `disclore97.*` key, wraps the read in try/catch, checks the shape and type of every field, bounds lengths and counts, rejects unexpected ids, and falls back safely. Nothing parsed from storage is used as HTML, a URL host, or a code path.
+12. Deep links and share links (`src/model/deepLink.ts`, `src/model/noteShare.ts`) are treated as untrusted input and never throw.
 
 ### Secrets
 
-12. No `process.env`, `API_KEY`, `Authorization`, tokens, or `.env` files in the repo, and no secrets logged.
+13. No `process.env`, `API_KEY`, `Authorization`, tokens, or `.env` files in the repo, and no secrets logged.
 
 ## How to verify
 
 Run these one at a time and report the exact result lines:
 
-1. `npx vitest --run tests/extract/ tests/adapters/`
+1. `npx vitest --run tests/extract/ tests/adapters/ tests/media/`
 2. `npx vitest --run tests/static.test.ts tests/dynamic-static.test.ts`
 3. `npx vitest --run tests/properties/`
 4. `npx tsc --noEmit`

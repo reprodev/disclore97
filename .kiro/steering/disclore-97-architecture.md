@@ -68,4 +68,23 @@ Both call one handler in `src/extract/` (`handleExtract`, `handleTopic` or `hand
 
 ## 6. Checks before you finish
 
-Run `npm test`, `npm run build`, and `npm run lint`. Two Kiro hooks in `.kiro/hooks/` run the static tests when a file in `src/` is saved, and the property tests when a file in `src/model/` or `src/discs/` is saved.
+Run `npm test`, `npm run build`, and `npm run lint`. Eight Kiro hooks in `.kiro/hooks/` run the narrower checks as you save:
+
+- a file in `src/`: the static tests (`static-rules-on-src-save.json`);
+- a file in `src/model/` or `src/discs/`: the property tests (`properties-on-model-or-discs-save.json`);
+- the API routes or their adapters: the API and adapter tests (`api-extract-adapter-guard.json`);
+- a file in `src/model/compile/`: the localized compiler tests (`compiler-template-guard.json`);
+- a file in `src/i18n/`: the i18n parity tests (`i18n-parity-on-locale-save.json`);
+- `vite.config.ts` or `wrangler.toml`: the production build (`build-check-on-config-save.json`);
+- `index.html`, `public/manifest.webmanifest`, or `.github/workflows/ci.yml`: the PWA and page metadata tests (`web-metadata-on-save.json`);
+- the end of an agent turn: the type check and lint (`typecheck-lint-gate-on-stop.json`).
+
+## 7. CI and web metadata
+
+These files sit outside `src/` and never change how Cloudflare Pages deploys. `wrangler.toml` and `functions/` stay as they are.
+
+- **CI only, no deploy.** `.github/workflows/ci.yml` runs on every push and pull request to `main`, on Node 22: `npm ci`, `npm run lint`, `npm run build`, then `npm test`. It has read-only permissions and no secrets. Never add a deploy step or a Cloudflare token: Cloudflare Pages deploys from its own Git integration. Keep the Node version inside the range Vite and Vitest support.
+- **`index.html` metadata.** Keep the title, the description, the SVG favicon link, the `apple-touch-icon` link to `/icon-192.png`, and the manifest link. It carries one `theme-color` (a named colour, see the design-system rules; the app replaces it at run time with the edition's `--color-night`), the Open Graph tags (`og:type`, `og:url`, `og:title`, `og:description`, `og:image` with its width, height, and alt), and the Twitter Card tags (`twitter:card` set to `summary_large_image`, `twitter:title`, `twitter:description`, `twitter:image`).
+- **Absolute URLs in `index.html`.** Crawlers need full addresses, so `https://disclore97.reprodev.com/...` may appear, but only in the `content` of those `<meta>` tags. No `src` or `href` may point at an absolute address: the page loads nothing from another origin.
+- **Generated PNGs in `public/`.** `og-image.png` is `docs/disclore-97-thumbnail.svg` rendered at 1200 x 630, fitted to the height and centred on the desktop teal. `icon-192.png` and `icon-512.png` are `public/favicon.svg` scaled exactly 12x and 32x on a transparent background. Re-render them when their source SVG changes. The manifest lists `favicon.svg` and both PNGs. The service worker does not precache them; it keeps only the app shell.
+- **Tests.** `tests/pwa.test.ts` checks the manifest (fields, named colours, the three icons and each PNG's real size). `tests/components/production-polish.test.tsx` checks the `index.html` tags, the 1200 x 630 card image, and that the app reuses the static `theme-color` tag.

@@ -112,7 +112,7 @@ Everything you save (burned discs, bookmarks, notes, progress, best scores, Dail
 
 The project was built with [Kiro](https://kiro.dev) using Spec-Driven Development. Each step feeds the next:
 
-1. `.kiro/steering`: project-wide guidance and conventions. Seven hooks in `.kiro/hooks/` and six read-only custom agents in `.kiro/agents/` enforce them (see below).
+1. `.kiro/steering`: project-wide guidance and conventions. Eight hooks in `.kiro/hooks/` and six read-only custom agents in `.kiro/agents/` enforce them (see below).
 2. `requirements.md`: user stories and acceptance criteria.
 3. `design.md`: architecture and the correctness properties to test.
 4. `tasks.md`: an ordered, dependency-aware implementation plan, executed task by task.
@@ -127,7 +127,7 @@ The specs live in `.kiro/specs/`: `disclore-97-core` (the app and the built-in d
 
 ### Kiro hooks
 
-Seven agent hooks in `.kiro/hooks/` run checks automatically. The file-save matchers accept both `/` and `\` path separators, so they work on Windows too.
+Eight agent hooks in `.kiro/hooks/` run checks automatically. The file-save matchers accept both `/` and `\` path separators, so they work on Windows too.
 
 | Hook file | Runs when | Command |
 | --- | --- | --- |
@@ -137,6 +137,7 @@ Seven agent hooks in `.kiro/hooks/` run checks automatically. The file-save matc
 | `i18n-parity-on-locale-save.json` | a file under `src/i18n/` is saved | `npx vitest --run tests/i18n/` |
 | `compiler-template-guard.json` | a file under `src/model/compile/` is saved | `npx vitest --run tests/compiler/localized-templates.test.ts tests/compiler/localized-sections.test.ts` |
 | `build-check-on-config-save.json` | `vite.config.ts` or `wrangler.toml` is saved | `npm run build` |
+| `web-metadata-on-save.json` | `index.html`, `public/manifest.webmanifest`, or `.github/workflows/ci.yml` is saved | `npx vitest --run tests/pwa.test.ts tests/components/production-polish.test.tsx` |
 | `typecheck-lint-gate-on-stop.json` | the agent finishes a turn (`Stop`) | `npx tsc --noEmit && npm run lint` |
 
 ### Kiro custom agents

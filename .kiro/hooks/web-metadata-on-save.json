@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "PWA and page metadata on save",
+      "trigger": "PostFileSave",
+      "description": "When index.html, public/manifest.webmanifest, or .github/workflows/ci.yml is saved, run the PWA and page metadata tests: the manifest's named colours and three icons, the Open Graph and Twitter Card tags, the single named theme-color, and the 1200 x 630 social card.",
+      "matcher": "(^|[\\\\/])(index\\.html|public[\\\\/]manifest\\.webmanifest|\\.github[\\\\/]workflows[\\\\/]ci\\.yml)$",
+      "action": {
+        "type": "command",
+        "command": "npx vitest --run tests/pwa.test.ts tests/components/production-polish.test.tsx",
+        "timeout": 120
+      }
+    }
+  ]
+}

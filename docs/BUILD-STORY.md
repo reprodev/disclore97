@@ -406,7 +406,7 @@ The count in section 5 is where the project stood after the first spec. At the l
 - **Tests:** `npm test` runs 135 test files and 1,832 tests, including 46 property-test files in `tests/properties/`.
 - **Gates:** `npx tsc --noEmit`, `npm run lint`, and `npm run build` are clean.
 - **Static scans:** `tests/static.test.ts` and `tests/dynamic-static.test.ts` run on every change and decide what may appear in `src/`: hex only in `tokens.css`, square corners, no gradients or blur, `AudioContext` only in `src/audio/`, and no absolute URL other than GitHub's.
-- **Kiro:** seven hooks run the static scans, the property tests, the API and adapter guard, the compiler template guard, the i18n parity tests, the production build, and the type-check and lint gate. Six read-only agents review a change: `compliance-reviewer`, `security-ssrf-reviewer`, `a11y-and-viewport-auditor`, `i18n-and-rtl-reviewer`, `bundle-and-perf-reviewer`, and `pwa-and-offline-auditor`.
+- **Kiro:** eight hooks run the static scans, the property tests, the API and adapter guard, the compiler template guard, the i18n parity tests, the production build, the PWA and page metadata tests, and the type-check and lint gate. Six read-only agents review a change: `compliance-reviewer`, `security-ssrf-reviewer`, `a11y-and-viewport-auditor`, `i18n-and-rtl-reviewer`, `bundle-and-perf-reviewer`, and `pwa-and-offline-auditor`.
 
 Run `npm test` for the current numbers.
 

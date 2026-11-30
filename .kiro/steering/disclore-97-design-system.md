@@ -50,3 +50,11 @@ DiscLore '97 renders encyclopedia-style "CD-ROM discs" in an authentic 1997 Wind
 - Prefer small, typed, dependency-light code. Add a dependency only when it is clearly needed.
 - Follow existing file structure and naming once code exists. Do not introduce a new framework or build tool without asking.
 - If a request conflicts with these rules, say so and propose a compliant alternative.
+
+## 6. Product Names and Colours in Metadata
+
+- **No real product names.** Never write Encarta, MindMaze, or Clippy (or another real product's name) in user-facing text: UI copy, the in-app ReadMe, the 12 dictionaries, disc content, `README.md`, `docs/`, the SVG cards, `index.html` metadata, the manifest, or social tags (Open Graph and Twitter Card). Say what it is instead: "a 1990s CD-ROM encyclopedia" or "the 1990s CD-ROM encyclopedia style", "the 1990s trivia-castle style", "Paperclip Helper". The only exception is the hidden Easter-egg trigger words and ids in `src/model/easterEggs.ts`, which the user types and which are never displayed. A request that asks for one of these names in visible text conflicts with this rule: say so and use the generic wording.
+- **Named colours outside CSS.** Hex literals live only in `src/styles/tokens.css`. Where a colour must be written outside CSS, use the CSS named colour that equals the token: `navy` for `--color-title-bg` (`#000080`) and `silver` for `--color-surface` (`#C0C0C0`).
+  - `index.html`: `<meta name="theme-color" content="navy" />`, exactly one. The app then replaces it with the edition's `--color-night` token at run time.
+  - `public/manifest.webmanifest`: `"background_color": "silver"` and `"theme_color": "navy"`.
+  - `tests/pwa.test.ts` and `tests/components/production-polish.test.tsx` enforce this (with the `index.html` hex scan in `tests/static.test.ts`), so a hex value here fails the suite. A request for hex values in these files conflicts with this rule: use the named colour.

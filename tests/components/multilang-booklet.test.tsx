@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
@@ -362,6 +362,20 @@ describe('Kiro hooks and agents', () => {
     expect(re.test('vite.config.ts')).toBe(true);
     expect(re.test('wrangler.toml')).toBe(true);
     expect(re.test('src/App.tsx')).toBe(false);
+  });
+
+  it('the web metadata hook runs the PWA and page metadata tests when index.html, the manifest, or the CI workflow is saved', () => {
+    const h = json('web-metadata-on-save.json').hooks[0]!;
+    expect(h.trigger).toBe('PostFileSave');
+    expect(h.action).toMatchObject({ type: 'command', command: 'npx vitest --run tests/pwa.test.ts tests/components/production-polish.test.tsx' });
+    for (const f of h.action.command.split(' ').filter((w) => w.startsWith('tests/'))) expect(existsSync(resolve(__dirname, '../..', f)), f).toBe(true);
+    const re = new RegExp(h.matcher);
+    for (const p of ['index.html', 'C:\\repo\\index.html', 'public/manifest.webmanifest', 'public\\manifest.webmanifest', '.github/workflows/ci.yml', '.github\\workflows\\ci.yml']) {
+      expect(re.test(p), p).toBe(true);
+    }
+    for (const p of ['src/index.tsx', 'public/manifest.webmanifest.bak', 'docs/index.html.md', '.github/workflows/release.yml', 'src/App.tsx']) {
+      expect(re.test(p), p).toBe(false);
+    }
   });
 
   it.each(['a11y-and-viewport-auditor.md', 'security-ssrf-reviewer.md'])('%s is read-only: read and shell tools, every write denied', (f) => {

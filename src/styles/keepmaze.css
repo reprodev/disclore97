@@ -610,6 +610,8 @@
   font-size: 13px;
   font-weight: bold;
   line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Answer strips: full-width buttons, each led by a navy A. / B. / C. / D. badge. */
@@ -626,7 +628,9 @@
   align-items: center;
   width: 100%;
   padding: 2px 8px;
-  text-align: left;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .keepmaze__question--manuscript .keepmaze__peek-button {

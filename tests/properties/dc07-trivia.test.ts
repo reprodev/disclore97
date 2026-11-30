@@ -32,7 +32,7 @@ describe('Property 7: Trivia integrity', () => {
           cited.add(q.section_id);
 
           expect(q.prompt.length).toBeGreaterThanOrEqual(1);
-          expect(q.prompt.length).toBeLessThanOrEqual(200);
+          expect(q.prompt.length).toBeLessThanOrEqual(280);
 
           expect(q.options.length).toBeGreaterThanOrEqual(3);
           expect(q.options.length).toBeLessThanOrEqual(4);

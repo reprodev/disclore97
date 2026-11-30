@@ -4,9 +4,11 @@ import { COMPILE_TEMPLATES } from './templates';
 import { truncate } from './text';
 import { toWikiLanguage } from '../languages';
 
-const PROMPT_MAX = 200;
-const OPTION_MAX = 120;
-const SNIPPET_MAX = 100;
+/** Longest prompt. The longest template wrapper is about 55 units, so a full snippet always fits. */
+export const PROMPT_MAX = 280;
+export const OPTION_MAX = 120;
+/** Longest passage quoted in a "which article contains this passage" prompt. */
+export const SNIPPET_MAX = 220;
 const MIN_SENTENCE = 20;
 
 /** Fixed pool of original false statements used to fill out an option list (English; see templates.ts). */
@@ -16,9 +18,13 @@ function norm(s: string): string {
   return s.trim().toLowerCase();
 }
 
-function sentences(text: string): string[] {
+/**
+ * Splits text into sentences. Latin, Arabic (؟) and Devanagari (।) stops need a following space;
+ * CJK full-width stops (。！？) end a sentence on their own, since those scripts use no spaces.
+ */
+export function sentences(text: string): string[] {
   return text
-    .split(/(?<=[.!?])\s+/)
+    .split(/(?<=[.!?\u061F\u0964])\s+|(?<=[\u3002\uFF01\uFF1F])\s*/)
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
 }
@@ -29,13 +35,55 @@ function sectionSentences(section: Section): string[] {
 
 function pickCorrectSentence(section: Section, untitled: string): string {
   const first = section.paragraphs.slice(0, 3).flatMap(sentences);
+  // Prefer the longest whole sentence that fits an option; cut one only when none fits.
   let best = '';
+  let bestAny = '';
   for (const s of first) {
-    if (s.length >= MIN_SENTENCE && s.length > best.length) best = s;
+    if (s.length < MIN_SENTENCE) continue;
+    if (s.length <= OPTION_MAX && s.length > best.length) best = s;
+    if (s.length > bestAny.length) bestAny = s;
   }
-  if (!best) best = section.paragraphs[0] ?? section.title;
+  if (!best) best = bestAny || (section.paragraphs[0] ?? section.title);
   const out = truncate(best.trim(), OPTION_MAX);
   return out || truncate(section.title, OPTION_MAX) || untitled;
+}
+
+/** CJK ideographs, kana, Hangul and full-width forms: each is about two Latin letters wide. */
+const WIDE = /[\u1100-\u115F\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFF60\uFFE0-\uFFE6]/;
+
+/** Rough on-screen width in Latin letters: wide characters count 2, everything else 1. */
+export function textWidth(s: string): number {
+  let w = 0;
+  for (const ch of s) w += WIDE.test(ch) ? 2 : ch.length;
+  return w;
+}
+
+/** The UTF-16 length `truncate` should use so the result (with its `…`) stays within `budget` width. */
+function unitsForWidth(s: string, budget: number): number {
+  let w = 1;
+  let units = 0;
+  for (const ch of s) {
+    const cw = WIDE.test(ch) ? 2 : ch.length;
+    if (w + cw > budget) break;
+    w += cw;
+    units += ch.length;
+  }
+  return units + 1;
+}
+
+/**
+ * The passage quoted in a passage question: the first whole sentence of the section of at least
+ * MIN_SENTENCE units that fits SNIPPET_MAX, then the first shorter one that fits. Width is
+ * measured with `textWidth`, so a Japanese passage gets about 110 characters, the same room on the
+ * card as 220 Latin letters. Only when every sentence is too wide is the opening paragraph cut
+ * with `truncate`. Falls back to the title.
+ */
+export function pickPassage(section: Section): string {
+  const fits = sectionSentences(section).filter((s) => textWidth(s) <= SNIPPET_MAX);
+  const whole = fits.find((s) => s.length >= MIN_SENTENCE) ?? fits[0];
+  if (whole) return whole;
+  const first = (section.paragraphs[0] ?? '').trim();
+  return truncate(first, unitsForWidth(first, SNIPPET_MAX)) || truncate(section.title, SNIPPET_MAX);
 }
 
 function shuffle<T>(items: readonly T[], rand: () => number): T[] {
@@ -91,9 +139,7 @@ export function buildTrivia(
         for (const s of sectionSentences(sections[i])) candidates.push(truncate(s, OPTION_MAX));
       }
     } else {
-      const first = cited.paragraphs[0] ?? cited.title;
-      const snippet = truncate(first.trim(), SNIPPET_MAX) || truncate(cited.title, SNIPPET_MAX);
-      prompt = tpl.passagePrompt(snippet);
+      prompt = tpl.passagePrompt(pickPassage(cited));
       correct = truncate(cited.title, OPTION_MAX) || tpl.untitled;
       candidates = [];
       for (let i = 0; i < n; i++) {
@@ -115,7 +161,10 @@ export function buildTrivia(
       distractors.push(t);
     };
 
-    for (const c of shuffle(candidates, rand)) tryAdd(c, true);
+    // Same shuffle (and random draws) as before; whole options are tried before cut ones (ending in …).
+    const shuffled = shuffle(candidates, rand);
+    for (const c of shuffled) if (!c.endsWith('\u2026')) tryAdd(c, true);
+    for (const c of shuffled) if (c.endsWith('\u2026')) tryAdd(c, true);
     if (distractors.length < want) {
       const start = Math.floor(rand() * pool.length);
       for (let k = 0; k < pool.length; k++) {

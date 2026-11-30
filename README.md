@@ -197,7 +197,8 @@ src/
   i18n/        The 12 shell dictionaries, the key list, and the locale context.
   styles/      CSS, with all colors defined once in tokens.css.
   pwa.ts       Registers the service worker in production builds.
-public/        favicon.svg, manifest.webmanifest, sw.js (the offline app shell), and packs/ (the 11
+public/        favicon.svg, icon-192.png and icon-512.png (install icons), og-image.png (the 1200 x 630
+               social card), manifest.webmanifest, sw.js (the offline app shell), and packs/ (the 11
                Language Starter Pack discs, fetched only on Mount).
 functions/api/ Cloudflare Pages Functions: extract.ts, topic.ts and define.ts.
 ```
@@ -326,6 +327,10 @@ The app is a static site plus optional Pages Functions, live at the custom domai
 Cloudflare Pages picks up `functions/api/extract.ts`, `functions/api/topic.ts` and `functions/api/define.ts` automatically. No API keys or environment variables are needed.
 
 `public/manifest.webmanifest` and `public/sw.js` are copied into `dist/` as they are. The service worker registers only in a production build. It precaches `index.html`, the hashed files in `/assets/`, `favicon.svg`, and the manifest, and passes every `/api/` request straight to the network.
+
+`index.html` carries Open Graph and Twitter Card tags that point crawlers at `https://disclore97.reprodev.com/og-image.png`, a 1200 x 630 render of `docs/disclore-97-thumbnail.svg`. The manifest lists the SVG favicon and 192 and 512 PNG icons rendered from it.
+
+**Continuous integration.** `.github/workflows/ci.yml` runs `npm ci`, `npm run lint`, `npm run build`, and `npm test` on Node 22 for every push and pull request to `main`. It has no deploy step: Cloudflare Pages deploys from its own Git integration.
 
 ### wrangler.toml
 

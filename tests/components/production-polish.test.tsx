@@ -187,8 +187,28 @@ describe('index.html metadata', () => {
   it('holds no colour literal and no external resource', () => {
     expect(html).not.toMatch(HEX);
     expect(html).not.toMatch(/(?:src|href)\s*=\s*["'](?:https?:)?\/\//i);
-    // theme-color comes from the --color-night token at run time instead of a literal here.
-    expect(html).not.toContain('theme-color');
+    // One theme-color for the first paint, as a named colour (navy is the --color-title-bg value).
+    // The app then replaces it with the edition's --color-night token.
+    expect(html.match(/name="theme-color"/g)).toHaveLength(1);
+    expect(meta('name', 'theme-color')).toBe('navy');
+    expect(html).toContain('<link rel="apple-touch-icon" href="/icon-192.png" />');
+  });
+
+  it('has Open Graph and Twitter Card tags for the live site, with a 1200 x 630 card image', () => {
+    const site = 'https://disclore97.reprodev.com';
+    expect(meta('property', 'og:type')).toBe('website');
+    expect(meta('property', 'og:url')).toBe(`${site}/`);
+    expect(meta('property', 'og:image')).toBe(`${site}/og-image.png`);
+    expect(meta('name', 'twitter:card')).toBe('summary_large_image');
+    expect(meta('name', 'twitter:title')).toBe(meta('property', 'og:title'));
+    expect(meta('name', 'twitter:description')).toMatch(/Wikipedia topic/);
+    expect(meta('name', 'twitter:image')).toBe(`${site}/og-image.png`);
+    // Absolute addresses only in content attributes, for crawlers; nothing is loaded from them.
+    for (const m of html.matchAll(/https?:\/\/[^"\s]+/g)) expect(m[0].startsWith(site), m[0]).toBe(true);
+    expect(html).not.toMatch(/Encarta|MindMaze|Clippy/i);
+    const png = readFileSync(resolve(root, 'public/og-image.png'));
+    expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
   });
 
   it('draws the favicon as a crisp 16 x 16 pixel CD-ROM with no hex and no external reference', () => {
@@ -216,6 +236,19 @@ describe('theme-color from the --color-night token', () => {
     applyTheme(el, 'haunted');
     expect(document.head.querySelectorAll('meta[name="theme-color"]')).toHaveLength(1);
     expect(metaContent()).toBe('midnightblue');
+  });
+
+  it('reuses the static theme-color tag from index.html instead of adding a second one', () => {
+    const el = document.documentElement;
+    for (const m of document.head.querySelectorAll('meta[name="theme-color"]')) m.remove();
+    const tag = document.createElement('meta');
+    tag.name = 'theme-color';
+    tag.content = 'navy';
+    document.head.appendChild(tag);
+    el.style.setProperty(THEME_COLOR_TOKEN, 'midnightblue');
+    applyTheme(el, 'classic');
+    expect(document.head.querySelectorAll('meta[name="theme-color"]')).toHaveLength(1);
+    expect(tag.content).toBe('midnightblue');
   });
 
   it('leaves the page alone when the token is not defined, and never throws', () => {

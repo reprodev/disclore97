@@ -109,10 +109,21 @@ describe('Web App Manifest', () => {
     expect(typeof manifest.description).toBe('string');
   });
 
-  it('uses only the existing favicon.svg, with no binary icons', () => {
+  it('offers the SVG favicon plus 192 and 512 PNG icons, each a real file of its stated size', () => {
     const icons = manifest.icons as { src: string; type: string; sizes: string }[];
-    expect(icons).toEqual([{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }]);
+    expect(icons).toEqual([
+      { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    ]);
     expect(existsSync(join(ROOT, 'public/favicon.svg'))).toBe(true);
+    for (const icon of icons.filter((i) => i.type === 'image/png')) {
+      const png = readFileSync(join(ROOT, 'public', icon.src));
+      // The PNG signature, then the IHDR width and height.
+      expect(png.subarray(0, 8).toString('hex'), icon.src).toBe('89504e470d0a1a0a');
+      expect(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, icon.src).toBe(icon.sizes);
+      expect(png.length, icon.src).toBeLessThan(16 * 1024);
+    }
     expect(statSync(join(ROOT, 'public/manifest.webmanifest')).size).toBeLessThan(2048);
   });
 

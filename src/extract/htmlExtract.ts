@@ -3,7 +3,7 @@
  * Pure, linear scanner with no DOM. Also lists safe picture URLs (extractImages).
  */
 
-import { MAX_VIDEOS, safeImageUrl, safeMediaUrl, safeVideoUrl } from '../model/media';
+import { MAX_AUDIO, MAX_VIDEOS, safeAudioUrl, safeImageUrl, safeMediaUrl, safeVideoUrl } from '../model/media';
 
 export interface Extracted {
   title: string;
@@ -486,3 +486,109 @@ export function extractVideos(html: string, base: string): VideoCandidate[] {
   return out;
 }
 
+export interface AudioCandidate {
+  url: string;
+  caption: string;
+  kind: 'audio';
+}
+
+/** A <source> type that is not MP3, WAV, or Ogg audio is skipped without a fetch. */
+const AUDIO_TYPE = /^(?:audio\/(?:mpeg|mp3|wav|wave|x-wav|ogg)|application\/ogg)\b/i;
+/** MP3 and WAV play everywhere. Safari and iOS cannot play Ogg, so an Ogg source is the last choice. */
+const audioRank = (url: string): number => (/\.(mp3|wav)$/i.test(new URL(url).pathname) ? 0 : 1);
+
+/**
+ * Lists safe https audio clips from <audio src> and the <source> tags inside an <audio>, in page
+ * order. Only MP3, WAV, and Ogg (.ogg, .oga) are kept. One <audio> gives one clip: its src, or else
+ * the best of its sources (an MP3 or WAV before an Ogg file). Uses the same capped, linear tag scan
+ * as extractVideos. Returns at most MAX_AUDIO. Pure and never throws.
+ */
+export function extractAudio(html: string, base: string): AudioCandidate[] {
+  const out: AudioCandidate[] = [];
+  try {
+    const src = typeof html === 'string' ? html : '';
+    let baseUrl: URL;
+    try {
+      baseUrl = new URL(base);
+    } catch {
+      return out;
+    }
+    const safe = (raw: string | undefined): string | null => {
+      const t = (raw ?? '').trim();
+      if (t === '' || /^(data|blob):/i.test(t)) return null;
+      try {
+        return safeAudioUrl(new URL(t, baseUrl).href);
+      } catch {
+        return null;
+      }
+    };
+    const seen = new Set<string>();
+    const push = (url: string, caption: string): void => {
+      if (seen.has(url) || out.length >= MAX_AUDIO) return;
+      seen.add(url);
+      const text = clean(caption).slice(0, 200) || captionFromPath(url).slice(0, 200);
+      out.push({ url, caption: text, kind: 'audio' });
+    };
+    /** The open <audio>: its caption, whether its own src was taken, and the safe sources seen so far. */
+    let open: { caption: string; done: boolean; sources: string[] } | null = null;
+    const close = (): void => {
+      if (open !== null && !open.done && open.sources.length > 0) {
+        const best = open.sources.map((u, k) => ({ u, k, r: audioRank(u) })).sort((a, b) => a.r - b.r || a.k - b.k)[0]!;
+        push(best.u, open.caption);
+      }
+      open = null;
+    };
+    const n = src.length;
+    let scanned = 0;
+    let i = 0;
+    while (i < n && out.length < MAX_AUDIO && scanned < MAX_TAGS_SCANNED) {
+      const lt = src.indexOf('<', i);
+      if (lt === -1) break;
+      i = lt + 1;
+      const head = src.slice(lt + 1, lt + 8).toLowerCase();
+      if (head.startsWith('/audio')) {
+        close();
+        continue;
+      }
+      const name = head.startsWith('audio') ? 'audio' : head.startsWith('source') ? 'source' : '';
+      if (name === '' || !/[\s/>]/.test(head.charAt(name.length))) continue;
+      if (name === 'source' && open === null) continue;
+      scanned++;
+      let end = -1;
+      const limit = Math.min(n, lt + MAX_TAG_LENGTH);
+      let quote = '';
+      for (let j = lt + 1 + name.length; j < limit; j++) {
+        const ch = src.charAt(j);
+        if (quote) {
+          if (ch === quote) quote = '';
+        } else if (ch === '"' || ch === "'") {
+          quote = ch;
+        } else if (ch === '>') {
+          end = j;
+          break;
+        }
+      }
+      if (end === -1) continue;
+      i = end + 1;
+      const attrs = parseAttrs(src.slice(lt + 1 + name.length, end));
+      if (name === 'audio') {
+        close();
+        const caption = attrs.get('title') ?? attrs.get('aria-label') ?? '';
+        const own = safe(attrs.get('src'));
+        open = { caption, done: own !== null, sources: [] };
+        if (own !== null) push(own, caption);
+        if (src.slice(lt, end + 1).endsWith('/>')) open = null;
+      } else if (open !== null && !open.done) {
+        const type = attrs.get('type');
+        if (type !== undefined && type !== '' && !AUDIO_TYPE.test(type)) continue;
+        const url = safe(attrs.get('src'));
+        if (url !== null) open.sources.push(url);
+      }
+    }
+    // A page cut off inside an <audio> still gives that clip.
+    if (out.length < MAX_AUDIO) close();
+  } catch {
+    // never throw; return what was gathered
+  }
+  return out;
+}

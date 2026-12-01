@@ -9,7 +9,7 @@ import type {
   ValidationResult,
 } from './manifest';
 import { isWikiLanguage } from './languages';
-import { isValidCaption, isVideo, MAX_MEDIA, MAX_VIDEOS, safeImageUrl, safeVideoUrl } from './media';
+import { isAudio, isValidCaption, isVideo, MAX_AUDIO, MAX_MEDIA, MAX_VIDEOS, safeAudioUrl, safeImageUrl, safeVideoUrl } from './media';
 import { solveDungeon } from './solver';
 
 type Obj = Record<string, unknown>;
@@ -178,8 +178,8 @@ export function validateManifest(input: unknown): ValidationResult {
       items(arrayOf(root, 'media', '$'), '$.media', (it, p) => {
         field(it, 'url', p, 'string');
         field(it, 'caption', p, 'string');
-        if ('kind' in it && it.kind !== undefined && it.kind !== 'image' && it.kind !== 'video') {
-          err(`${p}.kind`, 'wrong-type', `Media kind must be "image" or "video" at ${p}.kind`);
+        if ('kind' in it && it.kind !== undefined && it.kind !== 'image' && it.kind !== 'video' && it.kind !== 'audio') {
+          err(`${p}.kind`, 'wrong-type', `Media kind must be "image", "video", or "audio" at ${p}.kind`);
         }
         if ('poster' in it && it.poster !== undefined) field(it, 'poster', p, 'string');
       });
@@ -286,6 +286,9 @@ export function validateManifest(input: unknown): ValidationResult {
       if (m.media.filter(isVideo).length > MAX_VIDEOS) {
         err('$.media', 'unsafe-media', `At most ${MAX_VIDEOS} video clips are allowed`);
       }
+      if (m.media.filter(isAudio).length > MAX_AUDIO) {
+        err('$.media', 'unsafe-media', `At most ${MAX_AUDIO} audio clips are allowed`);
+      }
       m.media.forEach((it, i) => {
         const p = `$.media[${i}]`;
         if (isVideo(it)) {
@@ -294,6 +297,10 @@ export function validateManifest(input: unknown): ValidationResult {
           }
           if (it.poster !== undefined && safeImageUrl(it.poster) === null) {
             err(`${p}.poster`, 'unsafe-media', `Video poster must be a public https image address at ${p}.poster`);
+          }
+        } else if (isAudio(it)) {
+          if (safeAudioUrl(it.url) === null) {
+            err(`${p}.url`, 'unsafe-media', `Audio url must be a public https .mp3, .wav, .ogg, or .oga address at ${p}.url`);
           }
         } else if (safeImageUrl(it.url) === null) {
           err(`${p}.url`, 'unsafe-media', `Media url must be a public https image address at ${p}.url`);

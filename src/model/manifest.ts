@@ -23,8 +23,11 @@ export const THRONE_ROOM_ID = 'throne_room' as const;
 export interface MediaItem {
   url: string;
   caption: string;
-  /** `'video'` for a short .webm or .mp4 clip. Left out, the item is a picture. */
-  kind?: 'image' | 'video';
+  /**
+   * `'video'` for a .webm or .mp4 clip, `'audio'` for a .mp3, .wav, .ogg, or .oga sound clip.
+   * Left out, the item is a picture.
+   */
+  kind?: 'image' | 'video' | 'audio';
   /** A video's still frame: a safe public image address, shown in thumbnails and before it plays. */
   poster?: string;
 }

@@ -356,4 +356,7 @@ export const ar: TranslationTable = {
   media_videoBadge: "فيديو",
   media_videoLabel: "فيديو: {caption}",
   media_videoLoading: "جارٍ تحميل الفيديو...",
+  media_audioBadge: "صوت",
+  media_audioLabel: "مقطع صوتي: {caption}",
+  media_audioLoading: "جارٍ تحميل الصوت...",
 };

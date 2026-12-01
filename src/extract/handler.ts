@@ -4,7 +4,7 @@
  */
 
 import { checkTarget } from './ssrf';
-import { extractHtml, extractImages, extractVideos } from './htmlExtract';
+import { extractAudio, extractHtml, extractImages, extractVideos } from './htmlExtract';
 import { MAX_MEDIA } from '../model/media';
 
 export interface ExtractDeps {
@@ -140,9 +140,12 @@ async function run(
       throw fail(502, 'upstream-failed');
     }
     const { title, headings, paragraphs } = extractHtml(html);
-    // Clips first claim their (at most 3) places, so eight pictures never crowd them out; pictures come first in the reel.
+    // Clips (at most 3 videos and 2 sounds) claim their places first, so eight pictures never crowd them
+    // out. Pictures come first in the reel, then videos, then sounds.
     const videos = extractVideos(html, current.href);
-    const media = [...extractImages(html, current.href).slice(0, MAX_MEDIA - videos.length), ...videos];
+    const sounds = extractAudio(html, current.href);
+    const room = MAX_MEDIA - videos.length - sounds.length;
+    const media = [...extractImages(html, current.href).slice(0, room), ...videos, ...sounds];
     return json(200, { title, headings, paragraphs, url: current.href, ...(media.length > 0 ? { media } : {}) });
   }
 }

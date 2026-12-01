@@ -356,4 +356,7 @@ export const zh: TranslationTable = {
   media_videoBadge: "视频",
   media_videoLabel: "视频：{caption}",
   media_videoLoading: "正在加载视频...",
+  media_audioBadge: "音频",
+  media_audioLabel: "音频片段：{caption}",
+  media_audioLoading: "正在加载音频...",
 };

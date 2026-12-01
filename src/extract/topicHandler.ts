@@ -10,7 +10,7 @@
 
 import { DEFAULT_LANGUAGE, isWikiLanguage, toWikiLanguage, WIKI_LANGUAGES } from '../model/languages';
 import type { WikiLanguage } from '../model/languages';
-import { MAX_CAPTION, MAX_MEDIA, MAX_VIDEOS, pickMedia } from '../model/media';
+import { MAX_AUDIO, MAX_CAPTION, MAX_MEDIA, MAX_VIDEOS, pickMedia } from '../model/media';
 import type { MediaItem } from '../model/manifest';
 import type { ExtractedSource } from '../model/source';
 
@@ -105,6 +105,20 @@ const SKIP_SECTIONS = new Set([
 const IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 /** Clip formats kept from Wikimedia Commons. Ogg video (.ogv) is left out because Safari and iOS cannot play it. */
 const VIDEO_MIMES = new Set(['video/webm', 'video/mp4']);
+/**
+ * Sound formats kept from Wikimedia Commons, with the file endings each may have. `application/ogg` is
+ * also used for Ogg video, so it counts as sound only for a .ogg or .oga file with no picture size.
+ */
+const AUDIO_MIMES: ReadonlyMap<string, RegExp> = new Map([
+  ['audio/mpeg', /\.mp3$/i],
+  ['audio/wav', /\.wav$/i],
+  ['audio/x-wav', /\.wav$/i],
+  ['audio/wave', /\.wav$/i],
+  ['audio/ogg', /\.(ogg|oga)$/i],
+  ['application/ogg', /\.(ogg|oga)$/i],
+]);
+/** MP3 and WAV play everywhere. Safari and iOS cannot play Ogg, so Ogg sounds come last. */
+const audioRank = (url: string): number => (/\.(mp3|wav)(?:$|[?#])/i.test(url) ? 0 : 1);
 /** File names of site furniture, maps of flags, and other non-illustrative images. */
 const JUNK_FILE =
   /(?:^|[^a-z])(?:icons?|logos?|flags?|symbols?|commons|wikimedia|wikidata|wikiquote|disambig|stub|ambox|padlock|portal|question|edit|oojs|ooui|nuvola|crystal|blank)(?![a-z])/i;
@@ -225,12 +239,14 @@ function captionFromFile(fileTitle: string): string {
 
 /**
  * The article's pictures and clips from an imageinfo reply. A picture uses its thumbnail. A clip uses
- * the original WebM or MP4 file, and Commons' still frame of it (the thumbnail) as its poster.
+ * the original WebM or MP4 file, and Commons' still frame of it (the thumbnail) as its poster. A sound
+ * uses the original MP3, WAV, or Ogg file; MP3 and WAV sounds are listed before Ogg ones.
  */
-function articleMedia(data: unknown): { images: MediaItem[]; videos: MediaItem[] } {
+function articleMedia(data: unknown): { images: MediaItem[]; videos: MediaItem[]; sounds: MediaItem[] } {
   const pages = isObj(data) && isObj(data.query) && Array.isArray(data.query.pages) ? data.query.pages : [];
   const images: MediaItem[] = [];
   const videos: MediaItem[] = [];
+  const sounds: MediaItem[] = [];
   for (const page of pages) {
     if (!isObj(page) || typeof page.title !== 'string' || JUNK_FILE.test(page.title)) continue;
     if (/\.svg$/i.test(page.title)) continue;
@@ -238,16 +254,29 @@ function articleMedia(data: unknown): { images: MediaItem[]; videos: MediaItem[]
     if (!info || typeof info.mime !== 'string') continue;
     const w = typeof info.width === 'number' ? info.width : 0;
     const h = typeof info.height === 'number' ? info.height : 0;
+    const original = typeof info.url === 'string' ? info.url : '';
+    // A sound has no picture size, so it is checked before the size filter below.
+    const soundEnding = AUDIO_MIMES.get(info.mime);
+    if (soundEnding !== undefined) {
+      if (original !== '' && soundEnding.test(page.title) && w === 0 && h === 0) {
+        sounds.push({ url: original, caption: captionFromFile(page.title), kind: 'audio' });
+      }
+      continue;
+    }
     if (w < MIN_IMAGE_WIDTH || h < MIN_IMAGE_HEIGHT) continue;
     const thumb = typeof info.thumburl === 'string' ? info.thumburl : '';
-    const original = typeof info.url === 'string' ? info.url : '';
     if (IMAGE_MIMES.has(info.mime)) {
       images.push({ url: thumb || original, caption: captionFromFile(page.title) });
     } else if (VIDEO_MIMES.has(info.mime) && original !== '') {
       videos.push({ url: original, caption: captionFromFile(page.title), kind: 'video', ...(thumb ? { poster: thumb } : {}) });
     }
   }
-  return { images, videos };
+  // A stable sort: MP3 and WAV first, each group in the article's order.
+  const ranked = sounds
+    .map((m, i) => ({ m, i, r: audioRank(m.url) }))
+    .sort((a, b) => a.r - b.r || a.i - b.i)
+    .map((x) => x.m);
+  return { images, videos, sounds: ranked };
 }
 
 async function lookup(
@@ -284,6 +313,7 @@ async function lookup(
 
   const candidates: MediaItem[] = [];
   const clips: MediaItem[] = [];
+  const sounds: MediaItem[] = [];
   const lead = isObj(page.thumbnail) && typeof page.thumbnail.source === 'string' ? page.thumbnail.source : '';
   if (lead !== '') candidates.push({ url: lead, caption: page.title });
   try {
@@ -303,13 +333,17 @@ async function lookup(
     const found = articleMedia(more);
     candidates.push(...found.images);
     clips.push(...found.videos);
+    sounds.push(...found.sounds);
   } catch (e) {
     // Pictures are a bonus. The article text is still worth returning.
     if (e instanceof Failure && e.response.status === 504) throw e;
   }
-  // Clips claim their (at most 3) places first, so the pictures never crowd them out; pictures lead the reel.
+  // Clips (at most 3 videos and 2 sounds) claim their places first, so the pictures never crowd them
+  // out. Pictures lead the reel, then videos, then sounds.
   const videos = pickMedia(clips, (c) => c.slice(0, MAX_CAPTION), MAX_VIDEOS);
-  const media = [...pickMedia(candidates, (c) => c.slice(0, MAX_CAPTION), MAX_MEDIA - videos.length), ...videos];
+  const audio = pickMedia(sounds, (c) => c.slice(0, MAX_CAPTION), MAX_AUDIO);
+  const room = MAX_MEDIA - videos.length - audio.length;
+  const media = [...pickMedia(candidates, (c) => c.slice(0, MAX_CAPTION), room), ...videos, ...audio];
 
   const body: ExtractedSource = {
     title: page.title,

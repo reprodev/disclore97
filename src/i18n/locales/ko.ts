@@ -356,4 +356,7 @@ export const ko: TranslationTable = {
   media_videoBadge: "동영상",
   media_videoLabel: "동영상: {caption}",
   media_videoLoading: "동영상을 불러오는 중...",
+  media_audioBadge: "오디오",
+  media_audioLabel: "오디오 클립: {caption}",
+  media_audioLoading: "오디오를 불러오는 중...",
 };

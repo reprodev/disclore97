@@ -1,6 +1,6 @@
 /**
  * Safe-media rules shared by the compiler, the validator, and the adapters.
- * Pure: no network access. Only public https images are allowed.
+ * Pure: no network access. Only public https pictures, video clips, and audio clips are allowed.
  */
 import { checkTarget } from '../extract/ssrf';
 import type { MediaItem } from './manifest';
@@ -18,6 +18,15 @@ const VIDEO_PATH = /\.(webm|mp4)$/i;
 const ANY_VIDEO_PATH = /\.(webm|mp4|ogv|ogg|mov|m4v|mkv|avi)$/i;
 /** At most this many clips on a disc, within MAX_MEDIA. */
 export const MAX_VIDEOS = 3;
+/**
+ * The only audio formats allowed: MP3, WAV, and Ogg (.ogg, .oga). Safari and iOS cannot play Ogg, so
+ * the extractors prefer an MP3 or WAV file when there is a choice.
+ */
+const AUDIO_PATH = /\.(mp3|wav|ogg|oga)$/i;
+/** Any sound file, safe or not: a picture must never point at one. */
+const ANY_AUDIO_PATH = /\.(mp3|wav|ogg|oga|opus|flac|m4a|aac|mid|midi)$/i;
+/** At most this many audio clips on a disc, within MAX_MEDIA. */
+export const MAX_AUDIO = 2;
 
 /**
  * Returns the normalized address when `raw` is a safe image URL, otherwise null.
@@ -46,20 +55,40 @@ export function safeVideoUrl(raw: unknown): string | null {
   return url !== null && VIDEO_PATH.test(new URL(url).pathname) ? url : null;
 }
 
-/** A safe picture address that is not a video file: what an image item, or a video's poster, may use. */
+/**
+ * The safe address of an audio clip: the same rules as a picture (public https, no credentials, ports
+ * 80 and 443 only, no private or reserved hosts), plus a path ending in .mp3, .wav, .ogg, or .oga.
+ * Otherwise null.
+ */
+export function safeAudioUrl(raw: unknown): string | null {
+  const url = safeMediaUrl(raw);
+  return url !== null && AUDIO_PATH.test(new URL(url).pathname) ? url : null;
+}
+
+/**
+ * A safe picture address that is neither a video nor a sound file: what an image item, or a video's
+ * poster, may use.
+ */
 export function safeImageUrl(raw: unknown): string | null {
   const url = safeMediaUrl(raw);
-  return url !== null && !ANY_VIDEO_PATH.test(new URL(url).pathname) ? url : null;
+  if (url === null) return null;
+  const path = new URL(url).pathname;
+  return !ANY_VIDEO_PATH.test(path) && !ANY_AUDIO_PATH.test(path) ? url : null;
 }
 
 /** Whether a media item is a video clip. */
 export const isVideo = (m: Pick<MediaItem, 'kind'>): boolean => m.kind === 'video';
 
+/** Whether a media item is an audio clip. */
+export const isAudio = (m: Pick<MediaItem, 'kind'>): boolean => m.kind === 'audio';
+
 /**
  * The picture to draw for an item in a frame, a thumbnail, or a tour card: the picture itself, or a
- * video's poster. A video without a poster has no picture (null), so a video address never reaches an <img>.
+ * video's poster. A video without a poster, and every audio clip, has no picture (null), so a video or
+ * sound address never reaches an <img>.
  */
 export function stillOf(m: MediaItem): string | null {
+  if (isAudio(m)) return null;
   return isVideo(m) ? (m.poster ?? null) : m.url;
 }
 
@@ -78,16 +107,25 @@ export function pickMedia(
   const out: MediaItem[] = [];
   const seen = new Set<string>();
   let videos = 0;
+  let sounds = 0;
   for (let i = 0; i < raw.length && out.length < limit; i++) {
     const item: unknown = raw[i];
     if (typeof item !== 'object' || item === null) continue;
     const rec = item as Record<string, unknown>;
     const video = rec.kind === 'video';
+    const audio = rec.kind === 'audio';
     if (video && videos >= MAX_VIDEOS) continue;
-    const url = video ? safeVideoUrl(rec.url) : safeImageUrl(rec.url);
+    if (audio && sounds >= MAX_AUDIO) continue;
+    const url = video ? safeVideoUrl(rec.url) : audio ? safeAudioUrl(rec.url) : safeImageUrl(rec.url);
     if (url === null || seen.has(url)) continue;
     seen.add(url);
     const caption = typeof rec.caption === 'string' ? cleanCaption(rec.caption) : '';
+    if (audio) {
+      // A sound has no still of its own: the viewer draws the speaker plate. It never keeps a poster.
+      sounds++;
+      out.push({ url, caption, kind: 'audio' });
+      continue;
+    }
     if (!video) {
       // A picture keeps its original two fields, so existing discs compile exactly as before.
       out.push({ url, caption });

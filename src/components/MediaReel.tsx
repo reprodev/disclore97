@@ -3,9 +3,11 @@ import type { ReactNode } from 'react';
 import { playSlideClick } from '../audio/audio';
 import { useT } from '../i18n/LocaleContext';
 import type { MediaItem } from '../model/manifest';
-import { isVideo } from '../model/media';
+import { isAudio, isVideo } from '../model/media';
+import { AudioStill } from './AudioThumb';
 import { BevelButton } from './BevelButton';
 import { VideoStill } from './VideoThumb';
+import { clipLabel } from './mediaLabels';
 import { MediaViewerModal, SLIDESHOW_INTERVAL_MS } from './MediaViewerModal';
 import '../styles/article.css';
 
@@ -55,9 +57,10 @@ export function MediaReel({ media, fallback, intervalMs = REEL_INTERVAL_MS, titl
   const at = Math.min(index, count - 1);
   const item = media[at];
   const video = isVideo(item);
+  const audio = isAudio(item);
   const failed = broken.has(item.url);
-  // A clip's still is ready at once (poster or filmstrip), so only a picture shows the loading note.
-  const loading = !video && !failed && !loaded.has(item.url);
+  // A clip's still is ready at once (poster, filmstrip, or speaker), so only a picture shows the loading note.
+  const loading = !video && !audio && !failed && !loaded.has(item.url);
 
   const markBroken = (url: string) => setBroken((b) => (b.has(url) ? b : new Set(b).add(url)));
   const markLoaded = (url: string) => setLoaded((l) => (l.has(url) ? l : new Set(l).add(url)));
@@ -79,10 +82,12 @@ export function MediaReel({ media, fallback, intervalMs = REEL_INTERVAL_MS, titl
           <button
             type="button"
             className="media-frame__zoom"
-            aria-label={`View larger: ${video ? tr('media_videoLabel', { caption: item.caption }) : item.caption}`}
+            aria-label={`View larger: ${clipLabel(item, tr)}`}
             onClick={enlarge}
           >
-            {video ? (
+            {audio ? (
+              <AudioStill />
+            ) : video ? (
               <VideoStill item={item} broken={broken} onPosterError={markBroken} imgClassName="media-frame__img" />
             ) : (
             <img

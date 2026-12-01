@@ -4,7 +4,9 @@ import { createPortal } from 'react-dom';
 import { isMuted, playSlideClick, subscribeMuted } from '../audio/audio';
 import { useT } from '../i18n/LocaleContext';
 import type { MediaItem } from '../model/manifest';
-import { isVideo } from '../model/media';
+import { isAudio, isVideo } from '../model/media';
+import { AudioStill, SpeakerPlate } from './AudioThumb';
+import { clipLabel } from './mediaLabels';
 import { BevelButton } from './BevelButton';
 import { VideoStill } from './VideoThumb';
 import { useModalDialog } from './useModalDialog';
@@ -58,10 +60,15 @@ export function MediaViewerModal({
   const tr = useT();
   const layerRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  /** The <video> or <audio> on show, so it can follow the global mute. */
+  const mediaRef = useRef<HTMLMediaElement | null>(null);
+  const setMedia = useCallback((el: HTMLMediaElement | null) => {
+    mediaRef.current = el;
+    if (el) el.muted = isMuted();
+  }, []);
   const stripRef = useRef<HTMLUListElement | null>(null);
   const [playing, setPlaying] = useState(false);
-  // A clip follows the global Sound button: muted while the program is muted.
+  // A video or sound clip follows the global Sound button: muted while the program is muted.
   const [muted, setMutedState] = useState(() => isMuted());
   useEffect(() => subscribeMuted(setMutedState), []);
   const stepRef = useRef(onStep);
@@ -79,18 +86,19 @@ export function MediaViewerModal({
 
   const at = Math.min(index, count - 1);
   const current = media[at];
-  const onVideo = current !== undefined && isVideo(current);
+  /** A video or a sound: something that plays on its own timeline. */
+  const onClip = current !== undefined && (isVideo(current) || isAudio(current));
 
   // The slideshow lives only here: the timer ends with the window, so closing always pauses.
-  // It never runs over a clip: reaching one pauses the show, so the clip is not cut off.
+  // It never runs over a clip: reaching a video or a sound pauses the show, so the clip is not cut off.
   useEffect(() => {
-    if (!playing || !multi || onVideo) return;
+    if (!playing || !multi || onClip) return;
     const id = window.setInterval(() => stepRef.current(1), intervalMs);
     return () => window.clearInterval(id);
-  }, [playing, multi, intervalMs, onVideo]);
+  }, [playing, multi, intervalMs, onClip]);
   useEffect(() => {
-    if (onVideo && playing) setPlaying(false);
-  }, [onVideo, at, playing]);
+    if (onClip && playing) setPlaying(false);
+  }, [onClip, at, playing]);
 
   // Keep the current thumbnail in view, so a viewer opened on frame 8 of a narrow phone strip shows it.
   // Only the strip scrolls sideways (not the page). Screen rectangles make this work in RTL too.
@@ -108,7 +116,7 @@ export function MediaViewerModal({
 
   // React does not keep the muted attribute in step, so the element's property is set directly.
   useEffect(() => {
-    if (videoRef.current) videoRef.current.muted = muted;
+    if (mediaRef.current) mediaRef.current.muted = muted;
   }, [muted, at]);
 
   const item = current;
@@ -156,7 +164,7 @@ export function MediaViewerModal({
                 {/* A clip that cannot play (offline, or a bad file) falls back to the plate above. */}
                 <video
                   key={item.url}
-                  ref={videoRef}
+                  ref={setMedia}
                   className="picture-viewer__video"
                   src={item.url}
                   {...(item.poster ? { poster: item.poster } : {})}
@@ -164,6 +172,22 @@ export function MediaViewerModal({
                   playsInline
                   preload="metadata"
                   aria-label={tr('media_videoLabel', { caption: item.caption })}
+                  onLoadedMetadata={() => onLoad(item.url)}
+                  onError={() => onError(item.url)}
+                />
+              </span>
+            ) : isAudio(item) ? (
+              <span className="picture-viewer__audio-frame" data-kind="audio">
+                <SpeakerPlate />
+                {/* A sound that cannot play (offline, or a bad file) falls back to the plate above. */}
+                <audio
+                  key={item.url}
+                  ref={setMedia}
+                  className="picture-viewer__audio"
+                  src={item.url}
+                  controls
+                  preload="metadata"
+                  aria-label={tr('media_audioLabel', { caption: item.caption })}
                   onLoadedMetadata={() => onLoad(item.url)}
                   onError={() => onError(item.url)}
                 />
@@ -181,7 +205,7 @@ export function MediaViewerModal({
             )}
             {loading ? (
               <span className="media-loading" role="status">
-                {isVideo(item) ? tr('media_videoLoading') : 'Loading picture...'}
+                {isVideo(item) ? tr('media_videoLoading') : isAudio(item) ? tr('media_audioLoading') : 'Loading picture...'}
               </span>
             ) : null}
           </div>
@@ -195,7 +219,7 @@ export function MediaViewerModal({
               className="media-reel__button article-tools__toggle"
               aria-pressed={playing}
               onClick={() => setPlaying((p) => !p)}
-              disabled={!multi || onVideo}
+              disabled={!multi || onClip}
             >
               {playing ? 'Pause' : 'Play'}
             </BevelButton>
@@ -215,14 +239,16 @@ export function MediaViewerModal({
                     type="button"
                     className="picture-viewer__thumb"
                     data-active={i === at ? 'true' : 'false'}
-                    aria-label={`Frame ${i + 1}: ${isVideo(m) ? tr('media_videoLabel', { caption: m.caption }) : m.caption}`}
+                    aria-label={`Frame ${i + 1}: ${clipLabel(m, tr)}`}
                     aria-current={i === at ? 'true' : undefined}
                     onClick={() => {
                       playSlideClick();
                       onSelect(i);
                     }}
                   >
-                    {isVideo(m) ? (
+                    {isAudio(m) ? (
+                      <AudioStill />
+                    ) : isVideo(m) ? (
                       <VideoStill item={m} broken={broken} onPosterError={onError} />
                     ) : broken.has(m.url) ? (
                       <span className="picture-viewer__thumb-miss" aria-hidden="true">

@@ -356,4 +356,7 @@ export const ja: TranslationTable = {
   media_videoBadge: "動画",
   media_videoLabel: "動画: {caption}",
   media_videoLoading: "動画を読み込み中...",
+  media_audioBadge: "音声",
+  media_audioLabel: "音声クリップ: {caption}",
+  media_audioLoading: "音声を読み込み中...",
 };

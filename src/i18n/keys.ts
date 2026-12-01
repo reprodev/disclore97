@@ -380,6 +380,9 @@ export const MESSAGE_KEYS = [
   'media_videoBadge',
   'media_videoLabel',
   'media_videoLoading',
+  'media_audioBadge',
+  'media_audioLabel',
+  'media_audioLoading',
 ] as const;
 
 export type MessageKey = (typeof MESSAGE_KEYS)[number];

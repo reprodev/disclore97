@@ -356,4 +356,7 @@ export const pl: TranslationTable = {
   media_videoBadge: "WIDEO",
   media_videoLabel: "Wideo: {caption}",
   media_videoLoading: "Wczytywanie wideo...",
+  media_audioBadge: "AUDIO",
+  media_audioLabel: "Nagranie audio: {caption}",
+  media_audioLoading: "Wczytywanie nagrania...",
 };

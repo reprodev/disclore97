@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { isMuted, playSlideClick, subscribeMuted } from '../audio/audio';
+import { isMuted, playSlideClick, setAmbienceSuppressed, subscribeMuted } from '../audio/audio';
 import { useT } from '../i18n/LocaleContext';
 import type { MediaItem } from '../model/manifest';
 import { isAudio, isVideo } from '../model/media';
@@ -114,6 +114,10 @@ export function MediaViewerModal({
     if (delta !== 0) strip.scrollBy({ left: delta });
   }, [at]);
 
+  // The ambience steps aside while a clip plays. Moving to another frame, or closing the viewer,
+  // always gives it back, even when the browser never reports a pause for the removed element.
+  useEffect(() => () => setAmbienceSuppressed(false), [at]);
+
   // React does not keep the muted attribute in step, so the element's property is set directly.
   useEffect(() => {
     if (mediaRef.current) mediaRef.current.muted = muted;
@@ -173,7 +177,13 @@ export function MediaViewerModal({
                   preload="metadata"
                   aria-label={tr('media_videoLabel', { caption: item.caption })}
                   onLoadedMetadata={() => onLoad(item.url)}
-                  onError={() => onError(item.url)}
+                  onPlay={() => setAmbienceSuppressed(true)}
+                  onPause={() => setAmbienceSuppressed(false)}
+                  onEnded={() => setAmbienceSuppressed(false)}
+                  onError={() => {
+                    setAmbienceSuppressed(false);
+                    onError(item.url);
+                  }}
                 />
               </span>
             ) : isAudio(item) ? (
@@ -189,7 +199,13 @@ export function MediaViewerModal({
                   preload="metadata"
                   aria-label={tr('media_audioLabel', { caption: item.caption })}
                   onLoadedMetadata={() => onLoad(item.url)}
-                  onError={() => onError(item.url)}
+                  onPlay={() => setAmbienceSuppressed(true)}
+                  onPause={() => setAmbienceSuppressed(false)}
+                  onEnded={() => setAmbienceSuppressed(false)}
+                  onError={() => {
+                    setAmbienceSuppressed(false);
+                    onError(item.url);
+                  }}
                 />
               </span>
             ) : (

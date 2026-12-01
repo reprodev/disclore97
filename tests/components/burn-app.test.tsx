@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../../src/App';
+import * as audio from '../../src/audio/audio';
 import { __setContextFactory, setMuted } from '../../src/audio/audio';
 import { createDiscLibrary, KEY_PREFIX } from '../../src/library/discLibrary';
 import type { StorageLike } from '../../src/library/discLibrary';
@@ -129,14 +130,17 @@ describe('App burn integration', () => {
     render(<App sources={sources} storage={storage} fetch={failingFetch} />);
     expect(screen.queryByText(m.title)).toBeNull();
 
-    const spinsBefore = oscillatorTypes.filter((t) => t === 'sawtooth').length;
+    const spinUp = vi.spyOn(audio, 'playSpinUp');
     await burnTopic(user);
 
     await waitFor(() => expect(screen.getAllByText(m.title).length).toBeGreaterThan(0), { timeout: 4000 });
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Burn New CD-R Disc...' })).toBeNull(), { timeout: 4000 });
     expect(screen.getByRole('menuitem', { name: 'File' })).toBeTruthy();
     expect(storage.map.has(KEY_PREFIX + m.disc_id)).toBe(true);
-    expect(oscillatorTypes.filter((t) => t === 'sawtooth').length).toBeGreaterThan(spinsBefore);
+    expect(spinUp).toHaveBeenCalled();
+    // The spin-up is a soft motor now: it plays, with no buzzing sawtooth anywhere.
+    expect(oscillatorTypes.length).toBeGreaterThan(0);
+    expect(oscillatorTypes).not.toContain('sawtooth');
     expect(screen.queryByText(/could not be saved/)).toBeNull();
   });
 
@@ -148,7 +152,7 @@ describe('App burn integration', () => {
     await user.click(screen.getByRole('menuitem', { name: 'File' }));
     await user.click(screen.getByRole('menuitem', { name: 'Burn New Disc...' }));
     await user.type(screen.getByRole('textbox'), 'https://github.com/octocat/Hello-World');
-    const spinsBefore = oscillatorTypes.filter((t) => t === 'sawtooth').length;
+    const spinUp = vi.spyOn(audio, 'playSpinUp');
     await user.click(screen.getByRole('button', { name: 'Burn' }));
 
     const alert = await screen.findByRole('alert', undefined, { timeout: 4000 });
@@ -156,7 +160,7 @@ describe('App burn integration', () => {
     expect(screen.getByRole('dialog', { name: 'Burn New CD-R Disc...' })).toBeTruthy();
     expect(screen.getAllByText('Test Disc').length).toBeGreaterThan(0);
     expect(discKeys(storage)).toBe(0);
-    expect(oscillatorTypes.filter((t) => t === 'sawtooth').length).toBe(spinsBefore);
+    expect(spinUp).not.toHaveBeenCalled();
   });
 
   it('restores stored discs at start (15.3)', () => {

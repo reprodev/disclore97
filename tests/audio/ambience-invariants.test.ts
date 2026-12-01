@@ -7,6 +7,7 @@ import {
   AMBIENCE_LEVEL,
   AMBIENCE_MAX_CUTOFF,
   type AmbienceKind,
+  MASTER_LEVEL,
   setAmbienceKind,
   setAudioEdition,
   setMuted,
@@ -156,9 +157,13 @@ const EDITIONS: Theme[] = ['classic', 'haunted', 'christmas'];
 const CASES = AMBIENCE_KINDS.flatMap((kind) => EDITIONS.map((edition) => [kind, edition] as const));
 
 describe('ambience invariants for every soundscape and edition', () => {
-  it('keeps the bus quiet and swells in slowly from silence', () => {
-    expect(AMBIENCE_LEVEL).toBeLessThanOrEqual(0.3);
-    expect(AMBIENCE_FADE_IN).toBeGreaterThanOrEqual(2);
+  it('is clearly audible but never loud, and swells in smoothly from silence', () => {
+    // Clearly there on laptop and phone speakers (well above the old ~5%), and still a quiet bed.
+    expect(MASTER_LEVEL * AMBIENCE_LEVEL).toBeGreaterThanOrEqual(0.12);
+    expect(MASTER_LEVEL * AMBIENCE_LEVEL).toBeLessThanOrEqual(0.2);
+    expect(AMBIENCE_LEVEL).toBeLessThanOrEqual(0.7);
+    expect(AMBIENCE_FADE_IN).toBeGreaterThanOrEqual(1);
+    expect(AMBIENCE_FADE_IN).toBeLessThanOrEqual(2);
     expect(AMBIENCE_FADE_OUT).toBeGreaterThanOrEqual(1);
     for (const [kind, edition] of CASES) {
       const g = build(kind, edition);

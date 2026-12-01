@@ -477,10 +477,17 @@ describe('the chime and the ambience follow the edition', () => {
     expect(haunted.filters.some((f) => f.type === 'bandpass' && f.freq === 380)).toBe(true);
   });
 
-  it('adds crisp bell fifths and airy hiss in Christmas', () => {
+  it('adds quiet bell fifths, a warm low pad, and a low hearth in Christmas, with no hiss', () => {
     const christmas = ambience('christmas');
-    expect(christmas.voices).toEqual(expect.arrayContaining([523.25, 783.99]));
-    expect(christmas.filters.some((f) => f.type === 'highpass' && f.freq === 5000)).toBe(true);
+    expect(christmas.voices).toEqual(expect.arrayContaining([523.25, 783.99, 196]));
+    expect(christmas.filters.some((f) => f.type === 'lowpass' && f.freq === 300)).toBe(true);
+    expect(christmas.filters.some((f) => f.type === 'highpass')).toBe(false);
+  });
+  it('adds a study hum and soft rain in Classic 97, all low-passed', () => {
+    const classic = ambience('classic');
+    expect(classic.voices).toContain(82.41);
+    expect(classic.filters.some((f) => f.type === 'bandpass' && f.freq === 1200)).toBe(true);
+    expect(classic.filters.some((f) => f.type === 'highpass')).toBe(false);
   });
 
   it('rebuilds a running ambience when the edition changes, and leaves Classic 97 as it was', () => {

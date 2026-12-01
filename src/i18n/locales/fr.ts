@@ -364,6 +364,7 @@ export const fr: TranslationTable = {
   start_settings: "Paramètres",
   start_shortcuts: "Raccourcis clavier...",
   dp_testStarfield: "Tester Starfield",
+  dp_darkMode: "Mode sombre",
   media_prev: "Préc.",
   media_next: "Suiv.",
   media_loadingPicture: "Chargement de l’image...",

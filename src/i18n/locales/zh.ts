@@ -364,6 +364,7 @@ export const zh: TranslationTable = {
   start_settings: "设置",
   start_shortcuts: "键盘快捷键...",
   dp_testStarfield: "测试星空",
+  dp_darkMode: "深色模式",
   media_prev: "上一张",
   media_next: "下一张",
   media_loadingPicture: "正在加载图片...",

@@ -44,7 +44,7 @@ function renderHome(over: Partial<React.ComponentProps<typeof HomeLauncher>> = {
 
 afterEach(cleanup);
 
-describe('Encarta-style masthead', () => {
+describe('CD-ROM encyclopedia masthead', () => {
   it('has a tracked uppercase eyebrow, the DISCLORE 97 lockup, and a lowercase subtitle', () => {
     const { container } = renderHome();
     expect(container.querySelector('.home-hero__eyebrow')!.textContent).toBe('Multimedia Encyclopedia \u2022 1997 Edition');
@@ -65,7 +65,7 @@ describe('Encarta-style masthead', () => {
     expect(rule('.home-hero__eyebrow')).toMatch(/letter-spacing:\s*0\.2\d?em/);
     expect(rule('.home-hero__word')).toMatch(/text-transform:\s*uppercase/);
     expect(rule('.home-hero__title')).toContain('var(--font-serif)');
-    expect(rule('.home-hero__num')).toContain('color: var(--color-crimson)');
+    expect(rule('.home-hero__num')).toContain('color: var(--color-accent-text)');
     expect(rule('.home-hero__num')).toContain('var(--color-gold)'); // gold offset accent
     expect(rule('.home-hero__num')).toMatch(/font-size:\s*(5\d|6\d)px/); // large
     expect(rule('.home-hero__tag')).toMatch(/letter-spacing:\s*0\.[5-9]\d*em/);

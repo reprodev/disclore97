@@ -24,6 +24,10 @@ export interface DisplayPropertiesDialogProps {
   assistantOn?: boolean;
   /** Turns the Disc Assistant on or off. When given, a checkbox sits under the list. */
   onAssistantChange?: (on: boolean) => void;
+  /** Whether Dark Mode is on. */
+  darkMode?: boolean;
+  /** Turns Dark Mode on or off. When given, a checkbox sits under the list. */
+  onDarkModeChange?: (dark: boolean) => void;
   /** Runs the Starfield screensaver over the dialog, like Windows 95's Preview button. */
   onTestStarfield?: () => void;
 }
@@ -40,6 +44,8 @@ export function DisplayPropertiesDialog({
   onLocaleChange,
   assistantOn = true,
   onAssistantChange,
+  darkMode = false,
+  onDarkModeChange,
   onTestStarfield,
 }: DisplayPropertiesDialogProps) {
   const tr = useT();
@@ -117,6 +123,21 @@ export function DisplayPropertiesDialog({
                   }}
                 />
                 <span className="win95-check__label">{tr('asst_show')}</span>
+              </label>
+            ) : null}
+            {onDarkModeChange ? (
+              <label className="win95-check display-properties__assistant">
+                <input
+                  type="checkbox"
+                  className="win95-check__box"
+                  data-demo="display-dark-toggle"
+                  checked={darkMode}
+                  onChange={(e) => {
+                    playClick();
+                    onDarkModeChange(e.target.checked);
+                  }}
+                />
+                <span className="win95-check__label">{tr('dp_darkMode')}</span>
               </label>
             ) : null}
           </div>

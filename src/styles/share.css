@@ -40,7 +40,7 @@
 }
 
 .share-panel__link {
-  color: var(--color-title-bg);
+  color: var(--color-heading);
   text-decoration: underline;
 }
 

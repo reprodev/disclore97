@@ -83,14 +83,14 @@ describe('Dictionary editorial notes', () => {
     for (const w of ['castle', '', 'toString', 'constructor', '__proto__', '1998']) expect(editorialNote(w)).toBeNull();
   });
 
-  it('answers the hidden word encarta with a generic headword, and says plainly that the tribute is unaffiliated', () => {
+  it('answers the hidden encyclopedia trigger word with a generic headword, and says plainly that the tribute is unaffiliated', () => {
     const note = editorialNote('encarta')!;
     expect(note.headword).toBe('CD-ROM encyclopedia');
     expect(note.note).toMatch(/unaffiliated/);
     expect(`${note.headword} ${note.note}`).not.toMatch(/encarta/i);
     expect(editorialNote(' ENCARTA ')).toEqual(note);
   });
-  it('answers the hidden word clippy with a generic headword and tribute wording', () => {
+  it('answers the hidden assistant trigger word with a generic headword and tribute wording', () => {
     const note = editorialNote('clippy')!;
     expect(note.headword).toBe('Paperclip Helper');
     expect(note.note).toMatch(/unaffiliated tribute/);

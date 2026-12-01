@@ -364,6 +364,7 @@ export const es: TranslationTable = {
   start_settings: "Configuración",
   start_shortcuts: "Atajos de teclado...",
   dp_testStarfield: "Probar Starfield",
+  dp_darkMode: "Modo oscuro",
   media_prev: "Ant.",
   media_next: "Sig.",
   media_loadingPicture: "Cargando la imagen...",

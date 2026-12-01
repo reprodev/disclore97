@@ -19,7 +19,7 @@
   background-image: none;
   font-family: var(--font-ui);
   font-size: 11px;
-  color: var(--color-bevel-edge);
+  color: var(--color-ui-text);
 }
 
 /* Diagram pin preview: a small Win95 card with the article title and its first Quick Fact. */
@@ -47,7 +47,7 @@
   font-family: var(--font-serif);
   font-size: 13px;
   font-weight: bold;
-  color: var(--color-title-bg);
+  color: var(--color-heading);
 }
 
 .pin-card__fact {

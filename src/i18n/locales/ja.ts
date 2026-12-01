@@ -364,6 +364,7 @@ export const ja: TranslationTable = {
   start_settings: "設定",
   start_shortcuts: "キーボード ショートカット...",
   dp_testStarfield: "スターフィールドをテスト",
+  dp_darkMode: "ダークモード",
   media_prev: "前へ",
   media_next: "次へ",
   media_loadingPicture: "画像を読み込み中...",

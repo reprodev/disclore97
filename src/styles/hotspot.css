@@ -3,7 +3,7 @@
   width: 100%;
   aspect-ratio: 1 / 1;
   background: var(--color-surface);
-  color: var(--color-bevel-edge);
+  color: var(--color-ui-text);
 }
 
 .hotspot-shapes {
@@ -82,7 +82,7 @@
   border-radius: 0;
   font-family: var(--font-ui);
   font-size: 11px;
-  color: var(--color-bevel-edge);
+  color: var(--color-ui-text);
 }
 
 .callout-key__caption {
@@ -106,7 +106,7 @@
   font-family: var(--font-ui);
   font-size: 11px;
   text-align: left;
-  color: var(--color-bevel-edge);
+  color: var(--color-ui-text);
   background: transparent;
   border: 1px solid transparent;
   border-radius: 0;

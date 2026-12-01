@@ -10,7 +10,7 @@
   box-sizing: border-box;
   font-family: var(--font-ui);
   font-size: 12px;
-  color: var(--color-bevel-edge);
+  color: var(--color-ui-text);
   background: var(--color-dungeon-bg);
   padding: 4px;
   /* Fill the whole pane, like the disc cover, so no gray shows below the console. */
@@ -249,7 +249,7 @@
 .quest-card__stat dt {
   font-size: 10px;
   text-transform: uppercase;
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 .quest-card__stat dd {
@@ -326,7 +326,7 @@
 .medallion__score dd {
   font-family: var(--font-serif);
   font-size: 15px;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 /* The unit is drawn, not written, so the Score value stays a bare number. */
@@ -346,14 +346,14 @@
   font-weight: bold;
   line-height: 1.25;
   text-align: center;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
   border-top: 1px solid var(--color-gold);
 }
 
 .medallion__best--none {
   font-weight: normal;
   font-style: italic;
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 /* Right main panel: one warm ivory manuscript card, navy caption bar, gold and burgundy trim. */
@@ -412,13 +412,13 @@
   font-family: var(--font-serif);
   font-size: 15px;
   font-weight: bold;
-  color: var(--color-title-bg);
+  color: var(--color-heading);
 }
 
 .keepmaze__dungeon-title {
   font-family: var(--font-display);
   font-size: 20px;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 .quest-card__objective {
@@ -488,7 +488,7 @@
 .keepmaze__hint {
   margin: 0;
   font-style: italic;
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 .keepmaze__question {
@@ -510,7 +510,7 @@
 .keepmaze__link {
   font-family: var(--font-ui);
   font-size: 12px;
-  color: var(--color-title-bg);
+  color: var(--color-heading);
   background: none;
   border: none;
   padding: 0;
@@ -596,7 +596,7 @@
   font-weight: bold;
   line-height: 34px;
   text-align: center;
-  color: var(--color-crimson);
+  color: var(--color-accent-on-gold);
   background: var(--color-gold-light);
   border: 2px solid var(--color-title-bg);
   outline: 1px solid var(--color-crimson-dark);
@@ -673,7 +673,7 @@
 .keepmaze__peek-title {
   margin: 0 0 2px;
   font-weight: bold;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 .keepmaze__peek-text {
@@ -687,7 +687,7 @@
   margin: 4px 0 0;
   font-size: 11px;
   font-style: italic;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 /* ---- Victory Certificate: parchment sheet, double gold border, crimson seal ----------------- */
@@ -732,7 +732,7 @@
   margin: 2px 0 4px;
   font-family: var(--font-serif);
   font-size: 22px;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 .certificate__line {
@@ -745,7 +745,7 @@
   margin: 2px 0;
   font-size: 18px;
   font-weight: bold;
-  color: var(--color-title-bg);
+  color: var(--color-heading);
 }
 
 .certificate__stats {
@@ -770,7 +770,7 @@
 .certificate__result {
   font-family: var(--font-ui);
   font-size: 11px;
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 .certificate__seal {
@@ -803,7 +803,7 @@
 .certificate__rank {
   margin: 4px 0;
   font-size: 14px;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 .certificate__best {

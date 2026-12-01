@@ -13,7 +13,7 @@
   margin: 0 0 2px;
   font-family: var(--font-serif);
   font-size: 22px;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 .timeline__lede {
@@ -21,7 +21,7 @@
   padding-bottom: 6px;
   font-family: var(--font-serif);
   font-style: italic;
-  color: var(--color-wood-dark);
+  color: var(--color-sepia-text);
   border-bottom: 3px double var(--color-gold-dark);
 }
 
@@ -47,7 +47,7 @@
   padding: 0 0 6px;
   font-family: var(--font-serif);
   font-size: 15px;
-  color: var(--color-title-bg);
+  color: var(--color-heading);
   border-bottom: 2px solid var(--color-bevel-edge);
 }
 
@@ -106,7 +106,7 @@
 
 .timeline__when {
   font-weight: bold;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 .timeline__text {

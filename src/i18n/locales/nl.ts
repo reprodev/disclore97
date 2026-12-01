@@ -364,6 +364,7 @@ export const nl: TranslationTable = {
   start_settings: "Instellingen",
   start_shortcuts: "Sneltoetsen...",
   dp_testStarfield: "Starfield testen",
+  dp_darkMode: "Donkere modus",
   media_prev: "Vorige",
   media_next: "Volgende",
   media_loadingPicture: "Afbeelding laden...",

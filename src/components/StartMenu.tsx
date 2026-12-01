@@ -39,6 +39,10 @@ export interface StartMenuActions {
   assistantOn?: boolean;
   /** Turns the Disc Assistant on or off. Omit to hide the item. */
   onToggleAssistant?: (on: boolean) => void;
+  /** Whether Dark Mode is on. */
+  darkMode?: boolean;
+  /** Turns Dark Mode on or off. Omit to hide the item. */
+  onToggleDarkMode?: (dark: boolean) => void;
   /** Shows the browser's install prompt. Given only while the browser offers one, so the item hides once installed. */
   onInstallApp?: () => void;
 }
@@ -88,6 +92,8 @@ export function StartMenu({
   onLanguage,
   assistantOn = true,
   onToggleAssistant,
+  darkMode = false,
+  onToggleDarkMode,
   onInstallApp,
 }: StartMenuProps) {
   const tr = useT();
@@ -371,6 +377,19 @@ export function StartMenu({
               >
                 {check(assistantOn)}
                 <span>{tr('asst_title')}</span>
+              </button>
+            ) : null}
+            {onToggleDarkMode ? (
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={darkMode}
+                className="startmenu__item"
+                data-demo="dark-mode-toggle"
+                onClick={run(() => onToggleDarkMode(!darkMode))}
+              >
+                {check(darkMode)}
+                <span>{tr('dp_darkMode')}</span>
               </button>
             ) : null}
           </>,

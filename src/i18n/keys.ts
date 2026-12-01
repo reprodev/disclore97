@@ -388,6 +388,7 @@ export const MESSAGE_KEYS = [
   'start_settings',
   'start_shortcuts',
   'dp_testStarfield',
+  'dp_darkMode',
   'media_prev',
   'media_next',
   'media_loadingPicture',

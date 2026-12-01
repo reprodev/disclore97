@@ -39,7 +39,7 @@
 
 .notebook-dialog__count {
   margin: 0;
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 .notebook-dialog__buttons {

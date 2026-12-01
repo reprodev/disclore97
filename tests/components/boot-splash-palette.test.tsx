@@ -47,13 +47,13 @@ describe('Boot Splash palette matches Home', () => {
     expect(frame).toContain('border: 2px solid var(--color-gold-dark)');
     expect(rule('.boot-titleblock')).toContain('border-bottom: 3px double var(--color-gold-dark)');
     expect(rule('.boot-title')).toContain('color: var(--color-ink)');
-    expect(rule('.boot-title__year')).toContain('color: var(--color-crimson)');
+    expect(rule('.boot-title__year')).toContain('color: var(--color-accent-text)');
     expect(rule('.boot-subtitle')).toContain('color: var(--color-ink)');
     const seal = rule('.boot-seal');
     expect(seal).toContain('color: var(--color-title-text)');
     expect(seal).toContain('background: var(--color-crimson)');
     expect(rule('.boot-specs')).toContain('color: var(--color-ink)');
-    expect(rule('.boot-specs dt')).toContain('color: var(--color-crimson)');
+    expect(rule('.boot-specs dt')).toContain('color: var(--color-accent-text)');
     expect(rule('.splash__init')).toContain('color: var(--color-ink)');
     expect(rule('.boot-footer')).toContain('color: var(--color-ink)');
     expect(rule('.boot-console')).toContain('border-top: 1px solid var(--color-gold-dark)');

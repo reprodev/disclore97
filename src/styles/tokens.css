@@ -69,6 +69,19 @@
   --color-console-text: #FAF6E8;
   --color-console-accent: #E6C25A;
   --color-console-dim: #C89B3C;
+  /*
+   * Text roles. Each one is the token the text used before, so every edition looks exactly as it did.
+   * Dark Mode gives them light values, because the chrome, paper, and bevel tokens behind the text turn
+   * dark there while those same tokens also draw borders and backgrounds.
+   */
+  --color-ui-text: var(--color-bevel-edge);
+  --color-ui-muted: var(--color-bevel-shadow);
+  --color-heading: var(--color-title-bg);
+  --color-accent-text: var(--color-crimson);
+  --color-sepia-text: var(--color-wood-dark);
+  --color-on-dark: var(--color-paper);
+  /* Text on a light gold badge, which stays light in Dark Mode too. */
+  --color-accent-on-gold: var(--color-crimson);
 
   /* KeepMaze mini-map: warm dungeon slate */
   --color-dungeon-bg: #242933;
@@ -229,6 +242,65 @@
   --font-display: Cambria, "Book Antiqua", Georgia, serif;
   --display-tracking: 0.16em;
   --display-weight: normal;
+}
+
+/*
+ * Dark Mode. Switched on independently by `theme-dark` on <html> (Display Properties or Start > Settings).
+ * Placed after edition blocks so dark surfaces, dark paper, and light ink apply cleanly over any edition
+ * while preserving the edition's display font.
+ */
+:root.theme-dark {
+  --color-surface: #252A34;
+  --color-title-bg: #142B52;
+  --color-title-text: #F4F7FC;
+  --color-bevel-hi: #4B5364;
+  --color-bevel-shadow: #12151B;
+  --color-bevel-edge: #07090C;
+  --color-tooltip-bg: #2E3440;
+
+  --color-desktop: #0B141A;
+  --color-paper: #161A22;
+  --color-ink: #EDEFF4;
+  --color-parchment: #1D222D;
+  --color-parchment-dark: #2C3344;
+  --color-watermark-ink: #323A4D;
+  --color-parchment-tint: #202633;
+
+  --color-stone-light: #353C4B;
+  --color-stone: #525B70;
+  --color-stone-dark: #9BA3B4;
+
+  --color-gold-light: #F2CC68;
+  --color-gold: #D4A438;
+  --color-gold-dark: #DFB14B;
+
+  --color-crimson-light: #F06A82;
+  --color-crimson: #C93852;
+  --color-crimson-dark: #EA6A82;
+
+  --color-forest-light: #62C478;
+  --color-forest: #4FB86A;
+  --color-forest-dark: #286E3A;
+
+  --color-sky-light: #6EB5E8;
+  --color-sky: #4A94CC;
+  --color-sky-deep: #245A94;
+
+  --color-night: #0A1628;
+  --color-night-light: #152C4E;
+  --color-console-bg: #101E33;
+  --color-console-text: #EDEFF4;
+  --color-console-accent: #F2CC68;
+  --color-console-dim: #D4A438;
+
+  /* Text roles on the dark surfaces: 7:1 or more for body text and labels, 4.5:1 or more for accents. */
+  --color-ui-text: #EDEFF4;
+  --color-ui-muted: #AEB6C6;
+  --color-heading: #A8CAFF;
+  --color-accent-text: #FF8FA3;
+  --color-sepia-text: #D9B98F;
+  --color-on-dark: #F4F7FC;
+  --color-accent-on-gold: #8E1A30;
 }
 
 

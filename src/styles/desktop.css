@@ -60,7 +60,7 @@ body {
   overflow: hidden;
   font-family: var(--font-ui);
   font-size: 11px;
-  color: var(--color-bevel-edge);
+  color: var(--color-ui-text);
   background: var(--color-surface);
   border: 1px solid;
   border-color: var(--color-bevel-shadow) var(--color-bevel-hi) var(--color-bevel-hi) var(--color-bevel-shadow);

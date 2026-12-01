@@ -32,7 +32,7 @@ describe('Win95 stylesheets (Req 9.4, 9.7, 9.8, 9.11, 9.14, 9.15, 9.16)', () => 
 
   it('disabled button uses the bevel shadow token', () => {
     expect(ruleBody(read('button'), '.bevel-button:disabled')).toMatch(
-      /color:\s*var\(--color-bevel-shadow\)/,
+      /color:\s*var\(--color-ui-muted\)/,
     );
   });
 

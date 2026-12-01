@@ -43,7 +43,7 @@
 .liner-notes__rule {
   overflow: hidden;
   white-space: nowrap;
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 .liner-notes__hints {
@@ -104,7 +104,7 @@
   font-family: var(--font-ui);
   font-size: 11px;
   font-style: italic;
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
   background: var(--color-tooltip-bg);
   border-top: 1px solid var(--color-bevel-shadow);
 }
@@ -137,7 +137,7 @@
 .status-bar__panel--stamp {
   flex: 0 0 auto;
   font-weight: bold;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
   letter-spacing: 0.04em;
 }
 

@@ -12,7 +12,7 @@
   border-top: var(--bevel-w) solid var(--color-bevel-hi);
   font-family: var(--font-ui);
   font-size: 12px;
-  color: var(--color-bevel-edge);
+  color: var(--color-ui-text);
 }
 
 .taskbar__start {
@@ -22,7 +22,7 @@
   font-family: var(--font-ui);
   font-size: 12px;
   font-weight: bold;
-  color: var(--color-bevel-edge);
+  color: var(--color-ui-text);
   background: var(--color-surface);
   border: var(--bevel-w) solid;
   border-color: var(--color-bevel-hi) var(--color-bevel-edge) var(--color-bevel-edge) var(--color-bevel-hi);
@@ -62,7 +62,7 @@
 .taskbar__tab {
   font-family: var(--font-ui);
   font-size: 12px;
-  color: var(--color-bevel-edge);
+  color: var(--color-ui-text);
   text-align: left;
   cursor: default;
 }
@@ -145,7 +145,7 @@
   font-family: var(--font-ui);
   font-size: 12px;
   text-align: start;
-  color: var(--color-bevel-edge);
+  color: var(--color-ui-text);
   background: var(--color-surface);
   border: none;
   cursor: default;
@@ -228,7 +228,7 @@
   text-align: right;
   font-family: var(--font-ui);
   font-size: 12px;
-  color: var(--color-bevel-edge);
+  color: var(--color-ui-text);
 }
 
 .taskbar__tabs {
@@ -246,13 +246,13 @@
 }
 
 .startmenu__item:disabled {
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
   text-shadow: 1px 1px 0 var(--color-bevel-hi);
 }
 
 .startmenu__item:disabled:hover {
   background: var(--color-surface);
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 .startmenu__item[aria-expanded="true"] {
@@ -349,7 +349,7 @@
   margin: 2px 6px;
   font-family: var(--font-ui);
   font-size: 11px;
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 .startmenu__check {

@@ -41,7 +41,7 @@
   font-size: 1.6em;
   margin: 0 0 10px;
   padding-bottom: 4px;
-  color: var(--color-title-bg);
+  color: var(--color-heading);
   border-bottom: 3px double var(--color-bevel-shadow);
 }
 
@@ -60,7 +60,7 @@
   font-weight: bold;
   line-height: 0.85;
   padding: 2px 6px 0 0;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 .article-not-found {
@@ -97,7 +97,7 @@
   font-size: 12px;
   font-weight: bold;
   text-transform: uppercase;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 .article-callout__list {
@@ -145,7 +145,7 @@
 .article-timeline dt {
   flex: 0 0 64px;
   font-weight: bold;
-  color: var(--color-title-bg);
+  color: var(--color-heading);
 }
 
 .article-timeline dd {
@@ -173,7 +173,7 @@
   font-size: 12px;
   font-weight: bold;
   text-transform: uppercase;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 .article-seealso__list {
@@ -186,7 +186,7 @@
 }
 
 .article-seealso__link {
-  color: var(--color-title-bg);
+  color: var(--color-heading);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -222,7 +222,7 @@
   font-size: 12px;
   font-weight: bold;
   text-transform: uppercase;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 .article-chrono__strip {
@@ -256,7 +256,7 @@
 
 .article-chrono__when {
   font-weight: bold;
-  color: var(--color-title-bg);
+  color: var(--color-heading);
 }
 
 .article-chrono__tick {
@@ -330,7 +330,7 @@
   padding-bottom: 2px;
   font-size: 11px;
   font-style: italic;
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
   border-bottom: 1px solid var(--color-bevel-shadow);
 }
 
@@ -338,7 +338,7 @@
   margin: 0 0 6px;
   font-family: var(--font-serif);
   font-size: 1.3em;
-  color: var(--color-title-bg);
+  color: var(--color-heading);
 }
 
 .cite-dialog__para {
@@ -473,7 +473,7 @@
   padding: 1px 6px;
   font-family: var(--font-ui);
   font-size: 11px;
-  color: var(--color-bevel-edge);
+  color: var(--color-ui-text);
   background: var(--color-tooltip-bg);
   border: 1px solid var(--color-bevel-edge);
   pointer-events: none;
@@ -586,7 +586,7 @@
 
 .picture-viewer__thumb-miss {
   font-family: var(--font-ui);
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 /* Read Aloud: the paragraph being spoken gets a gold rule and a tooltip-yellow sheet. */
@@ -641,7 +641,7 @@
   margin: 0;
   padding-top: 4px;
   font-size: 11px;
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
   border-top: 1px solid var(--color-bevel-shadow);
 }
 
@@ -651,7 +651,7 @@
   margin: 0;
   padding: 0;
   font: inherit;
-  color: var(--color-title-bg);
+  color: var(--color-heading);
   text-decoration: underline;
   background: none;
   border: none;
@@ -659,7 +659,7 @@
 }
 
 .article-xlink:hover {
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 .article-xlink:focus-visible {
@@ -744,7 +744,7 @@
   line-height: 1;
 }
 .booklet__year {
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 .booklet__title {
   margin: 0;
@@ -811,7 +811,7 @@
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
   border-bottom: 1px solid var(--color-gold-dark);
 }
 .booklet__tracks,

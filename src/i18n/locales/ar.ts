@@ -364,6 +364,7 @@ export const ar: TranslationTable = {
   start_settings: "الإعدادات",
   start_shortcuts: "اختصارات لوحة المفاتيح...",
   dp_testStarfield: "اختبار حقل النجوم",
+  dp_darkMode: "الوضع الداكن",
   media_prev: "السابق",
   media_next: "التالي",
   media_loadingPicture: "جارٍ تحميل الصورة...",

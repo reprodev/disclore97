@@ -185,7 +185,7 @@ describe('Start menu', () => {
     expect(within(settings).getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Display Properties...', 'Language...']);
     expect(within(settings).getAllByRole('menuitemradio').map((m) => m.textContent!.replace('\u2022', ''))).toEqual(["Classic '97", 'Haunted Edition', 'Christmas Edition']);
     // This app has no built-in discs, so the Demo Discs toggle is left out.
-    expect(within(settings).getAllByRole('menuitemcheckbox').map((m) => m.textContent!.replace('\u2713', ''))).toEqual(['Disc Assistant']);
+    expect(within(settings).getAllByRole('menuitemcheckbox').map((m) => m.textContent!.replace('\u2713', ''))).toEqual(['Disc Assistant', 'Dark Mode']);
     // One flyout at a time.
     expect(within(startMenu()).getAllByRole('menu')).toHaveLength(1);
   });

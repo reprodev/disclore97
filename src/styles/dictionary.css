@@ -52,13 +52,13 @@
   font-family: var(--font-serif);
   font-size: 16px;
   font-weight: bold;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 .dictionary-dialog__phonetic {
   font-weight: normal;
   font-style: italic;
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 .dictionary-dialog__pos {
@@ -85,7 +85,7 @@
   font-size: 12px;
   font-weight: bold;
   text-transform: uppercase;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 .dictionary-dialog__none {
@@ -128,7 +128,7 @@
   display: block;
   font-size: 11px;
   font-weight: bold;
-  color: var(--color-title-bg);
+  color: var(--color-heading);
 }
 
 .dictionary-dialog__text {
@@ -158,7 +158,7 @@
   margin: 0 0 4px;
   font-family: var(--font-serif);
   font-size: 1.5em;
-  color: var(--color-title-bg);
+  color: var(--color-heading);
   border-bottom: 3px double var(--color-bevel-shadow);
 }
 
@@ -234,7 +234,7 @@
   height: 96px;
   background: var(--color-parchment);
   border: 1px solid var(--color-bevel-edge);
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 /* Study progress in the contents list. */
@@ -319,7 +319,7 @@
   font-size: 12px;
   font-weight: bold;
   text-transform: uppercase;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
   border-bottom: 1px solid var(--color-bevel-shadow);
 }
 

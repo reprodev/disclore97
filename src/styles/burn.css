@@ -39,7 +39,7 @@
 }
 
 .burn-input:disabled {
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
   background: var(--color-surface);
 }
 

@@ -364,6 +364,7 @@ export const ko: TranslationTable = {
   start_settings: "설정",
   start_shortcuts: "바로 가기 키...",
   dp_testStarfield: "스타필드 테스트",
+  dp_darkMode: "다크 모드",
   media_prev: "이전",
   media_next: "다음",
   media_loadingPicture: "그림을 불러오는 중...",

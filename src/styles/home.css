@@ -71,7 +71,7 @@
   font-weight: bold;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--color-wood-dark);
+  color: var(--color-sepia-text);
 }
 
 /* DISCLORE in serif capitals next to a large burgundy 97 with a gold offset. */
@@ -96,7 +96,7 @@
   font-size: 54px;
   font-weight: normal;
   line-height: 0.9;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
   text-shadow: 2px 2px 0 var(--color-gold);
 }
 
@@ -208,7 +208,7 @@
   font-family: var(--font-serif);
   font-size: 17px;
   font-weight: bold;
-  color: var(--color-title-bg);
+  color: var(--color-heading);
 }
 
 .disc-list .pack-card .disc-tagline {
@@ -223,7 +223,7 @@
   padding-top: 4px;
   font-family: var(--font-ui);
   font-size: 11px;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
   border-top: 1px solid var(--color-parchment-dark);
 }
 
@@ -260,7 +260,7 @@
 .home__empty {
   margin: 6px 0 0;
   font-size: 11px;
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 /* "How DiscLore '97 Works": parchment info card that takes the remaining height. */
@@ -280,7 +280,7 @@
   padding-bottom: 4px;
   font-family: var(--font-serif);
   font-size: 15px;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
   border-bottom: 3px double var(--color-bevel-shadow);
 }
 
@@ -303,7 +303,7 @@
   font-family: var(--font-serif);
   font-size: 13px;
   font-weight: bold;
-  color: var(--color-title-bg);
+  color: var(--color-heading);
 }
 
 .home-info__row dd {
@@ -463,7 +463,7 @@
   font-size: 14px;
   font-weight: bold;
   line-height: 1.2;
-  color: var(--color-title-bg);
+  color: var(--color-heading);
 }
 
 .pack-tile .disc-tagline {
@@ -536,13 +536,13 @@
 }
 .pack-progress__read[data-complete="true"] {
   font-weight: bold;
-  color: var(--color-title-bg);
+  color: var(--color-heading);
 }
 .pack-progress__stamp {
   font-weight: bold;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
   background: var(--color-tooltip-bg);
   border-color: var(--color-crimson);
 }
@@ -581,14 +581,14 @@
 }
 
 .pack-badge.pack-badge--wikipedia {
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   background: var(--color-crimson);
   border-color: var(--color-crimson-dark);
 }
 
 .pack-badge.pack-badge--github,
 .pack-badge.pack-badge--web {
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   background: var(--color-gold-dark);
   border-color: var(--color-wood-dark);
 }
@@ -596,7 +596,7 @@
 .pack-badge.pack-badge--markdown,
 .pack-badge.pack-badge--outline,
 .pack-badge.pack-badge--image {
-  color: var(--color-paper);
+  color: var(--color-on-dark);
   background: var(--color-dungeon-stone);
   border-color: var(--color-dungeon-bg);
 }
@@ -695,7 +695,7 @@
   font-family: var(--font-serif);
   font-size: 14px;
   line-height: 16px;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 .home .home-group--editorial .home__cards {
@@ -716,7 +716,7 @@
   font-family: var(--font-serif);
   font-size: 14px;
   font-weight: bold;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 .pinpointer__field {
@@ -805,7 +805,7 @@
   margin: 0;
   padding: 6px;
   font-size: 12px;
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 /* The joke and the next step under an empty result, in ink so it reads at small size. */
@@ -830,7 +830,7 @@
   margin: 0 0 2px;
   font-family: var(--font-serif);
   font-size: 15px;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 .spotlight__fact {
@@ -849,7 +849,7 @@
   margin: 2px 0 4px;
   overflow: hidden;
   font-size: 11px;
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1012,13 +1012,13 @@
   font-size: 11px;
   line-height: 12px;
   font-style: italic;
-  color: var(--color-wood-dark);
+  color: var(--color-sepia-text);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .home .bevel-button.home-card:disabled .home-card__desc {
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 .home .home__note {
@@ -1035,7 +1035,7 @@
 .pinpointer__burn .pinpointer__title {
   flex: 1 1 auto;
   font-style: italic;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 .pinpointer__burn[data-active="true"] .pinpointer__title {
@@ -1200,13 +1200,13 @@
 }
 
 .win95-check__box:disabled + .win95-check__label {
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 /* The Did You Know? box when there is nothing to show yet. */
 .spotlight--empty .spotlight__fact {
   font-style: italic;
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 /* Study Mastery & Continue: a compact sunken Win95 strip in the masthead row, beside the badge. */

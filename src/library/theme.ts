@@ -10,9 +10,11 @@ export { nextTheme } from '../model/editions';
  * "haunted", or "solstice" from the Winter Solstice edition, which now reads as Christmas Edition.
  */
 export const THEME_KEY = 'disclore97.theme';
+export const DARK_MODE_KEY = 'disclore97.darkMode';
 /** The classes that switch the token overrides on, set on the document element. */
 export const HAUNTED_CLASS = 'theme-haunted';
 export const CHRISTMAS_CLASS = 'theme-christmas';
+export const DARK_CLASS = 'theme-dark';
 /** The class the Winter Solstice edition used. It is always taken off. */
 const LEGACY_CLASSES = ['theme-solstice'];
 
@@ -46,6 +48,33 @@ export function applyTheme(root: Element, theme: Theme): void {
   root.classList.toggle(HAUNTED_CLASS, t === 'haunted');
   root.classList.toggle(CHRISTMAS_CLASS, t === 'christmas');
   root.classList.remove(...LEGACY_CLASSES);
+  syncThemeColor(root);
+}
+
+/** Reads the saved Dark Mode preference. Absent or anything other than '1' means false (Light). Never throws. */
+export function loadDarkMode(storage: StorageLike | undefined): boolean {
+  try {
+    return storage?.getItem(DARK_MODE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** Saves the Dark Mode preference (Light removes the key). Returns false when storage is missing or refuses. */
+export function saveDarkMode(storage: StorageLike | undefined, dark: boolean): boolean {
+  if (!storage) return false;
+  try {
+    if (dark) storage.setItem(DARK_MODE_KEY, '1');
+    else storage.removeItem(DARK_MODE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Toggles the `theme-dark` class on the root element and syncs `<meta name="theme-color">`. */
+export function applyDarkMode(root: Element, dark: boolean): void {
+  root.classList.toggle(DARK_CLASS, dark);
   syncThemeColor(root);
 }
 

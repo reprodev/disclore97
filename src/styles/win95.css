@@ -1,3 +1,7 @@
+/* Text that sets no colour of its own inherits the UI text role: near-black, as before, or light in Dark Mode. */
+:root {
+  color: var(--color-ui-text);
+}
 .bevel-outset {
   background: var(--color-surface);
   border: var(--bevel-w) solid;

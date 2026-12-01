@@ -73,7 +73,7 @@
   animation: boot-fade 0.7s ease-out 0.3s both;
 }
 .boot-title__year {
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 .boot-subtitle {
   margin: 0;
@@ -117,7 +117,7 @@
 .boot-specs dt {
   flex: 0 0 auto;
   font-weight: bold;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 .boot-specs dd {
   margin: 0;

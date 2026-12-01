@@ -260,7 +260,8 @@ describe('theme-color from the --color-night token', () => {
 
   it('reads the token that tokens.css defines for every edition', () => {
     const tokens = read('src/styles/tokens.css');
-    expect(tokens.match(/--color-night:\s*#/g)!.length).toBe(3);
+    // Classic '97, Haunted, Christmas, and Dark Mode.
+    expect(tokens.match(/--color-night:\s*#/g)!.length).toBe(4);
   });
 });
 

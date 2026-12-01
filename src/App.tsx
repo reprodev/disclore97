@@ -74,7 +74,7 @@ import { prebakedDiscs } from './discs';
 import { loadDisc } from './discs/loader';
 import { loadBookmarks, saveBookmarks, toggleBookmark } from './library/bookmarks';
 import { createDiscLibrary, getBrowserStorage } from './library/discLibrary';
-import { applyTheme, loadTheme, saveTheme } from './library/theme';
+import { applyDarkMode, applyTheme, loadDarkMode, loadTheme, saveDarkMode, saveTheme } from './library/theme';
 import { loadDemoDiscs, saveDemoDiscs } from './library/demoDiscs';
 import { appendNote, formatNote, loadNotes, loadPinnedNotes, saveNotes, savePinnedNotes, togglePinnedNotes } from './library/notebook';
 import { decodeNotes } from './model/noteShare';
@@ -432,6 +432,7 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
   // The Haunted Edition theme is a class on the document element, saved under disclore97.theme.
   // ?theme=... picks the edition for this visit only: nothing is saved until the edition is changed.
   const [theme, setTheme] = useState<Theme>(() => showcase.theme ?? loadTheme(bookmarkStorage));
+  const [darkMode, setDarkModeState] = useState<boolean>(() => loadDarkMode(bookmarkStorage));
   useEffect(() => {
     applyTheme(document.documentElement, theme);
     setAudioEdition(theme);
@@ -440,6 +441,16 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
       setAudioEdition('classic');
     };
   }, [theme]);
+  useEffect(() => {
+    applyDarkMode(document.documentElement, darkMode);
+    return () => {
+      applyDarkMode(document.documentElement, false);
+    };
+  }, [darkMode, theme]);
+  const setDarkMode = (next: boolean) => {
+    setDarkModeState(next);
+    saveDarkMode(bookmarkStorage, next);
+  };
   const setEdition = (next: Theme) => {
     if (next !== theme) playEditionSwitch(next);
     setTheme(next);
@@ -902,6 +913,7 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
     setLocaleState(loadLocale(bookmarkStorage));
     setAssistantOnState(loadAssistant(bookmarkStorage));
     setTheme(loadTheme(bookmarkStorage));
+    setDarkModeState(loadDarkMode(bookmarkStorage));
     setPinnedNotes(loadPinnedNotes(bookmarkStorage));
     setDemoDiscs(loadDemoDiscs(bookmarkStorage));
     setDeck(null);
@@ -1093,6 +1105,8 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
             onLocaleChange={setLocale}
             assistantOn={assistantOn}
             onAssistantChange={setAssistantOn}
+            darkMode={darkMode}
+            onDarkModeChange={setDarkMode}
             onTestStarfield={() => setStarfieldOn(true)}
             onClose={() => setDisplayOpen(false)}
           />
@@ -1198,6 +1212,8 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
           onLanguage: () => setLanguageOpen(true),
           assistantOn,
           onToggleAssistant: setAssistantOn,
+          darkMode,
+          onToggleDarkMode: setDarkMode,
           theme,
           demoDiscs,
           onToggleDemoDiscs,

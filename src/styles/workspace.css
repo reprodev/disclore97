@@ -82,7 +82,7 @@
 }
 
 .breadcrumb__label {
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 .breadcrumb__crumb {
@@ -92,7 +92,7 @@
   padding: 0 2px;
   font-family: var(--font-ui);
   font-size: 12px;
-  color: var(--color-title-bg);
+  color: var(--color-heading);
   background: none;
   border: none;
   text-decoration: underline;
@@ -183,7 +183,7 @@
   margin: 4px 0 0;
   font-size: 13px;
   font-style: italic;
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 .disc-cover__title {
@@ -191,7 +191,7 @@
   font-family: var(--font-serif);
   font-size: 2em;
   line-height: 1.15;
-  color: var(--color-title-bg);
+  color: var(--color-heading);
 }
 
 .disc-cover__tagline {
@@ -199,7 +199,7 @@
   max-width: 460px;
   font-size: 1.05em;
   font-style: italic;
-  color: var(--color-crimson);
+  color: var(--color-accent-text);
 }
 
 .disc-cover__rule {
@@ -235,7 +235,7 @@
   margin: 10px 0 0;
   font-family: var(--font-ui);
   font-size: 11px;
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 .disc-find {
@@ -273,7 +273,7 @@
   margin: 2px 0 0;
   font-family: var(--font-ui);
   font-size: 11px;
-  color: var(--color-bevel-shadow);
+  color: var(--color-ui-muted);
 }
 
 /* Active item in the contents tree: selected-row look (navy fill, white text). */

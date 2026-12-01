@@ -25,7 +25,12 @@ DiscLore '97 renders encyclopedia-style "CD-ROM discs" in an authentic 1997 Wind
 
 - Synthesize all sound effects with the WebAudio API: disc spin-up, bevel button click, page flip, KeepMaze torch, and door unlock.
 - Provide a single global Mute toggle that every sound path respects.
-- Use **no** external audio files (`.mp3`, `.wav`, `.ogg`) and no audio CDNs.
+- App UI sound effects use **no** external audio files (`.mp3`, `.wav`, `.ogg`) and no audio CDNs. Never commit an audio file to the repo (`tests/static.test.ts` checks this).
+- Disc content is the exception. Audio clips (`MediaItem` with `kind: 'audio'`) extracted from Wikimedia Commons or a burned web page are allowed, under these rules:
+  - Every clip address passes `safeAudioUrl` in `src/model/media.ts`: public `https` only, the same SSRF rules as pictures, and `.mp3`, `.wav`, `.ogg`, or `.oga` only. There are at most `MAX_AUDIO` clips per disc.
+  - A clip plays only in the Picture Viewer's `<audio controls preload="metadata">`, only when the user starts it, and never with `autoplay`.
+  - A clip follows the global Mute toggle through `isMuted()` and `subscribeMuted()`.
+  - A clip is never used as a UI sound effect, and the `<audio>` element never creates an `AudioContext` or oscillators.
 - Create the `AudioContext` lazily after a user gesture to satisfy browser autoplay rules.
 - Keep sound code in one shared audio module. Components call it and never build their own oscillators.
 

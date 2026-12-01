@@ -81,17 +81,27 @@ body {
   border-color: var(--color-bevel-shadow) var(--color-bevel-hi) var(--color-bevel-hi) var(--color-bevel-shadow);
 }
 
+/*
+ * Each block is invisible (opacity 0, still taking its place) until its own animation-delay ends, then
+ * turns solid at once and stays. steps(1, start) jumps to the end value on the first frame of the active
+ * phase, and forwards holds it, so a block can never be caught half-way or skipped: once the clock has
+ * passed a block's delay, it is shown. The old 0.01s visibility step could miss its frame under load and
+ * leave a block blank while later ones filled.
+ */
 .spinup__block {
   flex: 1 1 0;
   height: 8px;
-  visibility: hidden;
+  opacity: 0;
   background: var(--color-title-bg);
-  animation: spinup-block 0.01s steps(1, end) both;
+  animation: spinup-block 0.05s steps(1, start) forwards;
 }
 
 @keyframes spinup-block {
+  from {
+    opacity: 0;
+  }
   to {
-    visibility: visible;
+    opacity: 1;
   }
 }
 

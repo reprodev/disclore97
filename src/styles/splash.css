@@ -170,12 +170,13 @@
   gap: 2px;
 }
 
+/* The same deterministic reveal as the disc spin-up bar (see .spinup__block in desktop.css). */
 .splash__block {
   flex: 1 1 0;
   height: 10px;
-  visibility: hidden;
+  opacity: 0;
   background: var(--color-title-bg);
-  animation: spinup-block 0.01s steps(1, end) both;
+  animation: spinup-block 0.05s steps(1, start) forwards;
 }
 
 /* Reduced motion: no fades and no block animation. The card is shown at once and still holds for the full boot time.
@@ -196,7 +197,7 @@
   .splash__bar[data-step="1"] .splash__block:nth-child(-n + 10),
   .splash__bar[data-step="2"] .splash__block:nth-child(-n + 15),
   .splash__bar[data-step="3"] .splash__block {
-    visibility: visible;
+    opacity: 1;
   }
 }
 

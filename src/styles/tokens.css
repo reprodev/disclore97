@@ -88,6 +88,8 @@
   --font-mono: "Courier New", Courier, monospace;
 
   --bevel-w: 2px;
+  /* Smallest tap height and width for a control on a touch screen (finger-sized, about 10mm). */
+  --touch-target: 40px;
   /*
    * Desktop wallpapers (Display Properties). These stay the same in every edition: the Edition Default
    * wallpaper is the one that follows the edition. Each has a base, a pattern ink, and an icon-label

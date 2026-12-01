@@ -522,7 +522,8 @@
 
 .picture-viewer__img {
   display: block;
-  max-width: min(820px, 90vw);
+  /* 100% keeps a picture inside the mat's bevel on a phone, where 90vw is wider than the mat. */
+  max-width: min(820px, 90vw, 100%);
   max-height: 65vh;
   object-fit: contain;
 }
@@ -601,6 +602,38 @@
 .article-tools .bevel-button.article-tools__rate {
   min-width: 0;
   padding: 4px 8px;
+}
+
+/*
+ * Picture Viewer on a touch screen or a phone-width window: Prev, Play, Next, and the title-bar
+ * Close grow to a finger-sized --touch-target. The row already wraps (.media-reel), so the buttons
+ * drop to a second line rather than overflow. A mouse on a desktop-width window keeps the compact
+ * 1997 sizes above. The pressed padding moves the label by 1px inside the same box, as a Win95
+ * button does, so a tap never changes the button's size.
+ */
+@media (pointer: coarse), (max-width: 600px) {
+  .picture-viewer .picture-viewer__controls {
+    gap: 6px;
+    row-gap: 6px;
+  }
+  .picture-viewer .picture-viewer__controls .media-reel__button {
+    box-sizing: border-box;
+    min-block-size: var(--touch-target);
+    min-inline-size: var(--touch-target);
+    padding-block: 8px;
+    padding-inline: 14px;
+    font-size: 13px;
+  }
+  .picture-viewer .picture-viewer__controls .media-reel__button[data-pressed="true"],
+  .picture-viewer .picture-viewer__controls .media-reel__button[aria-pressed="true"] {
+    padding-block: 9px 7px;
+    padding-inline: 15px 13px;
+  }
+  .picture-viewer .window-ctrl {
+    box-sizing: border-box;
+    inline-size: var(--touch-target);
+    block-size: var(--touch-target);
+  }
 }
 
 /* Picture Viewer footer: keyboard shortcuts. */

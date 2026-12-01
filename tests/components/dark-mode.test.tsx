@@ -238,6 +238,8 @@ describe(':root.theme-dark tokens', () => {
     expect(contrast('--color-on-dark', '--color-desktop')).toBeGreaterThanOrEqual(7);
     expect(contrast('--color-title-text', '--color-crimson')).toBeGreaterThanOrEqual(4.5);
     expect(contrast('--color-accent-on-gold', '--color-gold-light'), 'drop cap').toBeGreaterThanOrEqual(4.5);
+    // Both progress bars draw their blocks on a --color-paper track.
+    expect(contrast('--color-progress-fill', '--color-paper'), 'progress blocks on the track').toBeGreaterThanOrEqual(4.5);
     for (const bg of ['--color-surface', '--color-paper', '--color-parchment']) {
       expect(contrast('--color-forest', bg), `forest on ${bg}`).toBeGreaterThanOrEqual(4.5);
       expect(contrast('--color-crimson-dark', bg), `crimson-dark on ${bg}`).toBeGreaterThanOrEqual(4.5);
@@ -256,10 +258,11 @@ describe(':root.theme-dark tokens', () => {
     expect(base.get('--color-sepia-text')).toBe('var(--color-wood-dark)');
     expect(base.get('--color-on-dark')).toBe('var(--color-paper)');
     expect(base.get('--color-accent-on-gold')).toBe('var(--color-crimson)');
+    expect(base.get('--color-progress-fill')).toBe('var(--color-title-bg)');
     // Text with no colour of its own inherits the UI text role.
     expect(readFileSync(resolve(__dirname, '../../src/styles/win95.css'), 'utf8')).toMatch(/:root\s*\{\s*color:\s*var\(--color-ui-text\);/);
     for (const sel of [':root.theme-haunted', ':root.theme-christmas']) {
-      for (const role of ['ui-text', 'ui-muted', 'heading', 'accent-text', 'sepia-text', 'on-dark', 'accent-on-gold']) expect(vars(block(sel)).has(`--color-${role}`), `${sel} ${role}`).toBe(false);
+      for (const role of ['ui-text', 'ui-muted', 'heading', 'accent-text', 'sepia-text', 'on-dark', 'accent-on-gold', 'progress-fill']) expect(vars(block(sel)).has(`--color-${role}`), `${sel} ${role}`).toBe(false);
     }
   });
 

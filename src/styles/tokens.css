@@ -82,6 +82,8 @@
   --color-on-dark: var(--color-paper);
   /* Text on a light gold badge, which stays light in Dark Mode too. */
   --color-accent-on-gold: var(--color-crimson);
+  /* The filled blocks of the Reading disc and boot splash progress bars, on --color-paper. */
+  --color-progress-fill: var(--color-title-bg);
 
   /* KeepMaze mini-map: warm dungeon slate */
   --color-dungeon-bg: #242933;
@@ -301,6 +303,8 @@
   --color-sepia-text: #D9B98F;
   --color-on-dark: #F4F7FC;
   --color-accent-on-gold: #8E1A30;
+  /* A bright sky blue: the dark title navy almost vanishes on the dark paper track. */
+  --color-progress-fill: #6EB5E8;
 }
 
 

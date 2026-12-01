@@ -92,7 +92,7 @@ body {
   flex: 1 1 0;
   height: 8px;
   opacity: 0;
-  background: var(--color-title-bg);
+  background: var(--color-progress-fill);
   animation: spinup-block 0.05s steps(1, start) forwards;
 }
 

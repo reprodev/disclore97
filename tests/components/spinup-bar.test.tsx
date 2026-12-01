@@ -56,8 +56,13 @@ describe('Reading disc... 4x', () => {
       expect(body, selector).toMatch(/animation:\s*spinup-block\s+0\.05s\s+steps\(1,\s*start\)\s+forwards;/);
       // The old frame-sensitive visibility step is gone.
       expect(body, selector).not.toMatch(/visibility|0\.01s|steps\(1,\s*end\)\s+both/);
-      expect(body, selector).toMatch(/background:\s*var\(--color-/);
+      // The fill is the progress role, so Dark Mode can brighten it (see dark-mode.test.tsx).
+      expect(body, selector).toMatch(/background:\s*var\(--color-progress-fill\);/);
     }
+    // And both tracks it sits on are paper, which is what the contrast check measures against.
+    expect(rule(css('desktop.css'), '.spinup__track')).toMatch(/background:\s*var\(--color-paper\);/);
+    expect(rule(css('splash.css'), '.splash__bar')).toMatch(/background:\s*var\(--color-paper\);/);
+    expect(rule(css('splash.css'), '.splash__track')).not.toMatch(/background/);
     const frames = keyframes(css('desktop.css'), 'spinup-block');
     expect(frames).toMatch(/from\s*\{\s*opacity:\s*0;\s*\}/);
     expect(frames).toMatch(/to\s*\{\s*opacity:\s*1;\s*\}/);

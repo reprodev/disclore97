@@ -59,6 +59,7 @@ export function MediaViewerModal({
   const layerRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const stripRef = useRef<HTMLUListElement | null>(null);
   const [playing, setPlaying] = useState(false);
   // A clip follows the global Sound button: muted while the program is muted.
   const [muted, setMutedState] = useState(() => isMuted());
@@ -90,6 +91,20 @@ export function MediaViewerModal({
   useEffect(() => {
     if (onVideo && playing) setPlaying(false);
   }, [onVideo, at, playing]);
+
+  // Keep the current thumbnail in view, so a viewer opened on frame 8 of a narrow phone strip shows it.
+  // Only the strip scrolls sideways (not the page). Screen rectangles make this work in RTL too.
+  useEffect(() => {
+    const strip = stripRef.current;
+    const thumb = strip?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!strip || !thumb || typeof strip.scrollBy !== 'function') return;
+    // The strip's inside edges (past its border), so the thumb's gold frame is never cut.
+    const left = strip.getBoundingClientRect().left + strip.clientLeft;
+    const right = left + strip.clientWidth;
+    const t = thumb.getBoundingClientRect();
+    const delta = t.left < left ? t.left - left : t.right > right ? t.right - right : 0;
+    if (delta !== 0) strip.scrollBy({ left: delta });
+  }, [at]);
 
   // React does not keep the muted attribute in step, so the element's property is set directly.
   useEffect(() => {
@@ -193,7 +208,7 @@ export function MediaViewerModal({
           </div>
 
           {multi ? (
-            <ul className="picture-viewer__strip" aria-label="Thumbnails">
+            <ul ref={stripRef} className="picture-viewer__strip" aria-label="Thumbnails">
               {media.map((m, i) => (
                 <li key={m.url}>
                   <button

@@ -53,7 +53,7 @@ const dialog = (locale: Locale, language = locale) =>
   );
 
 describe('locale-aware starter chips', () => {
-  it('English keeps its four chips, unchanged', () => {
+  it('English shows its five chips, ending on the Plan 9 video demo', () => {
     dialog('en');
     expect(chips().map((c) => c.textContent)).toEqual([...STARTER_TOPICS]);
     expect(STARTER_TOPICS_BY_LANGUAGE.en).toBe(STARTER_TOPICS);
@@ -80,11 +80,11 @@ describe('locale-aware starter chips', () => {
     expect(span.getAttribute('dir')).toBe('rtl');
   });
 
-  it('every Wikipedia language has 2 to 4 distinct starter topics', () => {
+  it('every Wikipedia language has 2 to 5 distinct starter topics', () => {
     for (const l of WIKI_LANGUAGES) {
       const list = STARTER_TOPICS_BY_LANGUAGE[l];
       expect(list.length, l).toBeGreaterThanOrEqual(2);
-      expect(list.length, l).toBeLessThanOrEqual(4);
+      expect(list.length, l).toBeLessThanOrEqual(5);
       expect(new Set(list).size, l).toBe(list.length);
     }
   });

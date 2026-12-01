@@ -25,7 +25,7 @@ describe('Starter Topic chips in the Burn dialog', () => {
     const group = starters()!;
     const chips = within(group).getAllByRole('button');
     expect(chips.map((b) => b.textContent)).toEqual([...STARTER_TOPICS]);
-    expect(STARTER_TOPICS).toEqual(['Lighthouse', 'Apollo 11', 'Alan Turing', 'Bioluminescence']);
+    expect(STARTER_TOPICS).toEqual(['Lighthouse', 'Apollo 11', 'Alan Turing', 'Bioluminescence', 'Plan 9 from Outer Space']);
     for (const c of chips) expect(c.className).toContain('bevel-button');
     // The presets and the Burn button are untouched.
     expect(screen.getByRole('list', { name: 'Presets' })).toBeTruthy();

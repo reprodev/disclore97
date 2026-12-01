@@ -43,12 +43,15 @@ export function presetsAreValid(): boolean {
   });
 }
 
-/** One-click Wikipedia starter topics, shown in the Burn dialog while the box is empty or holds a topic. */
-export const STARTER_TOPICS: readonly string[] = ['Lighthouse', 'Apollo 11', 'Alan Turing', 'Bioluminescence'];
+/**
+ * One-click Wikipedia starter topics, shown in the Burn dialog while the box is empty or holds a topic.
+ * Plan 9 from Outer Space is the video demo: its article embeds the public-domain film as a .webm clip.
+ */
+export const STARTER_TOPICS: readonly string[] = ['Lighthouse', 'Apollo 11', 'Alan Turing', 'Bioluminescence', 'Plan 9 from Outer Space'];
 
 /**
  * The starter topics for each Wikipedia language: well-known article titles on that Wikipedia, so a
- * chip burns an article in the language the dialog is set to. English keeps its four chips.
+ * chip burns an article in the language the dialog is set to. English has five chips.
  */
 export const STARTER_TOPICS_BY_LANGUAGE: Readonly<Record<WikiLanguage, readonly string[]>> = {
   en: STARTER_TOPICS,

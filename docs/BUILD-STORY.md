@@ -399,13 +399,75 @@ With the site live, a pass made it look finished from the outside, and a flaky t
 - **Language Starter Packs.** The Burn dialog's starter chips follow the Wikipedia language, which starts on the shell language. A lazily loaded picker mounts one of 11 short study discs from `public/packs/<code>.json`, each fetched only on Mount and checked by `loadDisc` like a disc image, so the initial bundle carries no pack data. `npm run packs` builds the files from `src/packs/sources.ts`, and a test fails if they drift. The `i18n-and-rtl-reviewer` agent caught that four paragraphs spread over the compiler's five padded sections put every paragraph under the wrong heading. Each note now has five headings with one paragraph each, and a test checks it.
 - **A new address.** The repository moved to `reprodev/disclore97` and the site to `disclore97.reprodev.com`, with the full history kept.
 
-## 43. Verification today
+## 43. A social card, install icons, page metadata, and CI
+
+- **A card for link previews.** `public/og-image.png` is a 1200 x 630 render of `docs/disclore-97-thumbnail.svg`, and `index.html` points Open Graph and Twitter Card tags at its absolute address on `disclore97.reprodev.com`. The description calls the look "1990s CD-ROM encyclopedia style". A request to name the original product there was turned down, because the steering keeps the names of the products the app imitates out of the repository.
+- **Install icons.** Section 39 shipped with the SVG favicon as the only icon. `icon-192.png` and `icon-512.png`, rendered from that favicon, now sit beside it in the manifest, so every browser has a raster icon to install with.
+- **Named colours stay.** `theme-color` and the manifest colours remain the CSS names `navy` and `silver`, which equal the `--color-title-bg` and `--color-surface` tokens. `tests/pwa.test.ts` and `production-polish.test.tsx` fail on a hex value there.
+- **CI.** `.github/workflows/ci.yml` runs `npm ci`, lint, build, and tests on Node 22 for every push and pull request to `main`, with read-only permissions and no deploy step, since Cloudflare Pages deploys from its own Git integration.
+- **Steering and an eighth hook.** The steering files gained rules for CI, page metadata, and named colours. `web-metadata-on-save.json` runs the PWA and page-metadata tests whenever `index.html`, the manifest, or the workflow is saved.
+
+## 44. Install DiscLore '97, sharing, and topic links with a language
+
+- **Install from the Start menu.** `watchInstallPrompt` in `src/pwa.ts` keeps the browser's `beforeinstallprompt` event, and the `useInstallPrompt` hook offers **Start > Install DiscLore '97** only while the browser offers an install. The item disappears once the app is installed.
+- **Share This Disc.** `ShareDialog` and `SharePanel` (View > Share..., or the toolbar's **Share**) offer Copy Link, the browser's share sheet where there is one, and X, LinkedIn, and Bluesky links that open with `noopener` and `noreferrer`. `canonicalShareUrl` in `src/model/share.ts` decides what another person can actually open: a built-in disc reopens the same page, a Wikipedia disc becomes a `?topic=` link, and a disc that lives only on this computer links to Home.
+- **The Daily Challenge shares too.** The daily certificate gained Share..., Share on X, Share on LinkedIn, and Share on Bluesky, with the score in the text.
+- **Topic links carry a language.** `topicQuery` adds `&lang=` for any Wikipedia language but English, so `?topic=Phare&lang=fr` burns from French Wikipedia whatever the visitor's shell language. English links stay as they were.
+- **A Home change that was reverted.** A Take a Tour button in place of a dimmed Continue Studying duplicated the Quick Jump row and broke a test, so Home was left as it was.
+
+## 45. Disc Buddy, a 56 x 56 vector mascot
+
+- **From pixels to vectors.** The 16 x 16 pixel sprite of section 38 became `DiscAssistant.tsx` art in a 56 x 56 `viewBox`, in crisp 256-colour style with a bevel-edge outline, and every fill still a colour token.
+- **A prop per edition.** Classic '97 is a smiling CD-ROM with banded shine and a tiny magnifying glass. Haunted Edition is a shaded ghost with a flat halo and a glowing lantern. Christmas Edition is the CD-ROM in a striped scarf, with holly on the cap and a candy cane. All three wear the mortarboard.
+- **Small motion.** The eyes blink now and then and the gold tassel sways. Both stop under `prefers-reduced-motion`.
+- **A nameplate.** A **Disc Buddy · '97** plate (`asst_nameplate`) sits under the art, in all 12 dictionaries.
+
+## 46. Video and audio clips, and a phone check
+
+- **Video clips.** `MediaItem` gained `kind: 'video'` and an optional `poster`. `safeVideoUrl` allows public `https` `.webm` and `.mp4` files, and `safeImageUrl` refuses video files, so a picture or poster can never point at one. `stillOf()` gives a picture, a clip's poster, or nothing, so no `<img>` ever receives a video address. Ogg video (`.ogv`) is left out, because Safari and iOS cannot play it.
+- **Extraction.** `articleMedia` keeps Commons `video/webm` and `video/mp4` files with their still frame as the poster, and `extractVideos` reads `<video src>`, `<source>`, and `og:video` with the same capped, linear tag scan as the pictures. Clips claim up to `MAX_VIDEOS = 3` places first, so eight pictures never crowd them out, and pictures still lead the reel. Pictures keep exactly their old `{url, caption}` shape, so every existing disc compiles to the same bytes.
+- **A live demo.** The English starter chips gained **Plan 9 from Outer Space**, whose Wikipedia article carries the whole public-domain 1959 film as a `.webm`. It played in the Picture Viewer at 390 x 844 in English and Arabic.
+- **What the phone check found.** At 390 x 844 nothing overflowed sideways, but two things were wrong. Opening the viewer on the clip (frame 8 of 8) left its thumbnail off screen, so the strip now scrolls itself, sideways only, to the current thumbnail, which works right to left too. And the poster spilled over its mat's bevel, because `90vw` is wider than the mat on a phone, so the image is now also capped at `100%`.
+- **40px touch targets.** A `--touch-target: 40px` token and a `@media (pointer: coarse), (max-width: 600px)` block grow Prev, Play, Next, and Close to 40px, with logical properties and a pressed state that keeps the box. At 1280 x 720 and 1024 x 768 every measurement matched the previous stylesheet exactly.
+- **Audio clips.** `kind: 'audio'` and `safeAudioUrl` allow `.mp3`, `.wav`, `.ogg`, and `.oga` under the same SSRF rules, with `MAX_AUDIO = 2`, and a sound never keeps a poster. On Commons, `application/ogg` is also used for Ogg video, so it counts as sound only for a `.ogg` or `.oga` file with no picture size. MP3 and WAV files rank before Ogg ones. `extractAudio` gives one clip per `<audio>`: its own `src`, or else its best `<source>`. In the live check, Common loon's MP3 call came first and played, and the taskbar Sound button muted and unmuted it.
+- **The player.** `AudioThumb.tsx` draws a token-coloured speaker plate with an `aria-hidden` AUDIO badge at the inline-start corner. The viewer frames a native `<audio controls preload="metadata">` over the plate, sets its `muted` property from `isMuted()` and `subscribeMuted()` through a ref, pauses the slideshow, and falls back to the plate when a clip will not load.
+- **A steering question, settled.** The design-system rule against audio files was written for the app's own sound effects. §2 now says so: Wikimedia and web audio clips are allowed as disc content, under `safeAudioUrl`, with no autoplay, following Mute, and never used as an effect. `tests/static.test.ts` still bans audio files in the repository. The security, accessibility, and offline agents each gained a check for the new clips.
+
+## 47. Trivia and flashcard passages that end on a full stop
+
+- **The complaint.** Passage questions quoted the first 100 characters of an article, so cards ended in "...when…".
+- **Whole sentences.** `pickPassage` in `src/model/compile/trivia.ts` quotes the first sentence of the cited article that is at least 20 characters long and fits `SNIPPET_MAX` (now 220), then the first shorter one that fits. Only when every sentence is too long does it cut the opening paragraph. `PROMPT_MAX` rose from 200 to 280, and the longest language template adds about 55 characters, so a full passage always fits. Statement answers prefer the longest whole sentence within `OPTION_MAX` (120), and wrong answers try whole sentences before cut ones, with the same random draws as before.
+- **More scripts.** Sentences used to split only after `.`, `!`, or `?` followed by a space, so a Japanese paragraph counted as one sentence. The splitter now also ends sentences at `。！？` with no space, at Arabic `؟`, and at Devanagari `।`.
+- **Measured width.** In headless Edge a 220-character Japanese passage pushed the KeepMaze question about 160px below the window at 1280 x 720, because CJK characters are about twice as wide as Latin ones. `textWidth` counts CJK, kana, Hangul, and full-width characters as 2, so a Japanese passage gets about 110 characters: the same room on the card as English.
+- **Wrapping.** The flashcard text, the KeepMaze prompt, and its answers wrap with `overflow-wrap: anywhere`, and the answers align to the start, so Arabic aligns right. Three Language Starter Packs were regenerated, and none of the 11 has a cut passage.
+
+## 48. A warmer effects mix, a louder Ambience, and ducking for clips
+
+- **One effects bus.** Every effect voice now goes through a gain of `SFX_LEVEL` (0.6) and a broad low-pass at 3,200 Hz with a Q of 0.5, so nothing has a harsh top end. Every voice rises over at least 8 ms, and chord shimmer and bell overtones are quieter.
+- **Specific sounds.** The disc spin-up lost its sawtooth and became a soft triangle motor under 500 Hz. The button click dropped from 1,100 Hz to a 620 Hz tick, the page flip lost its 2 kHz high-pass hiss, and the KeepMaze torch's 14 Hz flicker became a 7 Hz flutter. Chimes, the door unlock, and the victory fanfare are quieter, at the same pitches.
+- **An Ambience you can hear.** `AMBIENCE_LEVEL` rose from 0.22 to 0.6, so the bed went from about 5.5% to 15% of full scale, and it fades in over 1.5 s instead of 4 s. Each edition adds a layer: a study-lamp hum and soft rain in Classic '97, an eerie pad and stronger wind in Haunted, and a crackling hearth under a warm 196 Hz pad in Christmas, which replaced the old 5 kHz "frosty air" hiss. Every noise layer is still low-passed at or below 2,400 Hz.
+- **Ducking.** `setAmbienceSuppressed` moves a separate duck gain between the Ambience and the master to 0 or back to 1 over 0.6 s, leaving Ambience On and the soundscape untouched. The viewer's `<video>` and `<audio>` call it on play, pause, end, and error, and changing frames or closing the viewer always gives the Ambience back, since a removed element does not always report a pause.
+- **A test that listened for the wrong thing.** `burn-app.test.tsx` recognised the spin-up by its sawtooth, so it now spies on `playSpinUp` and checks that no sawtooth plays at all.
+
+## 49. A cascading Start menu and a Starfield that moves
+
+- **Seven rows at most.** The Start menu became **Discs**, **Study Tools**, and **Settings**, then About, Replay Intro Splash, Install (while offered), and Close All Windows. Discs holds the mounted discs in their own scrolling list above Burn and Mount. Study Tools holds Dictionary, Tour, Flashcards, a new **Keyboard Shortcuts...**, and the progress backup. Settings holds Display Properties, Language, the three editions inline, Demo Discs, and the Disc Assistant.
+- **Flyouts beside the menu.** A flyout sits at `inset-inline-start: 100%`, so it opens to the right, and to the left in Arabic. A layout effect moves it up when it would run under the taskbar, and `max-block-size` makes a tall one scroll. On phones 480px wide or less it opens inline inside a scrolling menu.
+- **A bug the tests found.** A real mouse fires `pointerenter` just before `click`, so the hover opened a flyout and the toggling click shut it again. As in Windows 95, a click now opens a flyout and never closes it, and a touch `pointerenter` is ignored so a tap opens it once. ArrowRight (ArrowLeft in Arabic) opens and moves in, the other arrow closes, and Escape closes the flyout before the menu.
+- **Hooks for scripts.** `start-discs`, `start-study`, and `start-settings` open the flyouts, `open-shortcuts` and `test-starfield` are new, and `open-edition` is gone. Ten older test files expected the flat menu and now open the right flyout first.
+- **A Starfield that moves.** The old CSS scale animation on SVG groups was unreliable. `starfield3d`, `stepStar`, and `projectStar` in `src/model/easterEggs.ts` are pure 3D maths, and a `requestAnimationFrame` loop flies each star toward the viewer and draws it at `(x/z, y/z)`, nearer stars bigger and brighter. Under `prefers-reduced-motion` the loop never starts.
+- **Headless Edge prefers less motion.** The first check found the stars standing still, because headless Edge reports reduced motion. With motion allowed through `Emulation.setEmulatedMedia`, all 40 sampled stars moved within half a second at every size, in English and Arabic.
+- **Test Starfield.** Display Properties gained a **Test Starfield** button that runs the screensaver over the dialog, and the dialog is still there when a key ends it.
+- **The last English in the media views.** Eleven new keys in all 12 dictionaries cover the three flyout names, Keyboard Shortcuts, Test Starfield, Prev, Next, Loading picture..., the Picture Viewer title, and the Gallery count.
+
+## 50. Verification today
 
 The count in section 5 is where the project stood after the first spec. At the latest pass:
 
-- **Tests:** `npm test` runs 135 test files and 1,832 tests, including 46 property-test files in `tests/properties/`.
+- **Tests:** `npm test` runs 151 test files and 2,014 tests, including 46 property-test files in `tests/properties/`.
 - **Gates:** `npx tsc --noEmit`, `npm run lint`, and `npm run build` are clean.
 - **Static scans:** `tests/static.test.ts` and `tests/dynamic-static.test.ts` run on every change and decide what may appear in `src/`: hex only in `tokens.css`, square corners, no gradients or blur, `AudioContext` only in `src/audio/`, and no absolute URL other than GitHub's.
+- **In the browser:** headless Edge checks at 1280 x 720, 1024 x 768, and 390 x 844, in English and Arabic, found no sideways overflow in the Start menu and its flyouts, Display Properties, the Picture Viewer with a playing clip, Flashcards, or KeepMaze.
 - **Kiro:** eight hooks run the static scans, the property tests, the API and adapter guard, the compiler template guard, the i18n parity tests, the production build, the PWA and page metadata tests, and the type-check and lint gate. Six read-only agents review a change: `compliance-reviewer`, `security-ssrf-reviewer`, `a11y-and-viewport-auditor`, `i18n-and-rtl-reviewer`, `bundle-and-perf-reviewer`, and `pwa-and-offline-auditor`.
 
 Run `npm test` for the current numbers.
@@ -416,21 +478,25 @@ Run `npm test` for the current numbers.
 graph TD
     UI["UI: Win95 components<br/>DiscBrowser, ArticleViewer, HotspotViewer, KeepMazeUI, DiscAssistant"]
     I18n["i18n<br/>12 shell dictionaries"]
-    Audio["Audio module<br/>only code using AudioContext"]
-    Model["Pure model<br/>manifest, validate, solver, game, compiler, 14-language templates"]
+    Audio["Audio module<br/>only code using AudioContext<br/>SFX bus, edition Ambience, clip duck"]
+    Model["Pure model<br/>manifest, validate, solver, game, compiler, 14-language templates,<br/>media rules for pictures, video, and audio, 3D starfield"]
     Library["Library<br/>localStorage, disc images, progress backup"]
+    Extract["src/extract<br/>SSRF guard, HTML and Wikipedia media extractors"]
+    Functions["functions/api<br/>Pages Functions: extract, topic, define"]
     SW["public/sw.js<br/>offline app shell, /api bypass"]
     UI --> Model
     UI --> I18n
     UI --> Audio
     UI --> Library
     Library --> Model
+    Functions --> Extract
+    Extract --> Model
     SW -. caches .-> UI
 ```
 
 ## Appendix B: The 16 property tests
 
-Each file in `tests/properties/` checks one correctness property from the design with fast-check. These are the original 16 from the first spec. The folder now holds 46 files, adding compiler, media, deep-link, and Disc Assistant properties.
+Each file in `tests/properties/` checks one correctness property from the design with fast-check. These are the original 16 from the first spec. The folder now holds 46 property-test files, adding compiler, media, deep-link, and Disc Assistant properties.
 
 | File | Property |
 | --- | --- |
@@ -469,4 +535,10 @@ From `git log --oneline`, oldest first:
 12. `71bc46a` Wire the app shell, mute toggle, and `loadDisc` validation, with integration tests.
 13. `749dece` Complete the final checkpoint.
 14. `06a3562`, `5e0cc63` Add the README and this build story.
-15. Later commits, in order: production polish and the mobile layout (`acd8c48`), Demo Discs (`c0dca79`), the GitHub busy line (`a8d0bf0`), outline refresh and ambience (`daffd04`), six Easter eggs (`cfcf320`), the desktop shortcuts and right-click menu (`010576a`), the boot splash palette (`55d8cb4`), the clean desktop, wallpapers, Daily Challenge, and Study Mastery (`94d858e`), the 12-language shell, 14-language burns, booklet, and Kiro hooks and agents (`fbcfddc`), localized compiler templates and the certificate (`353667b`), the localized Home (`be8b465`), section templates, mastery badges, and the progress backup (`8a35c33`), the localized boot splash (`2f2bf2f`), and the Disc Assistant with the i18n chunk (`c2d9a0a`). Then the offline PWA and the Challenge Link (`4812f7a`), the synced ReadMe, starter chips, seventh hook, and sixth agent (`536d76d`), Showcase Mode (`989feeb`), the mortarboard and show/hide toggle (`3502fb2`), the docked assistant (`acf8a4d`, `90a1463`), language tags and fixed line heights (`0fcc3b8`), the whole Home in 12 languages (`c6e6f85`), the 1024 x 768 tidy (`692ab97`), the Arabic demo disc (`29bcecc`), the move to `disclore97` (`1bbbe45`), and the Language Starter Packs (`857acb0`).
+15. Later commits, in order: production polish and the mobile layout (`acd8c48`), Demo Discs (`c0dca79`), the GitHub busy line (`a8d0bf0`), outline refresh and ambience (`daffd04`), six Easter eggs (`cfcf320`), the desktop shortcuts and right-click menu (`010576a`), the boot splash palette (`55d8cb4`), the clean desktop, wallpapers, Daily Challenge, and Study Mastery (`94d858e`), the 12-language shell, 14-language burns, booklet, and Kiro hooks and agents (`fbcfddc`), localized compiler templates and the certificate (`353667b`), the localized Home (`be8b465`), section templates, mastery badges, and the progress backup (`8a35c33`), the localized boot splash (`2f2bf2f`), and the Disc Assistant with the i18n chunk (`c2d9a0a`). Then the offline PWA and the Challenge Link (`4812f7a`), the synced ReadMe, starter chips, seventh hook, and sixth agent (`536d76d`), Showcase Mode (`989feeb`), the mortarboard and show/hide toggle (`3502fb2`), the docked assistant (`acf8a4d`, `90a1463`), language tags and fixed line heights (`0fcc3b8`), the whole Home in 12 languages (`c6e6f85`), the 1024 x 768 tidy (`692ab97`), the Arabic demo disc (`29bcecc`), the move to `disclore97` (`1bbbe45`), and the Language Starter Packs (`857acb0`). After the documentation passes (`e13ccdd`, `05899d2`, `061c928`, `d8aad8b`) came the social card, PNG icons, page metadata, and CI (`d635bd4`), the eighth hook and steering for them (`0c2a281`), install, sharing, and `&lang=` topic links (`411ecf3`), the 56 x 56 Disc Buddy (`c6decc9`), video clips (`7bac81f`, `1673d2a`), whole-sentence trivia (`6992f3b`), the 390 x 844 check, 40px touch targets, and the Plan 9 demo (`f0ef9ba`, `b92ea2e`), audio clips and the §2 steering clarification (`1edfd37`, `567e051`), the warmer mix and ducking (`2afa107`), and the cascading Start menu and moving Starfield (`b63d60b`).
+
+| Milestone | Test files | Tests |
+| --- | --- | --- |
+| End of the first spec (section 5) | 24 | 111 |
+| Documentation consistency pass (`061c928`) | 135 | 1,832 |
+| Cascading Start menu and Starfield (`b63d60b`) | 151 | 2,014 |

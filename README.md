@@ -37,12 +37,15 @@ Use a desktop browser window of 1280 x 720 or larger. Sound starts after your fi
 | --- | --- | --- |
 | **1. Burn a Wikipedia topic** | On Home, type `Lighthouse` into **Pinpointer** and pick **Burn CD-R for "Lighthouse" (Wikipedia)...** to compile a full disc with its own diagram, trivia, and dungeon. | [`?topic=Lighthouse`](https://disclore97.reprodev.com/?topic=Lighthouse) |
 | **1b. Burn a disc with a video clip** | Burn `Plan 9 from Outer Space` the same way, or press its starter chip. The public-domain 1959 film is embedded in the Wikipedia article as a Wikimedia Commons `.webm` clip, so the disc gets a video in its Multimedia Reel. Open **Gallery** and pick the frame marked **Video** to play it in the Picture Viewer. | [`?topic=Plan 9 from Outer Space`](https://disclore97.reprodev.com/?topic=Plan%209%20from%20Outer%20Space) |
+| **1c. Burn a disc with audio clips** | Burn `Common loon`. Its Wikipedia article carries the bird's calls as Wikimedia Commons sound files, so the disc gets two audio clips (the `.mp3` before the `.ogg`, since Safari cannot play Ogg). Open **Gallery** and pick a frame marked **AUDIO**. The Ambience fades out while a clip plays. | [`?topic=Common loon`](https://disclore97.reprodev.com/?topic=Common%20loon) |
 | **2. Play KeepMaze** | Press **KeepMaze** in the toolbar, click **Start**, and pick an exit. Answer illuminated **Q** questions (`A`–`D`) as rooms shift from gate to passage, library, tower, and hall. | [`?disc=castles&view=keepmaze`](https://disclore97.reprodev.com/?disc=castles&view=keepmaze) |
 | **3. Tour or Flashcards** | Press **Tour → Play Show** for stop-by-stop narration, or **Flashcards** and flip cards with `Space`. | [`Tour`](https://disclore97.reprodev.com/?disc=castles&view=tour) · [`Flashcards`](https://disclore97.reprodev.com/?disc=halloween&view=flashcards) |
 | **4. Switch Editions** | Open **Start > Settings** to switch between **Classic '97**, **Haunted Edition**, and **Christmas Edition**. Colours, artwork, lettering, and chimes all change. | *Taskbar → Start* |
 | **5. Take the Daily Challenge** | Open a challenge link to start today's seeded KeepMaze run at once. Win it, then press **Copy Challenge Link** on the certificate to dare a friend. | [`?disc=castles&view=keepmaze&daily=1`](https://disclore97.reprodev.com/?disc=castles&view=keepmaze&daily=1) |
+| **6. Explore the Start menu** | Press **Start**. **Discs**, **Study Tools**, and **Settings** fly out to the right, as in Windows 95 (to the left in Arabic). Open **Settings > Display Properties...** and press **Test Starfield** for the 3D screensaver; any key brings you back. | *Taskbar → Start* |
+| **7. Install and share** | Use **Start > Install DiscLore '97** when your browser offers an install, or press **Share** in a disc window to copy a link or post it to X, LinkedIn, or Bluesky. A topic link can carry its Wikipedia language. | [`?topic=Phare&lang=fr`](https://disclore97.reprodev.com/?topic=Phare&lang=fr) |
 
-The live site needs no account or key. It also works on a phone, with a stacked layout.
+The live site needs no account or key. It also works on a phone: the layout stacks, and the Picture Viewer's buttons grow to 40px touch targets (checked at 390 x 844 in English and Arabic).
 
 ## Screenshots
 
@@ -70,10 +73,10 @@ The article screenshot shows text from the English Wikipedia article [Apollo 11]
 - **Interactive diagrams.** Numbered hotspots with hover previews and a Callout Key. Burned discs get an illustrated scene that matches the source: an atlas plate for a topic, a 1997 browser for a web page, a CRT workstation for GitHub, and an open folio for Markdown.
 - **Explore History.** A **Timeline** view gathers every dated event on the disc into century columns.
 - **Dictionary** (`Ctrl+D`). Finds a word across every mounted disc, and **Look Up** adds a short definition when you are online.
-- **Pictures.** A MediaReel frame in each article, a pop-out Picture Viewer with a slideshow, and a Gallery contact sheet.
+- **Pictures, video, and sound.** A MediaReel frame in each article, a pop-out Picture Viewer with a slideshow, and a Gallery contact sheet. A disc burned from Wikipedia or a web page can also carry up to 3 `.webm` or `.mp4` video clips (with their posters) and 2 `.mp3`, `.wav`, or `.ogg` audio clips, marked **VIDEO** and **AUDIO**. They play in Win95-framed players only when you start them, follow the **Sound** button, and pause the slideshow. Try `Plan 9 from Outer Space` (the whole 1959 film) or `Common loon` (its calls).
 - **Read Aloud.** Web Speech narration, one highlighted paragraph at a time, at 1x or 1.2x. A disc burned in another language is read with a voice for that language.
 - **Take a Tour.** One stop per article, and **Play Show** narrates each stop and moves on by itself.
-- **Flashcards.** A deck built from the disc's trivia and Quick Facts, with Got It and Need Review.
+- **Flashcards.** A deck built from the disc's trivia and Quick Facts, with Got It and Need Review. Trivia and card passages quote a whole sentence, never a phrase cut off mid-thought. Chinese, Japanese, and Korean characters count double, so a passage in those scripts takes the same room on the card as an English one.
 - **Research Notebook.** Per-disc notes with **+ Note** and **+ Quote**, export to `.txt` or `.md`, printing, a desktop icon, and share links that carry the notes.
 - **Cite / Print Preview.** Copy a citation or print just the citation sheet.
 - **Jewel-Case Booklet.** A second tab in Cite / Print Preview prints a CD booklet for the disc: a front cover with its edition and language badges, and a back tray with the tracklist of articles, Quick Facts, the KeepMaze Personal Best, and today's Daily Challenge result.
@@ -84,6 +87,7 @@ The article screenshot shows text from the English Wikipedia article [Apollo 11]
 
 - **A 1990s trivia-castle style dungeon.** A panoramic room stage over a console with the mini-map, torch rack, Score Medallion, and an illuminated **Q** card with A to D answers.
 - **Five room scenes.** Gate, passage, library, tower, and hall, each with its own walls, floor, and furniture. At 1280 x 720 a full question fits with no scrolling.
+- **Readable questions.** A question quotes a whole sentence from the article (split on Latin, CJK, Arabic, and Devanagari full stops), and long prompts and answers wrap inside the card in every language.
 - **Scoring.** Streak bonuses, three torches, a Scholar Rank on the Victory Certificate, and a Personal Best per disc. A wrong answer never locks you out.
 - **Always solvable.** Every dungeon is checked by breadth-first search, so the throne room can always be reached and no room is cut off.
 - **Daily Challenge.** Tick **Daily Challenge** on the Welcome card for a run seeded by today's date: everyone playing that disc today gets the same questions in the same order. The run is timed, stamped on the certificate, and the day's best is kept.
@@ -96,21 +100,34 @@ The article screenshot shows text from the English Wikipedia article [Apollo 11]
 - **12-language shell.** **Start > Settings > Language...** switches every menu, dialog, and label between English, French, German, Spanish, Italian, Portuguese, Dutch, Polish, Japanese, Korean, Chinese, and Arabic, which runs right to left. A disc keeps its own language and direction inside any shell.
 - **14-language Wikipedia burns.** The Burn dialog's **Wikipedia Language** list adds Swedish and Turkish to the 12. The compiler writes the generated wording (filler articles, trivia, room names, the diagram title) in the disc's language, while the disc's structure stays the same in every language.
 - **Multilingual starters.** In a non-English shell, the Burn dialog's starter chips are Wikipedia topics in that language, and **Language Starter Packs** mounts a short offline study disc in any of the 11 non-English shell languages. See [Language Starter Packs](#language-starter-packs).
-- **The 1997 Disc Assistant.** A small pixel companion (a CD-ROM buddy, a glowing ghost, or a festive elf, by edition), who wears a graduation mortarboard cap with a gold tassel in all three editions. On Home he sits inside the Home window under Did You Know, so he covers nothing. In a disc window he floats in the corner, and on a phone he folds into a slim bar above the taskbar. He gives one playful line and one button for the next step: burn a first disc, continue studying, burn a search that found nothing, or open the article a wrong KeepMaze door cited. Hide or restore him four ways: the **×** on the widget, **Start > Disc Assistant** (works from anywhere, including Home), **Display Properties > Show the Disc Assistant**, or **Help > Disc Assistant** inside a disc window. The choice is saved.
+- **Disc Buddy, the 1997 Disc Assistant.** A 56 x 56 vector mascot in crisp 256-colour style, drawn in token colours: a smiling CD-ROM with a magnifying glass in Classic '97, a shaded ghost with a glowing lantern in Haunted Edition, and the CD-ROM in a striped scarf with a candy cane in Christmas Edition. All three wear a graduation mortarboard whose gold tassel sways, blink now and then (both stop under reduced motion), and sit above a **Disc Buddy · '97** nameplate in the shell language. On Home he sits inside the Home window under Did You Know, so he covers nothing. In a disc window he floats in the corner, and on a phone he folds into a slim bar above the taskbar. He gives one playful line and one button for the next step: burn a first disc, continue studying, burn a search that found nothing, or open the article a wrong KeepMaze door cited. Hide or restore him four ways: the **×** on the widget, **Start > Settings > Disc Assistant** (works from anywhere, including Home), **Display Properties > Show the Disc Assistant**, or **Help > Disc Assistant** inside a disc window. The choice is saved.
 - **Installable and offline.** A Web App Manifest and a small service worker make the site installable. When the browser offers an install, **Start > Install DiscLore '97** shows its prompt, and the item disappears once the app is installed. After one visit the app shell is cached, so built-in discs and discs burned into `localStorage` can be studied with no connection. `/api/*` is never cached.
 - **Easter eggs.** A few 1997 secrets hide around the desktop and the Pinpointer, from liner notes to a Starfield screensaver whose stars fly out from the centre in 3D (and stand still under reduced motion). **Display Properties > Test Starfield** runs it on demand.
-- **Demo Discs (4 Built-In).** A checkbox on the shelf (also in **View** and **Start**) hides the built-in discs, so you can study only your own.
-- **Start menu, shortcuts, and deep links.** A keyboard-driven, Windows 95-style cascading Start menu (Discs, Study Tools, and Settings fly out beside it, to the left in Arabic, and open inline on narrow phones), **Help > Shortcuts...**, and links such as `?disc=castles&view=keepmaze` or `?topic=Lighthouse`, with **View > Copy Share Link**. A topic link can name its Wikipedia with an optional `&lang=`, for example `?topic=Phare&lang=fr`. Without it, the topic is burned in the shell's language.
+- **Demo Discs (4 Built-In).** A checkbox on the shelf (also in **View** and **Start > Settings**) hides the built-in discs, so you can study only your own.
+- **Start menu, shortcuts, and deep links.** A keyboard-driven, Windows 95-style cascading Start menu: seven rows at most, with **Discs**, **Study Tools** (including **Keyboard Shortcuts...**), and **Settings** flying out beside it on hover, click, tap, or the arrow key. Flyouts open to the right (to the left in Arabic), shift up to stay above the taskbar, scroll when tall, and open inline on phones 480px wide or less. There is also **Help > Shortcuts...**, and links such as `?disc=castles&view=keepmaze` or `?topic=Lighthouse`, with **View > Copy Share Link**. A topic link can name its Wikipedia with an optional `&lang=`, for example `?topic=Phare&lang=fr`. Without it, the topic is burned in the shell's language.
 - **Share This Disc.** **View > Share...**, or the **Share** button on the toolbar, opens a Win95 dialog with **Copy Link** ("Copied!"), **Share...** (the browser's own share sheet, where it has one), and **Share on X**, **Share on LinkedIn**, and **Share on Bluesky** links that open in a new tab with no opener or referrer. The link is one the other person can open: a built-in disc reopens the same page, a Wikipedia disc becomes a `?topic=` link (with `&lang=` for other languages), and a disc burned from GitHub, a web page, or Markdown, or mounted from a disc image, links to Home, since it lives only on your computer.
 - **Three Editions.** Classic '97, Haunted Edition, and Christmas Edition, each with its own colours, artwork, lettering, and chimes.
 - **Small hardware touches.** A Drive D: light that flashes on every disc seek, a pixel emblem for each built-in disc, and gentle SVG animations that stop under `prefers-reduced-motion`.
 - **Procedural sound.** Every effect, chime, and the optional Ambience is synthesized with WebAudio, with no audio files. Effects play through one quiet bus with a gentle low-pass, so nothing is shrill. The Ambience is a slowly drifting bed of warm pads and low-passed noise, with its own atmosphere for castles, folklore nights, code and lost formats, web pages, and everything else. Each edition adds its own layer: a study hum and soft rain in Classic '97, an eerie pad and wind in Haunted, and a hearth under a warm pad in Christmas. The Ambience fades out while a video or audio clip plays, and comes back when it stops. One **Sound** button mutes everything, narration included.
-- **Phones and small windows.** Under 768px wide, the desktop icons fold into a strip, the Home columns and disc sidebar stack, and the taskbar keeps **Start** and **Sound** on one row.
+- **Phones and small windows.** Under 768px wide, the desktop icons fold into a strip, the Home columns and disc sidebar stack, and the taskbar keeps **Start** and **Sound** on one row. On a touch screen the Picture Viewer's **Prev**, **Play**, **Next**, and **Close** grow to 40px. Flashcards, KeepMaze, the Start menu, Display Properties, and the Picture Viewer were all checked at 390 x 844 in English and Arabic with no sideways overflow.
 - **No blank screens.** An error boundary turns a crash into a Win95 message box with a restart.
 
 Everything you save (burned discs, bookmarks, notes, progress, best scores, Daily Challenge results, and settings such as the edition, wallpaper, language, and Disc Assistant) stays in your browser's `localStorage` under `disclore97.*` keys. [docs/BUILD-STORY.md](docs/BUILD-STORY.md) explains how each feature was built, measured, and tested.
 
 ## How it was built
+
+### Tech Stack & Kiro Summary
+
+| Layer | What it uses |
+| --- | --- |
+| **UI** | React 19 and TypeScript, as Win95 function components styled from one `tokens.css` (no UI kit or icon library) |
+| **Build** | Vite, with a dev-only middleware for the three `/api/*` routes |
+| **Hosting** | Cloudflare Pages for the static site, plus three Pages Functions: `/api/extract`, `/api/topic`, and `/api/define` |
+| **Sound** | The procedural WebAudio API (no audio files) for effects and Ambience, and Web Speech for Read Aloud |
+| **Offline** | A Web App Manifest and a plain-JavaScript service worker (`public/sw.js`), with an install item driven by `beforeinstallprompt` |
+| **Tests** | Vitest with Testing Library on jsdom, fast-check property tests, and two static scans of the repository |
+| **CI** | GitHub Actions runs lint, build, and the tests on Node 22 for every push and pull request |
+| **Kiro** | 2 specs, 2 steering files, 8 hooks, and 6 read-only custom agents |
 
 The project was built with [Kiro](https://kiro.dev) using Spec-Driven Development. Each step feeds the next:
 
@@ -168,7 +185,7 @@ Pick it with the agent selector in Kiro (or `/agent` in the CLI) and ask it to "
 
 Correctness properties from the design are tested as property-based tests with [Vitest](https://vitest.dev) and [fast-check](https://fast-check.dev). Unit and component tests cover specific examples and edge cases. Two static tests, `tests/static.test.ts` and `tests/dynamic-static.test.ts`, scan the repository for rule violations: hex colors outside `tokens.css`, nonzero `border-radius`, gradients, blurred shadows, `AudioContext` outside `src/audio/`, absolute URLs other than the GitHub ones in `src/`, and more.
 
-At the latest pass, `npm test` ran **135 test files with 1,832 tests**, including 46 property-test files in `tests/properties/`. Run `npm test` for the current numbers, since they grow with the project. `npm run build`, `npm run lint`, and `npx tsc --noEmit` are the other gates.
+At the latest pass, `npm test` ran **151 test files with 2,014 tests**, including 46 property-test files in `tests/properties/`. Run `npm test` for the current numbers, since they grow with the project. `npm run build`, `npm run lint`, and `npx tsc --noEmit` are the other gates.
 
 ## Architecture
 
@@ -212,7 +229,7 @@ The model layer has no React and no DOM. The compiler is pure and seeded, so the
 
 Four original discs ship with the app, so a first visit fills a 2 by 2 grid on the Home shelf. Each is a typed `DiscManifest` object in `src/discs/`, works offline, and passes the same validator and BFS solver as a burned disc.
 
-The built-in discs are on by default, so a first visit has something to explore. Clear **Demo Discs (4 Built-In)** on the Home shelf, or use **View > Demo Discs (Built-In)** or **Start > Settings > Demo Discs (Built-In)**, to hide them from the shelf, Pinpointer, the Dictionary, Did You Know?, Surprise Me!, and **Start > Mounted Discs**. Only your burned and mounted discs remain. The choice is saved under `disclore97.demoDiscs`, and a mounted disc image still cannot reuse a built-in disc's ID while they are hidden.
+The built-in discs are on by default, so a first visit has something to explore. Clear **Demo Discs (4 Built-In)** on the Home shelf, or use **View > Demo Discs (Built-In)** or **Start > Settings > Demo Discs (Built-In)**, to hide them from the shelf, Pinpointer, the Dictionary, Did You Know?, Surprise Me!, and **Start > Discs**. Only your burned and mounted discs remain. The choice is saved under `disclore97.demoDiscs`, and a mounted disc image still cannot reuse a built-in disc's ID while they are hidden.
 
 | Disc | Sections | Diagrams / hotspots | Trivia questions | Dungeons |
 | --- | --- | --- | --- | --- |
@@ -245,7 +262,7 @@ Four source kinds are supported:
 
 **Refreshing an outline.** Every offline outline remembers the GitHub address, web page, or topic it stands in for. Opening it shows a yellow banner with **Refresh Full Disc from Source...** (also **File > Refresh Disc from Source...**). When the source can be read, the full disc replaces the outline in the same place on the shelf, under the same disc ID, so its notes, bookmarks, and Personal Best stay. If the source still cannot be read, the outline is left as it was and a message box says why.
 
-**Pictures.** A disc can carry up to 8 pictures. Only public `https` image addresses are kept. The compiler and the validator reject `http`, `javascript:`, `data:`, localhost and private addresses, credentials, odd ports, and SVG files.
+**Pictures and clips.** A disc can carry up to 8 media items: pictures, up to 3 video clips (`.webm` or `.mp4`, with an optional poster), and up to 2 audio clips (`.mp3`, `.wav`, `.ogg`, or `.oga`). Clips claim their places first, so pictures never crowd them out. Only public `https` addresses are kept: `safeImageUrl`, `safeVideoUrl`, and `safeAudioUrl` share the SSRF rules and reject `http`, `javascript:`, `data:`, `blob:`, localhost and private addresses, credentials, odd ports, and SVG files, and a picture may never point at a video or sound file. The extractors, the adapters, the compiler, and the validator each check again. Adding media never changes the compile seed.
 
 **Starter topics.** While the box is empty or holds a plain topic, the Burn dialog shows **Try a starter topic:** with one-click chips. A chip fills the box and burns that topic at once. The chips follow the **Wikipedia Language** list, which starts on the shell language. English has five chips (Lighthouse, Apollo 11, Alan Turing, Bioluminescence, and Plan 9 from Outer Space, the video demo). The other 13 Wikipedia languages get three well-known article titles each, for example *Phare, Apollo 11, Marie Curie* in French or *灯台, アポロ11号, 葛飾北斎* in Japanese. Each chip label carries its language's `lang` and `dir`, so Arabic topics read right to left in any shell.
 

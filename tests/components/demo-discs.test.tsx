@@ -179,18 +179,19 @@ describe('turning Demo Discs off', () => {
     expect(discWindow()!.querySelector('.window-title-text')!.textContent).toBe(burned.title);
   });
 
-  it('lists only the burned disc under Start > Mounted Discs, and offers the toggle there too', async () => {
+  it('lists only the burned disc under Start > Discs, and offers the toggle in Start > Settings', async () => {
     const user = userEvent.setup();
     renderApp(storageWith({ demo: 'false' }));
     await user.click(screen.getByRole('button', { name: 'Start menu' }));
     const start = screen.getByRole('menu', { name: 'Start menu' });
+    await user.click(within(start).getByRole('menuitem', { name: /^Discs/ }));
+    const list = within(within(start).getByRole('menu', { name: 'Discs' })).getByRole('group', { name: 'Mounted Discs' });
+    expect(within(list).getAllByRole('menuitem').map((m) => m.textContent)).toEqual([burned.title]);
+    await user.click(within(start).getByRole('menuitem', { name: /^Settings/ }));
     const toggle = within(start).getByRole('menuitemcheckbox', { name: 'Demo Discs (Built-In)' });
     expect(toggle.getAttribute('aria-checked')).toBe('false');
-    await user.click(within(start).getByRole('menuitem', { name: /^Mounted Discs/ }));
-    const sub = within(start).getByRole('menu', { name: 'Mounted Discs' });
-    expect(within(sub).getAllByRole('menuitem').map((m) => m.textContent)).toEqual([burned.title]);
     // Turning it back on from the Start menu brings the four discs back.
-    await user.click(within(start).getByRole('menuitemcheckbox', { name: 'Demo Discs (Built-In)' }));
+    await user.click(toggle);
     expect(checkbox().checked).toBe(true);
     expect(shelfTitles()).toHaveLength(5);
   });
@@ -267,9 +268,10 @@ describe('no discs at all (Demo Discs off, nothing burned or mounted)', () => {
     // The Start menu dims Tour and Flashcards and says no discs are mounted.
     await user.click(screen.getByRole('button', { name: 'Start menu' }));
     const menu = screen.getByRole('menu', { name: 'Start menu' });
+    await user.click(within(menu).getByRole('menuitem', { name: /^Study Tools/ }));
     expect((within(menu).getByRole('menuitem', { name: 'Take a Tour' }) as HTMLButtonElement).disabled).toBe(true);
     expect((within(menu).getByRole('menuitem', { name: 'Study Flashcards' }) as HTMLButtonElement).disabled).toBe(true);
-    await user.click(within(menu).getByRole('menuitem', { name: /^Mounted Discs/ }));
+    await user.click(within(menu).getByRole('menuitem', { name: /^Discs/ }));
     expect(within(menu).getByText('No discs are mounted.')).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
   });

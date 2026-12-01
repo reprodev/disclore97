@@ -127,9 +127,12 @@ describe('per-disc mastery badges on the shelf', () => {
 });
 
 describe('Export and Import Study Progress from the Start menu', () => {
+  /** Opens Start > Study Tools, where Export and Import live. */
   const openStart = async (user: ReturnType<typeof userEvent.setup>) => {
     await user.click(screen.getByRole('button', { name: 'Start menu' }));
-    return screen.getByRole('menu', { name: 'Start menu' });
+    const menu = screen.getByRole('menu', { name: 'Start menu' });
+    await user.click(menu.querySelector('[data-flyout="study"]') as HTMLElement);
+    return menu;
   };
 
   it('labels both items in the shell language', async () => {

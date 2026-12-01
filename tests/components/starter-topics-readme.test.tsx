@@ -91,7 +91,7 @@ describe('the in-app ReadMe', () => {
       'Wikipedia Language list',
       'There are 14 to choose from',
       'Swedish, and Turkish',
-      'Start > Language...',
+      'Start > Settings > Language...',
       '12 languages',
       'Arabic runs from right to left',
       'Display Properties',

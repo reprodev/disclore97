@@ -218,3 +218,59 @@ export function starfield(count = 96): Star[] {
   }
   return stars;
 }
+
+// ---- The moving 3D starfield ---------------------------------------------------------------------
+
+/** A star in flight: x and y across the view (about -1..1), z the depth from 1 (far) toward 0 (here). */
+export interface Star3D {
+  x: number;
+  y: number;
+  z: number;
+}
+
+/** Depth units a star travels per second. At 0.32 a star takes about three seconds to fly past. */
+export const STARFIELD_SPEED = 0.32;
+/** A star this close has flown past: it goes back to the far plane. */
+export const STAR_NEAR = 0.04;
+/** The projection scale, in 0..100 view units: at the far plane the stars fill the middle half. */
+export const STAR_FOCAL = 25;
+/** Projected stars further than this from the centre are off screen and go back to the far plane. */
+const STAR_EDGE = 62;
+
+/**
+ * The starting field: the classic stars, centred and spread through depth (by the golden ratio, so
+ * the depths never bunch up). Deterministic, like starfield().
+ */
+export function starfield3d(count = 160): Star3D[] {
+  return starfield(count).map((s, i) => ({
+    x: (s.x - 50) / 50,
+    y: (s.y - 50) / 50,
+    z: Math.round((0.08 + ((i * 0.6180339887) % 1) * 0.92) * 1000) / 1000,
+  }));
+}
+
+/**
+ * Moves a star `dt` seconds toward the viewer. Once it is past the near plane, or off the edge, it
+ * goes back to the far plane, turned a quarter around the centre, so it returns on a new path.
+ */
+export function stepStar(s: Star3D, dt: number, speed = STARFIELD_SPEED): Star3D {
+  const step = Math.max(0, Math.min(0.25, Number.isFinite(dt) ? dt : 0)) * speed;
+  const z = s.z - step;
+  const off = Math.abs(s.x / Math.max(z, STAR_NEAR)) * STAR_FOCAL > STAR_EDGE || Math.abs(s.y / Math.max(z, STAR_NEAR)) * STAR_FOCAL > STAR_EDGE;
+  if (z > STAR_NEAR && !off) return { x: s.x, y: s.y, z };
+  return { x: -s.y, y: s.x, z: 1 };
+}
+
+/**
+ * Where a star is drawn in the 0..100 view: (x/z, y/z) around the centre. Near stars are bigger and
+ * brighter, far ones small and faint, so the field has depth.
+ */
+export function projectStar(s: Star3D): { cx: number; cy: number; r: number; opacity: number } {
+  const z = Math.max(s.z, STAR_NEAR);
+  return {
+    cx: Math.round((50 + (s.x / z) * STAR_FOCAL) * 100) / 100,
+    cy: Math.round((50 + (s.y / z) * STAR_FOCAL) * 100) / 100,
+    r: Math.round(Math.min(1.4, 0.12 / z) * 1000) / 1000,
+    opacity: Math.round(Math.min(1, 0.2 + (1 - z) * 1.1) * 100) / 100,
+  };
+}

@@ -48,7 +48,7 @@ export function MediaGallery({ disc, onOpenSection }: MediaGalleryProps) {
       {media.length > 0 ? (
         <>
           <p className="media-gallery__lede">
-            {media.length} {media.length === 1 ? 'picture' : 'pictures'} on {disc.title}. Choose one to enlarge it.
+            {tr(media.length === 1 ? 'media_galleryCount_one' : 'media_galleryCount_other', { n: media.length, title: disc.title })}
           </p>
           <ul className="media-gallery__grid">
             {media.map((m, i) => (

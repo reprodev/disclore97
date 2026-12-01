@@ -94,6 +94,7 @@ describe('locale-aware starter chips', () => {
     const fetchSpy = vi.fn<FetchLike>(() => Promise.reject(new TypeError('offline')));
     render(<App sources={[...prebakedDiscs]} storage={memoryStorage({ [LOCALE_KEY]: 'fr' })} fetch={fetchSpy} />);
     await user.click(document.querySelector('[data-demo="start-button"]') as HTMLElement);
+    await user.click(document.querySelector('[data-demo="start-discs"]') as HTMLElement);
     await user.click(document.querySelector('[data-demo="open-burn"]') as HTMLElement);
     const burn = screen.getByRole('dialog', { name: t('fr', 'burn_title') });
     expect((within(burn).getByRole('combobox', { name: t('fr', 'burn_language') }) as HTMLSelectElement).value).toBe('fr');
@@ -108,6 +109,7 @@ describe('locale-aware starter chips', () => {
 describe('lazy Language Starter Packs', () => {
   const openBurn = async (user: ReturnType<typeof userEvent.setup>) => {
     await user.click(document.querySelector('[data-demo="start-button"]') as HTMLElement);
+    await user.click(document.querySelector('[data-demo="start-discs"]') as HTMLElement);
     await user.click(document.querySelector('[data-demo="open-burn"]') as HTMLElement);
     return screen.findByRole('group', { name: TABLES.en.sp_title });
   };
@@ -152,6 +154,7 @@ describe('lazy Language Starter Packs', () => {
     const host = packHost();
     render(<App storage={memoryStorage({ [LOCALE_KEY]: 'de' })} fetch={host} skipSplash />);
     await user.click(document.querySelector('[data-demo="start-button"]') as HTMLElement);
+    await user.click(document.querySelector('[data-demo="start-discs"]') as HTMLElement);
     await user.click(document.querySelector('[data-demo="open-burn"]') as HTMLElement);
     const group = await screen.findByRole('group', { name: TABLES.de.sp_title });
     const select = within(group).getByRole('combobox') as HTMLSelectElement;

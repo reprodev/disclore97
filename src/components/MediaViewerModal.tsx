@@ -152,7 +152,7 @@ export function MediaViewerModal({
 
   return createPortal(
     <div ref={layerRef} className="modal-layer" onKeyDown={onKeyDown}>
-      <Window title={`Picture Viewer \u2014 ${title}`} className="picture-viewer" modal onClose={close}>
+      <Window title={tr('media_viewerTitle', { title })} className="picture-viewer" modal onClose={close}>
         <div className="picture-viewer__body">
           <div
             ref={stageRef}
@@ -221,7 +221,7 @@ export function MediaViewerModal({
             )}
             {loading ? (
               <span className="media-loading" role="status">
-                {isVideo(item) ? tr('media_videoLoading') : isAudio(item) ? tr('media_audioLoading') : 'Loading picture...'}
+                {isVideo(item) ? tr('media_videoLoading') : isAudio(item) ? tr('media_audioLoading') : tr('media_loadingPicture')}
               </span>
             ) : null}
           </div>
@@ -229,7 +229,7 @@ export function MediaViewerModal({
 
           <div className="media-reel picture-viewer__controls" role="group" aria-label="Picture Viewer controls">
             <BevelButton className="media-reel__button" quiet onClick={() => stepBy(-1)} disabled={!multi}>
-              Prev
+              {tr('media_prev')}
             </BevelButton>
             <BevelButton
               className="media-reel__button article-tools__toggle"
@@ -240,7 +240,7 @@ export function MediaViewerModal({
               {playing ? 'Pause' : 'Play'}
             </BevelButton>
             <BevelButton className="media-reel__button" quiet onClick={() => stepBy(1)} disabled={!multi}>
-              Next
+              {tr('media_next')}
             </BevelButton>
             <span className="media-reel__counter">
               Frame {at + 1} / {count}

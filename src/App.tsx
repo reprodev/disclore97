@@ -1093,6 +1093,7 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
             onLocaleChange={setLocale}
             assistantOn={assistantOn}
             onAssistantChange={setAssistantOn}
+            onTestStarfield={() => setStarfieldOn(true)}
             onClose={() => setDisplayOpen(false)}
           />
         ) : null}
@@ -1189,6 +1190,7 @@ export function App({ sources, skipSplash, fetch: fetchImpl, storage, search }: 
           // With no disc that has articles, these are dimmed rather than offered and then refused.
           onTour: hasSections ? () => quickJump('tour') : undefined,
           onFlashcards: hasSections ? () => quickJump('flashcards') : undefined,
+          onOpenShortcuts: () => setShortcutsOpen(true),
           onOpenReadMe: openReadMe,
           onReplaySplash: () => setStage('splash'),
           onSetTheme: setEdition,

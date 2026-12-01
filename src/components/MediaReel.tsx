@@ -105,17 +105,17 @@ export function MediaReel({ media, fallback, intervalMs = REEL_INTERVAL_MS, titl
         )}
         {loading ? (
           <span className="media-loading" role="status">
-            Loading picture...
+            {tr('media_loadingPicture')}
           </span>
         ) : null}
       </div>
       <figcaption className="media-frame__caption">{item.caption}</figcaption>
       <div className="media-reel" role="group" aria-label="Multimedia Reel controls">
         <BevelButton className="media-reel__button" quiet onClick={() => manualStep(-1)} disabled={count < 2}>
-          Prev
+          {tr('media_prev')}
         </BevelButton>
         <BevelButton className="media-reel__button" quiet onClick={() => manualStep(1)} disabled={count < 2}>
-          Next
+          {tr('media_next')}
         </BevelButton>
         <BevelButton className="media-reel__button" quiet onClick={enlarge}>
           Enlarge

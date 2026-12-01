@@ -214,11 +214,11 @@ describe('Christmas Edition', () => {
     expect(storage.map.get(THEME_KEY)).toBe('christmas');
   });
 
-  it('the Start menu Edition Switcher lists Christmas Edition', async () => {
+  it('the Start menu Settings flyout lists Christmas Edition', async () => {
     const user = userEvent.setup();
     render(<App sources={prebakedDiscs} storage={memoryStorage()} />);
     await user.click(screen.getByRole('button', { name: 'Start menu' }));
-    await user.click(screen.getByRole('menuitem', { name: /^Edition Switcher/ }));
+    await user.click(screen.getByRole('menuitem', { name: /^Settings/ }));
     const radios = screen.getAllByRole('menuitemradio').map((r) => r.textContent!.replace('\u2022', ''));
     expect(radios).toEqual(["Classic '97", 'Haunted Edition', 'Christmas Edition']);
   });

@@ -2,13 +2,14 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../../src/App';
 import * as audio from '../../src/audio/audio';
 import { DictionaryDialog } from '../../src/components/DictionaryDialog';
 import { KeepMazeUI } from '../../src/components/KeepMazeUI';
 import { Pinpointer } from '../../src/components/Pinpointer';
+import { Starfield } from '../../src/components/Starfield';
 import { Taskbar } from '../../src/components/Taskbar';
 import { castlesDisc } from '../../src/discs/castles';
 import { retroDisc } from '../../src/discs/retro';
@@ -134,14 +135,60 @@ describe('Starfield screensaver', () => {
     expect(starfield()).toBeNull();
   });
 
-  it('is token-coloured, square, and stands still under reduced motion', () => {
+  it('is token-coloured and square, and its motion comes from the frame loop, not a CSS animation', () => {
     const css = readFileSync(resolve(__dirname, '../../src/styles/eastereggs.css'), 'utf8');
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     expect(css).not.toMatch(/gradient\(/);
     expect(css).not.toMatch(/border-radius:\s*[1-9]/);
-    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
-    expect(reduced).toMatch(/\.starfield__lane\s*\{\s*animation:\s*none/);
     expect(css).toMatch(/\.starfield__star\s*\{\s*fill:\s*var\(--color-/);
+    expect(css).not.toMatch(/starfield-warp|\.starfield__lane/);
+    const src = readFileSync(resolve(__dirname, '../../src/components/Starfield.tsx'), 'utf8');
+    expect(src).toContain('requestAnimationFrame');
+    expect(src).toContain("'(prefers-reduced-motion: reduce)'");
+    expect(src).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+  });
+
+  it('flies the stars outward frame by frame, and stops the loop when it ends', () => {
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      frames.push(cb);
+      return frames.length;
+    });
+    const cancel = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined);
+    const { unmount } = render(<Starfield onExit={() => undefined} />);
+    const star = () => document.querySelectorAll('circle.starfield__star')[3]!;
+    const at = () => ({ cx: Number(star().getAttribute('cx')), cy: Number(star().getAttribute('cy')), r: Number(star().getAttribute('r')) });
+    const run = (t: number) => act(() => frames.shift()!(t));
+    run(0);
+    const before = at();
+    run(100);
+    run(200);
+    const after = at();
+    // Further from the centre, and bigger: it is coming toward the viewer.
+    expect(Math.hypot(after.cx - 50, after.cy - 50)).toBeGreaterThan(Math.hypot(before.cx - 50, before.cy - 50));
+    expect(after.r).toBeGreaterThan(before.r);
+    unmount();
+    expect(cancel).toHaveBeenCalled();
+    raf.mockRestore();
+    cancel.mockRestore();
+  });
+
+  it('stands still under prefers-reduced-motion: no frame loop at all', () => {
+    const had = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }),
+    });
+    const raf = vi.spyOn(window, 'requestAnimationFrame');
+    try {
+      render(<Starfield onExit={() => undefined} />);
+      expect(document.querySelectorAll('circle.starfield__star').length).toBeGreaterThan(50);
+      expect(raf).not.toHaveBeenCalled();
+    } finally {
+      if (had) Object.defineProperty(window, 'matchMedia', had);
+      else Reflect.deleteProperty(window, 'matchMedia');
+      raf.mockRestore();
+    }
   });
 });
 

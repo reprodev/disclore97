@@ -109,6 +109,12 @@ const openStart = async (user: User) => {
   return startMenu();
 };
 const item = (name: string | RegExp) => within(startMenu()).getByRole('menuitem', { name });
+/** Opens one of the Start menu flyouts (Discs, Study Tools, Settings) and returns it. */
+const openFlyout = async (user: User, name: string) => {
+  const row = within(startMenu()).getByRole('menuitem', { name: new RegExp(`^${name}`) });
+  if (row.getAttribute('aria-expanded') !== 'true') await user.click(row);
+  return within(startMenu()).getByRole('menu', { name });
+};
 
 // ---- Start menu -------------------------------------------------------------------------------
 
@@ -116,7 +122,7 @@ describe('Start menu', () => {
   const app = (extra: Partial<React.ComponentProps<typeof App>> = {}) =>
     render(<App sources={[castles, bare]} storage={memoryStorage()} fetch={vi.fn<FetchLike>()} {...extra} />);
 
-  it('opens from the Start button with aria-expanded, a DiscLore 97 side strip, and every item', async () => {
+  it('opens from the Start button with aria-expanded, a DiscLore 97 side strip, and a short list of rows', async () => {
     const user = userEvent.setup();
     app();
     expect(startButton().getAttribute('aria-expanded')).toBe('false');
@@ -125,29 +131,15 @@ describe('Start menu', () => {
     expect(startButton().getAttribute('aria-expanded')).toBe('true');
     expect(menu.querySelector('.startmenu__banner')!.textContent).toBe('DiscLore 97');
     const names = within(menu).getAllByRole('menuitem').map((m) => m.textContent);
-    expect(names).toEqual([
-      'Mounted Discs\u25BA',
-      'Burn New CD-R Disc...',
-      'Mount Disc Image (.json)...',
-      'Export Study Progress (.json)...',
-      'Import Study Progress (.json)...',
-      'Dictionary...',
-      'Take a Tour',
-      'Study Flashcards',
-      'Display Properties...',
-      'Language...',
-      'Edition Switcher\u25BA',
-      'About / ReadMe.txt',
-      'Replay Intro Splash',
-      'Close All Windows',
-    ]);
+    expect(names).toEqual(['Discs\u25BA', 'Study Tools\u25BA', 'Settings\u25BA', 'About / ReadMe.txt', 'Replay Intro Splash', 'Close All Windows']);
+    expect(names.length).toBeLessThanOrEqual(8);
   });
 
-  it('puts the focus on the first item when it opens', async () => {
+  it('puts the focus on the first row when it opens', async () => {
     const user = userEvent.setup();
     app();
     await openStart(user);
-    expect(document.activeElement).toBe(item(/^Mounted Discs/));
+    expect(document.activeElement).toBe(item(/^Discs/));
   });
 
   it('closes on Escape and returns the focus to the Start button', async () => {
@@ -171,27 +163,80 @@ describe('Start menu', () => {
     expect(screen.queryByRole('menu', { name: 'Start menu' })).toBeNull();
   });
 
-  it('Mounted Discs is a submenu that opens any mounted disc and closes the menu', async () => {
+  it('each flyout lists exactly its own items', async () => {
+    const user = userEvent.setup();
+    app({ storage: memoryStorage() });
+    await openStart(user);
+    expect(within(await openFlyout(user, 'Discs')).getAllByRole('menuitem').map((m) => m.textContent)).toEqual([
+      'Castle Disc',
+      'Bare Disc',
+      'Burn New CD-R Disc...',
+      'Mount Disc Image (.json)...',
+    ]);
+    expect(within(await openFlyout(user, 'Study Tools')).getAllByRole('menuitem').map((m) => m.textContent)).toEqual([
+      'Dictionary...',
+      'Take a Tour',
+      'Study Flashcards',
+      'Keyboard Shortcuts...',
+      'Export Study Progress (.json)...',
+      'Import Study Progress (.json)...',
+    ]);
+    const settings = await openFlyout(user, 'Settings');
+    expect(within(settings).getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Display Properties...', 'Language...']);
+    expect(within(settings).getAllByRole('menuitemradio').map((m) => m.textContent!.replace('\u2022', ''))).toEqual(["Classic '97", 'Haunted Edition', 'Christmas Edition']);
+    // This app has no built-in discs, so the Demo Discs toggle is left out.
+    expect(within(settings).getAllByRole('menuitemcheckbox').map((m) => m.textContent!.replace('\u2713', ''))).toEqual(['Disc Assistant']);
+    // One flyout at a time.
+    expect(within(startMenu()).getAllByRole('menu')).toHaveLength(1);
+  });
+
+  it('Discs is a flyout that opens any mounted disc and closes the menu', async () => {
     const user = userEvent.setup();
     app();
     await openStart(user);
-    const mounted = item(/^Mounted Discs/);
-    expect(mounted.getAttribute('aria-haspopup')).toBe('menu');
-    expect(mounted.getAttribute('aria-expanded')).toBe('false');
-    await user.click(mounted);
-    expect(mounted.getAttribute('aria-expanded')).toBe('true');
-    const sub = within(startMenu()).getByRole('menu', { name: 'Mounted Discs' });
-    expect(within(sub).getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Castle Disc', 'Bare Disc']);
+    const discs = item(/^Discs/);
+    expect(discs.getAttribute('aria-haspopup')).toBe('menu');
+    expect(discs.getAttribute('aria-expanded')).toBe('false');
+    await user.click(discs);
+    expect(discs.getAttribute('aria-expanded')).toBe('true');
+    const sub = within(startMenu()).getByRole('menu', { name: 'Discs' });
+    const list = within(sub).getByRole('group', { name: 'Mounted Discs' });
+    expect(within(list).getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Castle Disc', 'Bare Disc']);
     await user.click(within(sub).getByRole('menuitem', { name: 'Bare Disc' }));
     expect(screen.queryByRole('menu', { name: 'Start menu' })).toBeNull();
     expect(screen.getByRole('navigation', { name: 'Bare Disc' })).toBeTruthy();
+  });
+
+  it('a click keeps a flyout open, a mouse hover opens one, and hovering a plain row closes it', async () => {
+    const user = userEvent.setup();
+    app();
+    await openStart(user);
+    await user.click(item(/^Discs/));
+    await user.click(item(/^Discs/));
+    expect(screen.getByRole('menu', { name: 'Discs' })).toBeTruthy();
+    await user.hover(item(/^Settings/));
+    expect(screen.queryByRole('menu', { name: 'Discs' })).toBeNull();
+    expect(screen.getByRole('menu', { name: 'Settings' })).toBeTruthy();
+    await user.hover(item('About / ReadMe.txt'));
+    expect(screen.queryByRole('menu', { name: 'Settings' })).toBeNull();
+  });
+
+  it('a touch on a row opens its flyout once, rather than opening and closing it', async () => {
+    const user = userEvent.setup();
+    app();
+    await openStart(user);
+    const settings = item(/^Settings/);
+    fireEvent.pointerEnter(settings.parentElement!, { pointerType: 'touch' });
+    expect(screen.queryByRole('menu', { name: 'Settings' })).toBeNull();
+    fireEvent.click(settings);
+    expect(screen.getByRole('menu', { name: 'Settings' })).toBeTruthy();
   });
 
   it('Burn New CD-R Disc... opens the Burn dialog', async () => {
     const user = userEvent.setup();
     app();
     await openStart(user);
-    await user.click(item('Burn New CD-R Disc...'));
+    await user.click(within(await openFlyout(user, 'Discs')).getByRole('menuitem', { name: 'Burn New CD-R Disc...' }));
     expect(screen.getByRole('dialog', { name: 'Burn New CD-R Disc...' })).toBeTruthy();
     expect(screen.queryByRole('menu', { name: 'Start menu' })).toBeNull();
   });
@@ -201,27 +246,31 @@ describe('Start menu', () => {
     app();
     const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => undefined);
     await openStart(user);
-    await user.click(item('Mount Disc Image (.json)...'));
+    await user.click(within(await openFlyout(user, 'Discs')).getByRole('menuitem', { name: 'Mount Disc Image (.json)...' }));
     expect(click).toHaveBeenCalledTimes(1);
   });
 
-  it('Dictionary... opens the Dictionary', async () => {
+  it('Dictionary... opens the Dictionary, and Keyboard Shortcuts... opens the shortcuts', async () => {
     const user = userEvent.setup();
     app();
     await openStart(user);
-    await user.click(item('Dictionary...'));
+    await user.click(within(await openFlyout(user, 'Study Tools')).getByRole('menuitem', { name: 'Dictionary...' }));
     expect(screen.getByRole('dialog', { name: 'Dictionary' })).toBeTruthy();
+    await user.keyboard('{Escape}');
+    await openStart(user);
+    await user.click(within(await openFlyout(user, 'Study Tools')).getByRole('menuitem', { name: 'Keyboard Shortcuts...' }));
+    expect(screen.getByRole('dialog', { name: /Shortcuts/ })).toBeTruthy();
   });
 
   it('Take a Tour and Study Flashcards open the first disc into that view', async () => {
     const user = userEvent.setup();
     app();
     await openStart(user);
-    await user.click(item('Take a Tour'));
+    await user.click(within(await openFlyout(user, 'Study Tools')).getByRole('menuitem', { name: 'Take a Tour' }));
     expect(screen.getByRole('region', { name: 'Take a Tour' })).toBeTruthy();
     expect(screen.getByText('Stop 1 of 2')).toBeTruthy();
     await openStart(user);
-    await user.click(item('Study Flashcards'));
+    await user.click(within(await openFlyout(user, 'Study Tools')).getByRole('menuitem', { name: 'Study Flashcards' }));
     expect(screen.getByRole('region', { name: 'Study Flashcards' })).toBeTruthy();
   });
 
@@ -246,60 +295,77 @@ describe('Start menu', () => {
     expect(screen.queryByRole('navigation', { name: 'Castle Disc' })).toBeNull();
   });
 
-  it('the Edition Switcher submenu shows the current edition and switches it', async () => {
+  it('Settings shows the current edition inline and switches it', async () => {
     const user = userEvent.setup();
     const storage = memoryStorage();
     app({ storage });
     await openStart(user);
-    await user.click(item(/^Edition Switcher/));
-    const sub = within(startMenu()).getByRole('menu', { name: 'Edition Switcher' });
-    const radios = within(sub).getAllByRole('menuitemradio');
+    const sub = await openFlyout(user, 'Settings');
+    const editions = within(sub).getByRole('group', { name: 'Edition Switcher' });
+    const radios = within(editions).getAllByRole('menuitemradio');
     expect(radios.map((r) => r.textContent!.replace('\u2022', ''))).toEqual(["Classic '97", 'Haunted Edition', 'Christmas Edition']);
     expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false', 'false']);
     await user.click(radios[2]!);
     expect(root.classList.contains(CHRISTMAS_CLASS)).toBe(true);
     expect(storage.map.get(THEME_KEY)).toBe('christmas');
     await openStart(user);
-    await user.click(item(/^Edition Switcher/));
-    const again = within(within(startMenu()).getByRole('menu', { name: 'Edition Switcher' })).getAllByRole('menuitemradio');
+    const again = within(await openFlyout(user, 'Settings')).getAllByRole('menuitemradio');
     expect(again.map((r) => r.getAttribute('aria-checked'))).toEqual(['false', 'false', 'true']);
   });
 
   describe('keyboard', () => {
-    it('Down and Up move through the items and wrap around', async () => {
+    it('Down and Up move through the main rows and wrap around, and Home and End jump', async () => {
       const user = userEvent.setup();
       app();
       await openStart(user);
       fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
-      expect(document.activeElement).toBe(item('Burn New CD-R Disc...'));
+      expect(document.activeElement).toBe(item(/^Study Tools/));
       fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp' });
       fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp' });
       expect(document.activeElement).toBe(item('Close All Windows'));
       fireEvent.keyDown(document.activeElement!, { key: 'Home' });
-      expect(document.activeElement).toBe(item(/^Mounted Discs/));
+      expect(document.activeElement).toBe(item(/^Discs/));
       fireEvent.keyDown(document.activeElement!, { key: 'End' });
       expect(document.activeElement).toBe(item('Close All Windows'));
     });
 
-    it('Right opens a submenu and moves into it, and Left closes it and comes back', async () => {
+    it('Right opens a flyout and moves into it, Down stays inside it, and Left closes it and comes back', async () => {
       const user = userEvent.setup();
       app();
       await openStart(user);
       fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
-      const sub = await screen.findByRole('menu', { name: 'Mounted Discs' });
+      const sub = await screen.findByRole('menu', { name: 'Discs' });
       await waitFor(() => expect(document.activeElement).toBe(within(sub).getAllByRole('menuitem')[0]));
-      fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
-      expect(document.activeElement).toBe(within(sub).getAllByRole('menuitem')[1]);
+      const all = within(sub).getAllByRole('menuitem');
+      for (let i = 1; i <= all.length; i++) {
+        fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
+        expect(document.activeElement).toBe(all[i % all.length]);
+      }
       fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' });
-      expect(screen.queryByRole('menu', { name: 'Mounted Discs' })).toBeNull();
-      expect(document.activeElement).toBe(item(/^Mounted Discs/));
+      expect(screen.queryByRole('menu', { name: 'Discs' })).toBeNull();
+      expect(document.activeElement).toBe(item(/^Discs/));
+    });
+
+    it('Escape inside a flyout closes only the flyout; Escape again closes the menu', async () => {
+      const user = userEvent.setup();
+      app();
+      await openStart(user);
+      item(/^Settings/).focus();
+      fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' });
+      const sub = await screen.findByRole('menu', { name: 'Settings' });
+      await waitFor(() => expect(sub.contains(document.activeElement)).toBe(true));
+      fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+      expect(screen.queryByRole('menu', { name: 'Settings' })).toBeNull();
+      expect(document.activeElement).toBe(item(/^Settings/));
+      fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+      expect(screen.queryByRole('menu', { name: 'Start menu' })).toBeNull();
     });
 
     it('Enter on a focused item runs it', async () => {
       const user = userEvent.setup();
       app();
       await openStart(user);
-      item('Dictionary...').focus();
+      (await openFlyout(user, 'Study Tools')).querySelector<HTMLElement>('[role="menuitem"]')!.focus();
       await user.keyboard('{Enter}');
       expect(screen.getByRole('dialog', { name: 'Dictionary' })).toBeTruthy();
     });
@@ -308,9 +374,13 @@ describe('Start menu', () => {
   it('dims an item that has no action', () => {
     render(<Taskbar discs={[castles]} active={null} onOpenDisc={() => undefined} onCloseAll={() => undefined} startActions={{ onTour: () => undefined }} />);
     fireEvent.click(startButton());
+    fireEvent.click(item(/^Study Tools/));
     expect((item('Take a Tour') as HTMLButtonElement).disabled).toBe(false);
     expect((item('Dictionary...') as HTMLButtonElement).disabled).toBe(true);
-    expect((item(/^Edition Switcher/) as HTMLButtonElement).disabled).toBe(true);
+    expect((item('Keyboard Shortcuts...') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(item(/^Settings/));
+    // With no edition action there are no edition choices to show.
+    expect(within(startMenu()).queryAllByRole('menuitemradio')).toHaveLength(0);
   });
 });
 

@@ -92,43 +92,11 @@
   fill: var(--color-bevel-hi);
 }
 
-.starfield__lane {
-  transform-origin: 50px 50px;
-  animation: starfield-warp 3.2s linear infinite;
-}
-
-.starfield__lane--1 {
-  animation-delay: -0.8s;
-}
-
-.starfield__lane--2 {
-  animation-delay: -1.6s;
-}
-
-.starfield__lane--3 {
-  animation-delay: -2.4s;
-}
-
-@keyframes starfield-warp {
-  0% {
-    transform: scale(0.15);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  100% {
-    transform: scale(2.6);
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .starfield__lane {
-    animation: none;
-  }
-}
-
+/*
+ * The stars move in Starfield.tsx: a requestAnimationFrame loop flies each one toward the viewer and
+ * draws it at (x/z, y/z). Under prefers-reduced-motion the loop never starts, so the stars stand still.
+ * Nothing here animates, so there is no CSS animation to switch off.
+ */
 /* ---- Pinpointer whispers ---- */
 .pinpointer__whisper {
   margin: 0;

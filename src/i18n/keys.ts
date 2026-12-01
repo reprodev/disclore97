@@ -383,6 +383,17 @@ export const MESSAGE_KEYS = [
   'media_audioBadge',
   'media_audioLabel',
   'media_audioLoading',
+  'start_discs',
+  'start_study',
+  'start_settings',
+  'start_shortcuts',
+  'dp_testStarfield',
+  'media_prev',
+  'media_next',
+  'media_loadingPicture',
+  'media_viewerTitle',
+  'media_galleryCount_one',
+  'media_galleryCount_other',
 ] as const;
 
 export type MessageKey = (typeof MESSAGE_KEYS)[number];

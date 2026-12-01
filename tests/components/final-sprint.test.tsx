@@ -67,6 +67,7 @@ describe('Display Properties and the desktop wallpaper', () => {
     const user = userEvent.setup();
     render(<App sources={[castlesDisc]} storage={memoryStorage()} />);
     await user.click(screen.getByRole('button', { name: 'Start menu' }));
+    await user.click(screen.getByRole('menuitem', { name: /^Settings/ }));
     await user.click(screen.getByRole('menuitem', { name: 'Display Properties...' }));
     expect(dialog()).toBeTruthy();
     await user.keyboard('{Escape}');

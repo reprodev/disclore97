@@ -105,6 +105,7 @@ describe('turning the Disc Assistant off and back on', () => {
     expect(storage.map.get(ASSISTANT_KEY)).toBe('off');
 
     await user.click(screen.getByRole('button', { name: 'Start menu' }));
+    await user.click(screen.getByRole('menuitem', { name: /^Settings/ }));
     const item = screen.getByRole('menuitemcheckbox', { name: /Disc Assistant/ });
     expect(item.getAttribute('data-demo')).toBe('assistant-toggle');
     expect(item.getAttribute('aria-checked')).toBe('false');
@@ -114,6 +115,7 @@ describe('turning the Disc Assistant off and back on', () => {
 
     // And off again from the same item, and it stays off after a reload.
     await user.click(screen.getByRole('button', { name: 'Start menu' }));
+    await user.click(screen.getByRole('menuitem', { name: /^Settings/ }));
     await user.click(screen.getByRole('menuitemcheckbox', { name: /Disc Assistant/ }));
     expect(assistant()).toBeNull();
     cleanup();
@@ -126,6 +128,7 @@ describe('turning the Disc Assistant off and back on', () => {
     const storage = memoryStorage({ [ASSISTANT_KEY]: 'off' });
     render(<App sources={[castlesDisc]} storage={storage} />);
     await user.click(screen.getByRole('button', { name: 'Start menu' }));
+    await user.click(screen.getByRole('menuitem', { name: /^Settings/ }));
     await user.click(screen.getByRole('menuitem', { name: 'Display Properties...' }));
     const box = screen.getByRole('checkbox', { name: 'Show the Disc Assistant' }) as HTMLInputElement;
     expect(box.getAttribute('data-demo')).toBe('display-assistant-toggle');
@@ -163,6 +166,9 @@ describe('turning the Disc Assistant off and back on', () => {
     render(<App sources={[castlesDisc]} storage={memoryStorage()} />);
     expect(demo('assistant-toggle')).toHaveLength(0);
     await user.click(screen.getByRole('button', { name: 'Start menu' }));
+    // The toggle is in the Settings flyout, so it is on the page only once that is open.
+    expect(demo('assistant-toggle')).toHaveLength(0);
+    await user.click(screen.getByRole('menuitem', { name: /^Settings/ }));
     expect(demo('assistant-toggle')).toHaveLength(1);
     await user.keyboard('{Escape}');
     await user.click(screen.getByText(castlesDisc.title));

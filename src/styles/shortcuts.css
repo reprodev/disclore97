@@ -337,8 +337,13 @@
 }
 .display-properties__buttons {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 6px;
+}
+/* Test Starfield sits at the start; Reset and OK keep the end. */
+.display-properties__buttons > :first-child[data-demo="test-starfield"] {
+  margin-inline-end: auto;
 }
 
 /* Language dialog and the quick Language selector in Display Properties. */

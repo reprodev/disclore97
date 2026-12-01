@@ -24,6 +24,8 @@ export interface DisplayPropertiesDialogProps {
   assistantOn?: boolean;
   /** Turns the Disc Assistant on or off. When given, a checkbox sits under the list. */
   onAssistantChange?: (on: boolean) => void;
+  /** Runs the Starfield screensaver over the dialog, like Windows 95's Preview button. */
+  onTestStarfield?: () => void;
 }
 
 /**
@@ -38,6 +40,7 @@ export function DisplayPropertiesDialog({
   onLocaleChange,
   assistantOn = true,
   onAssistantChange,
+  onTestStarfield,
 }: DisplayPropertiesDialogProps) {
   const tr = useT();
   const locale = useLocale();
@@ -118,6 +121,17 @@ export function DisplayPropertiesDialog({
             ) : null}
           </div>
           <div className="display-properties__buttons">
+            {onTestStarfield ? (
+              <BevelButton
+                data-demo="test-starfield"
+                onClick={() => {
+                  playClick();
+                  onTestStarfield();
+                }}
+              >
+                {tr('dp_testStarfield')}
+              </BevelButton>
+            ) : null}
             <BevelButton disabled={wallpaper === DEFAULT_WALLPAPER} onClick={() => pick(DEFAULT_WALLPAPER)}>
               {tr('dp_reset')}
             </BevelButton>

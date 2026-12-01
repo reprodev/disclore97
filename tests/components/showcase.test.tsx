@@ -183,6 +183,7 @@ describe('the Arabic demo disc', () => {
     );
     // The demo seed starts in English. Switch the shell the way a presenter would.
     await user.click(demo('start-button')!);
+    await user.click(demo('start-settings')!);
     await user.click(demo('open-language')!);
     await user.click(demo('language-ar')!);
     await user.click(demo('language-ok')!);
@@ -356,8 +357,13 @@ describe('data-demo hooks', () => {
     expect(demo('open-keepmaze')).not.toBeNull();
     expect(demo('open-cite')).not.toBeNull();
     await user.click(demo('start-button')!);
-    for (const s of ['open-burn', 'open-display', 'open-language', 'open-edition']) expect(demo(s), s).not.toBeNull();
-    await user.click(demo('open-edition')!);
+    for (const s of ['start-discs', 'start-study', 'start-settings']) expect(demo(s), s).not.toBeNull();
+    await user.click(demo('start-discs')!);
+    expect(demo('open-burn')).not.toBeNull();
+    await user.click(demo('start-study')!);
+    expect(demo('open-shortcuts')).not.toBeNull();
+    await user.click(demo('start-settings')!);
+    for (const s of ['open-display', 'open-language', 'assistant-toggle']) expect(demo(s), s).not.toBeNull();
     for (const t of ['classic97', 'haunted', 'christmas']) expect(demo(`theme-${t}`), t).not.toBeNull();
     await user.click(demo('theme-christmas')!);
     expect(editionClass()).toBe('theme-christmas');
@@ -365,6 +371,7 @@ describe('data-demo hooks', () => {
     expect(demo('assistant-toggle')!.getAttribute('role')).toBe('menuitemcheckbox');
     await user.keyboard('{Escape}');
     await user.click(demo('start-button')!);
+    await user.click(demo('start-discs')!);
     await user.click(demo('open-burn')!);
     expect(demo('burn-button')).not.toBeNull();
   });

@@ -38,6 +38,7 @@ describe('multi-language shell', () => {
     expect(screen.getByRole('group', { name: 'Home status bar' }).textContent).toContain('CD-ROM: AutoPlay Ready');
 
     await user.click(screen.getByRole('button', { name: 'Start menu' }));
+    await user.click(screen.getByRole('menuitem', { name: /^Settings/ }));
     await user.click(screen.getByRole('menuitem', { name: 'Language...' }));
     const dialog = screen.getByRole('dialog', { name: 'Language' });
     expect(within(dialog).getAllByRole('radio')).toHaveLength(12);
@@ -58,7 +59,11 @@ describe('multi-language shell', () => {
     expect(desk.getAttribute('lang')).toBe('ar');
     expect(desk.getAttribute('dir')).toBe('rtl');
     await user.click(screen.getByRole('button', { name: 'Start menu' }));
+    expect(screen.getByRole('menuitem', { name: /^الأقراص/ })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: /^أدوات الدراسة/ })).toBeTruthy();
+    await user.click(screen.getByRole('menuitem', { name: /^الإعدادات/ }));
     expect(screen.getByRole('menuitem', { name: 'اللغة...' })).toBeTruthy();
+    await user.click(screen.getByRole('menuitem', { name: /^الأقراص/ }));
     expect(screen.getByRole('menuitem', { name: 'نسخ قرص CD-R جديد...' })).toBeTruthy();
   });
 
@@ -96,6 +101,7 @@ describe('multi-language shell', () => {
     const storage = memoryStorage();
     render(<App sources={[castlesDisc]} storage={storage} />);
     await user.click(screen.getByRole('button', { name: 'Start menu' }));
+    await user.click(screen.getByRole('menuitem', { name: /^Settings/ }));
     await user.click(screen.getByRole('menuitem', { name: 'Display Properties...' }));
     await user.selectOptions(screen.getByRole('combobox', { name: 'Language' }), 'ja');
     expect(storage.map.get(LOCALE_KEY)).toBe('ja');
@@ -107,6 +113,7 @@ describe('multi-language shell', () => {
     const user = userEvent.setup();
     render(<App sources={[castlesDisc]} storage={memoryStorage({ [LOCALE_KEY]: 'es' })} />);
     await user.click(screen.getByRole('button', { name: 'Start menu' }));
+    await user.click(screen.getByRole('menuitem', { name: /^Discos/ }));
     await user.click(screen.getByRole('menuitem', { name: 'Grabar nuevo CD-R...' }));
     const select = screen.getByRole('combobox', { name: 'Idioma de Wikipedia' }) as HTMLSelectElement;
     expect(select.value).toBe('es');
@@ -163,13 +170,13 @@ describe('disc text keeps its own language inside a translated shell', () => {
     expect(discTextAttrs('evil', 'en')).toEqual({});
   });
 
-  it('in an RTL shell the Start menu opens a submenu with ArrowLeft and closes it with ArrowRight', async () => {
+  it('in an RTL shell the Start menu opens a flyout with ArrowLeft and closes it with ArrowRight', async () => {
     const user = userEvent.setup();
     render(<App sources={[castlesDisc]} storage={memoryStorage({ [LOCALE_KEY]: 'ar' })} />);
     const desk = document.querySelector('.desktop') as HTMLElement;
     desk.style.direction = 'rtl'; // jsdom has no UA stylesheet for [dir]
     await user.click(screen.getByRole('button', { name: 'Start menu' }));
-    const owner = screen.getByRole('menuitem', { name: /الأقراص المحمّلة/ });
+    const owner = screen.getByRole('menuitem', { name: /^الأقراص/ });
     owner.focus();
     await user.keyboard('{ArrowRight}');
     expect(owner.getAttribute('aria-expanded')).toBe('false');
